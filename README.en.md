@@ -89,7 +89,7 @@ Switch between Japanese and English, and light and dark. Only the language, the 
 
 In “Keys and doors” and “Count the keys,” press the step cards from the top, and you will see the whole idea.
 Some steps ask you to guess a number first, before you see the answer.
-In the pictures of locks with no key in them, you can pick up a pin and move it up or down (or use the arrow keys), and see that any of its breaks can line up with the shear line.
+In the pictures of locks with no key in them, you can pick up a pin and move it up or down (or use the arrow keys), and see that any of its breaks can line up with the shear line. With no key, nothing holds it: let go, and the spring takes it back down (a pin moved with the arrow keys stays where it is put).
 In step 4 of “Keys and doors,” switch between “By number of doors” (bars and key tags) and “See the table” to look at the 243 keys. Point at a cell of the table, and a bubble shows the doors that key opens.
 
 ### Display and keyboard
@@ -199,6 +199,7 @@ master-keying-explorer/          # Project root
 │   ├── core.test.cjs            # Model numbers, doors opened, losses, blade and pin stacks
 │   ├── building.test.cjs        # Building picture, pin frame, tags, bars, and step texts
 │   ├── learn.test.cjs           # Cards, quiz answers against the model, and writing rules
+│   ├── interact.test.cjs        # Lifting pins by hand, the two views of step 4, the two-pin lock, and dark colors
 │   └── structure.test.cjs       # CSP, saved values, external links, and forbidden code
 ├── scripts/                     # Maintenance scripts
 │   └── capture-screenshots.py   # Local screenshots

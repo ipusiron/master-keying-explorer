@@ -52,7 +52,8 @@ test('Lifting by hand: a break reaches the shear line at each cut height of the 
   assert.equal(C.snapLift([1, 3], -9), C.REST_LIFT);
   assert.equal(C.LIFT_MAX, 5);
   // The sentence: the break that lined up, the cut height that holds it there, and the other break.
-  assert.match(app, /U\(who \+ '：' \+ breakName\(b\.fromTop, b\.breaks\) \+ 'がシアラインにそろいました。鍵山の高さ' \+ b\.cut \+ 'の鍵を差したときと同じ位置です。'/);
+  assert.match(app, /U\(who \+ '：' \+ breakName\(b\.fromTop, b\.breaks\) \+ 'がシアラインにそろいました' \+ drop \+ '。鍵山の高さ' \+ b\.cut \+ 'の鍵を差したときと同じ位置です。'/);
+  assert.match(app, /const drop = byHand \? U\('（手を離すとバネで戻ります）'/);
   assert.match(app, /'は高さ' \+ o\.cut\)\.join\('、'\) \+ 'でそろいます。'/);
   // A pin with one break (a room lock in the two-pin picture): no missing number.
   assert.match(app, /if \(!others\.length\) return head \+ U\('このピンは切れ目が1つなので、鍵山の高さ' \+ b\.cut \+ 'の鍵でだけそろいます。'/);
@@ -87,8 +88,13 @@ test('Lifting by hand: which pictures, the slider for each pin, the keys, and th
   assert.match(css, /\.lift-target:focus-visible\+\.lift-ring\{stroke:var\(--focus\);stroke-width:3\}/);
   assert.match(app, /x: x - 16, y: 100, width: 32, height: 214, rx: 5, class: 'lift-ring'/);
   // Let go at a break and the pin stays; anywhere else the spring takes it down (at once with less motion).
-  assert.match(app, /if \(!LIFT\[id\] \|\| set\.includes\(from\) \|\| from === C\.REST_LIFT\)/);
-  assert.match(app, /if \(reduced\.matches\) \{ setLift\(id, i, C\.REST_LIFT, false\); return; \}/);
+  // Let go: nothing holds a pin without a key, so it always drops (at once with less motion); the line keeps what lined up.
+  assert.match(app, /if \(reduced\.matches\) \{ settle\(C\.REST_LIFT\); return; \}/);
+  assert.doesNotMatch(app, /set\.includes\(from\)/);
+  assert.match(app, /if \(lined\) LIFT\[id\]\.kept = said;/);
+  // The keyboard holds a pin where it is put; Home lets it drop.
+  assert.match(app, /setLift\(id, i, clamp\(next, C\.REST_LIFT, C\.LIFT_MAX\), true, false\)/);
+  assert.match(app, /setLift\(id, lifting\.i, lifting\.start \+ \(lifting\.y - svgY\(svg, e\)\) \/ 8, true, true\)/);
   // A target 72 units wide: at least 44px where the picture is narrowest (the closer view on small screens).
   assert.match(app, /width: 72, height: 240, class: 'lift-target'/);
   assert.match(app, /view: '486 40 432 370'/);
@@ -169,7 +175,7 @@ test('The help tells about moving pins by hand, the two ways in step 4, and the 
   assert.match(items('en'), /a bubble shows the doors that key opens/);
 });
 
-test('Round 17: resting pins, the two-pin pictures, all five lined up, and the table of step 3', () => {
+test('Pins at rest, the two-pin pictures, all five lined up, and the table of step 3', () => {
   // With no key, every pin stack is well away from lining up: the nearest break is 2 or more below the shear line.
   assert.equal(C.REST_LIFT, -2);
   for (const lock of C.LOCKS) for (const pin of C.sample(lock, C.GMK, 0).pins) {
@@ -206,7 +212,7 @@ test('Round 17: resting pins, the two-pin pictures, all five lined up, and the t
   assert.match(css, /\.lift-line\{--ll:5;[^}]*min-height:calc\(var\(--ll\)\*1\.45em\)/);
 });
 
-test('Round 17: step 4 and the table of cells, step 2, and the quiz', () => {
+test('Step 4 and its table of cells, why a lost building key means nine keys, and quiz choices of even length', () => {
   // Step 4 gives its example on the spot.
   assert.deepEqual(C.doorsOpenedBy(C.parseCuts('33115')).filter(l => l !== C.ENTRANCE), ['101', '201']);
   assert.match(app, /U\('たとえば鍵山の高さ' \+ EXAMPLE4 \+ 'の鍵は、' \+ listJa\(EXAMPLE4_ROOMS\)/);
@@ -244,7 +250,7 @@ test('Round 17: step 4 and the table of cells, step 2, and the quiz', () => {
   }
 });
 
-test('Round 18: a lock of two pins is drawn whole, large enough, with its names clear', () => {
+test('A lock of two pins is drawn whole, large enough, with its names clear', () => {
   const draw = (o) => { const svg = new Node('svg'); D.renderSide(svg, Object.assign({ lang: 'ja', lock: '101', cuts: [3, 3, 1, 1, 5], insertion: 1, angle: 0, selected: 0, crop: true, static: true, splitMarks: true, markSelected: false, pinCount: 2, masterLengths: true, pinNames: [['a', 'b'], ['c', 'd']] }, o)); return svg; };
   const box = n => [Number(n.attrs.x), Number(n.attrs.y), Number(n.attrs.x) + Number(n.attrs.width), Number(n.attrs.y) + Number(n.attrs.height)];
   const hit = (p, q) => p[0] < q[2] && q[0] < p[2] && p[1] < q[3] && q[1] < p[3];
@@ -289,4 +295,35 @@ test('A still picture drawn again without its key keeps no piece of the old key'
   assert.ok(svg.all().some(n => n.attrs['data-part'] === 'key-shape'));
   D.renderSide(svg, Object.assign({}, o, { lifts: [-2, 3, -2, -2, -2] }));
   assert.ok(!svg.all().some(n => n.attrs['data-part'] === 'key-shape'));
+});
+
+test('The pin diagrams in the dark theme: dark ground and lock, readable lines and names, light colors in print', () => {
+  const vars = {};
+  const block = css.match(/:root\[data-theme="dark"\]\{(--diagram-ink-upper[^}]*)\}/)[1];
+  for (const m of block.matchAll(/--diagram-([a-z-]+):(#[0-9a-f]{6})/g)) vars[m[1]] = m[2];
+  const lum = hex => { const c = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255).map(v => v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
+  const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+  for (const ground of ['bg', 'housing', 'plug']) {
+    for (const ink of ['text', 'shear', 'good', 'note', 'floor-text', 'room-text', 'selected', 'ink-upper', 'ink-master', 'ink-lower', 'ink-key']) assert.ok(ratio(vars[ink], vars[ground]) >= 4.5, ink + ' on ' + ground + ' ' + ratio(vars[ink], vars[ground]).toFixed(2));
+    assert.ok(lum(vars[ground]) < 0.08, ground + ' is dark');
+  }
+  assert.ok(ratio(vars['on-good'], vars.good) >= 4.5);
+  // The diagrams take these colors; the pins, the key, and the master pins keep theirs.
+  const dsrc = fs.readFileSync(path.join(__dirname, '..', 'diagrams.js'), 'utf8');
+  for (const name of ['bg', 'housing', 'plug', 'chamber', 'shear', 'good', 'chamber-edge']) assert.match(dsrc, new RegExp("'var\\(--diagram-" + name + ", #"));
+  assert.match(dsrc, /master: '#d6336c'/);
+  assert.match(css, /\.stage\{[^}]*background:var\(--diagram-bg,#fff\)/);
+  assert.match(css, /\.stack-frame\{[^}]*background:var\(--diagram-bg,#fff\)/);
+  // Light colors in print.
+  assert.match(css, /@media print\{:root\[data-theme="dark"\]\{--diagram-ink-upper:#245578;[^}]*--diagram-bg:#fff;/);
+});
+
+test('The table of cells shows the way to a key, and the formulas on the cards stay on one line', () => {
+  assert.match(app, /fill\('map-route', U\('例：' \+ ex \+ 'を探すには', 'To find ' \+ ex\), ' → ', h\('span', \{ class: 'route-step' \}, U\('3けた目が' \+ ex\[2\] \+ 'の表'/);
+  assert.match(app, /blk\.dataset\.hl = String\(C\.MAP_CUTS\[b\] === Number\(ex\[2\]\)\)/);
+  globalThis.MasterContent = undefined;
+  const T = require('../content.js');
+  const cells = T.cards('ja').filter(c => c.table).flatMap(c => c.table[2].flat()).filter(x => /×\d.*＝/.test(x));
+  assert.ok(cells.length >= 4);
+  for (const x of cells) assert.match(x, /\u2060＝\u2060/);
 });

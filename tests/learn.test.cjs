@@ -6,7 +6,8 @@ const path = require('node:path');
 const T = require('../content.js');
 const C = require('../core.js');
 const read = name => fs.readFileSync(path.join(__dirname, '..', name), 'utf8');
-const plain = s => s.replace(/\|/g, '');
+// Break points (|) and word joiners (U+2060) are not part of the words.
+const plain = s => s.replace(/[|\u2060]/g, '');
 const sentences = (lang, s) => lang === 'ja' ? (s.match(/。/g) || []).length : (s.match(/[.?!](\s|$)/g) || []).length;
 const allText = lang => [
   ...T.cards(lang).flatMap(c => [c.title, ...c.paragraphs, c.note, c.figureLabel, ...(c.table ? [c.table[0], ...c.table[1], ...c.table[2].flat()] : [])]),
@@ -155,7 +156,7 @@ test('What the book says: thin master pins slip into gaps (not "break"), the hot
   // The book is named by its title only.
   assert.doesNotMatch(JSON.stringify(T.sources('ja')) + JSON.stringify(T.sources('en')), /データハウス|Data House|2016/);
 });
-test('What a first-time reader needs: numbers, plug and housing, the entrance last, rekeying, the nine keys, a clue, and short tab names', () => {
+test('The screens explain the numbers, the plug and housing, the entrance last, rekeying, the nine keys, a clue, and short tab names', () => {
   const app = read('app.js');
   for (const re of [/33333のような数字は、5か所の鍵山の高さです（1が低く、5が高い）/, /ピンが乗る所を「鍵山（かぎやま）」と呼びます/, /内筒は鍵を差して回す筒、外筒はそのまわりの動かない筒です/, /境の線（シアライン）にそろうと内筒が回り、扉が開きます/,
     /鍵を替えるには、先に「元に戻す」を押してください/, /押すたびに替わる/, /最後に入口の扉も押してみてください/, /入口は配った9本（客6・清掃係2・支配人1）のどれでも開く作りで、どのピンにもマスターピンが2つあります/, /図の緑の線の所が、そろった切れ目です/, /差しているのは' \+ keyName\(state\.cardNote\.key\) \+ 'のままです/, /そろうのは/,
@@ -191,7 +192,7 @@ test('The map is three 9 × 9 tables (by the cut at pin 3), so it fits a narrow 
   assert.deepEqual([...cells].sort(), C.mapCells().flat().map(c => c.text).sort());
 });
 
-test('A second reader: the key in the lock by name, all pins that fail, a notice by the cards, plain comparisons, and a map that marks its row and column', () => {
+test('The screens name the key in the lock, list every pin that fails, show a notice by the cards, compare plainly, and mark the row and column of a cell', () => {
   const app = read('app.js'), ja = allText('ja');
   for (const re of [/を差しました。', 'You put/, /bad\.map\(p => p\.index \+ '番は鍵山の高さ'/, /id: 'key-cards-why', class: 'notice'/, /鍵や扉を替えるには、先に「元に戻す」を押してください/,
     /101を開けられる配った鍵は/, /state\.answer4 !== null \? '／' \+ list\.length/, /がいくつあるかを予想してください/, /function markAnswer/,

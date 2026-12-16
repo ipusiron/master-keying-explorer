@@ -291,6 +291,7 @@
                 h('p', { class: 'small legend multi-legend' }, h('span', { class: 'mk' }, U('白い点：配った鍵', 'White dot: a key handed out')))),
               h('div', { id: 'view4-map-panel', class: 'view4-panel' },
                 h('p', { class: 'small' }, U('1ますが1本の鍵です。鍵の1けた目は1番のピン、2けた目は2番のピンに当たる鍵山の高さです（3〜5けた目も同じ）。表は3けた目で3つに分け、行が1・2けた目、列が4・5けた目です。色が濃いほど、たくさんの部屋を開けます。ますを押すと、その行と列の見出しが色付きになり、その鍵で開く扉が出ます（ますに合わせるだけでも出ます）。', 'One cell is one key. The first digit of a key is the cut height for pin 1, the second for pin 2 (and so on to the fifth). The three tables are split by the third digit; rows are the first two digits, columns the last two. The darker the color, the more rooms it opens. Press a cell: its row and column headings are colored, and the doors that key opens are shown (pointing at it is enough).')),
+                h('p', { id: 'map-route', class: 'map-route' }),
                 h('p', { id: 'map-example', class: 'map-example', 'aria-live': 'off' }),
                 h('p', { class: 'small' }, GRAY_NOTE()),
                 h('div', { class: 'legend map-legend' },
@@ -548,12 +549,13 @@
     : [U('上の切れ目', 'the upper break'), U('下の切れ目', 'the lower break')][fromTop];
   const heightText = v => String(Math.round(v * 10) / 10);
   // The sentence for a pin at a lift: which break lined up, and the cut height that holds it there.
-  function liftSentence(id, i, lift) {
+  function liftSentence(id, i, lift, byHand) {
     const set = setsOf(id)[i], b = C.liftedBreak(set, lift), who = pinLabel(id, i);
     if (!b) return lift > C.REST_LIFT ? U(who + '：持ち上げています。どの切れ目もシアラインにそろっていません。', who + ': lifted, but no break is at the shear line.') : '';
     const others = set.slice().sort((x, y) => x - y).filter(c => c !== b.cut).map(c => ({ cut: c, name: breakName(C.liftedBreak(set, c).fromTop, b.breaks) }));
-    const head = U(who + '：' + breakName(b.fromTop, b.breaks) + 'がシアラインにそろいました。鍵山の高さ' + b.cut + 'の鍵を差したときと同じ位置です。',
-      who + ': ' + breakName(b.fromTop, b.breaks) + ' is at the shear line, where a key with cut height ' + b.cut + ' would hold it. ');
+    const drop = byHand ? U('（手を離すとバネで戻ります）', ' (let go, and the spring takes it back down)') : '';
+    const head = U(who + '：' + breakName(b.fromTop, b.breaks) + 'がシアラインにそろいました' + drop + '。鍵山の高さ' + b.cut + 'の鍵を差したときと同じ位置です。',
+      who + ': ' + breakName(b.fromTop, b.breaks) + ' is at the shear line' + drop + ', where a key with cut height ' + b.cut + ' would hold it. ');
     // A pin with one break lines up with one cut height only.
     if (!others.length) return head + U('このピンは切れ目が1つなので、鍵山の高さ' + b.cut + 'の鍵でだけそろいます。', 'This pin has one break, so only cut height ' + b.cut + ' lines it up.');
     return head + U(others.map(o => o.name + 'は高さ' + o.cut).join('、') + 'でそろいます。', cap(others.map(o => o.name + ' lines up at cut height ' + o.cut).join(', and ')) + '.');
@@ -567,7 +569,8 @@
       return U('5本とも切れ目がシアラインにそろいました。鍵山の高さ' + text + 'の鍵を差したときと同じで、内筒が回ります（' + lockName(lock) + 'が開きます）。',
         'The breaks of all five pins are at the shear line, as with a key of cut heights ' + text + ': the plug turns (' + (lock === C.ENTRANCE ? 'the entrance' : lock) + ' opens).');
     }
-    return liftSentence(id, LIFT[id].moved, lifts[LIFT[id].moved]);
+    if (LIFT[id].kept !== undefined) return LIFT[id].kept;
+    return liftSentence(id, LIFT[id].moved, lifts[LIFT[id].moved], LIFT[id].byHand);
   }
   // The table of step 3 follows the pins of 101: the row of the pin moved, and the cell of each break at the shear line.
   function markCutsTable() {
@@ -598,7 +601,8 @@
       svg.append(ring);
     }
   }
-  function setLift(id, i, value, focus) {
+  // byHand: held by a pointer (it drops when let go); the keyboard holds a pin where it is put.
+  function setLift(id, i, value, focus, byHand) {
     const sets = setsOf(id);
     if (!LIFT[id]) {
       // With a key in the picture, taking hold of a pin takes the key out:
@@ -609,6 +613,8 @@
     LIFT[id].lifts = LIFT[id].lifts.slice();
     LIFT[id].lifts[i] = C.snapLift(sets[i], value);
     LIFT[id].moved = i;
+    LIFT[id].byHand = Boolean(byHand);
+    delete LIFT[id].kept;
     drawLift(id, focus ? i : null);
   }
   function drawLift(id, focusPin) {
@@ -616,18 +622,22 @@
     if (focusPin !== null && focusPin !== undefined) { const t = $(id).querySelector('[data-lift-pin="' + focusPin + '"]'); if (t) t.focus(); }
   }
   function resetLift(id) { delete LIFT[id]; if (LAST[id]) drawLift(id, null); }
-  // Let go: where a break lines up, the pin stays; anywhere else the spring takes it back down.
+  // Let go: with no key in the lock nothing holds the pin, so the spring always
+  // takes it back down (at once with less motion). The line keeps what lined up last.
   function release(id, i) {
-    const set = setsOf(id)[i], from = LIFT[id] ? LIFT[id].lifts[i] : C.REST_LIFT;
-    if (!LIFT[id] || set.includes(from) || from === C.REST_LIFT) { drawLift(id, null); return; }
-    if (reduced.matches) { setLift(id, i, C.REST_LIFT, false); return; }
+    if (!LIFT[id]) { drawLift(id, null); return; }
+    const from = LIFT[id].lifts[i];
+    const said = liftSentence(id, i, from, true);
+    const lined = Boolean(C.liftedBreak(setsOf(id)[i], from));
+    const keep = () => { if (LIFT[id]) { if (lined) LIFT[id].kept = said; else delete LIFT[id].kept; } };
+    if (from === C.REST_LIFT) { keep(); drawLift(id, null); return; }
+    const settle = v => { if (!LIFT[id]) return; LIFT[id].lifts = LIFT[id].lifts.slice(); LIFT[id].lifts[i] = v; LIFT[id].moved = i; keep(); drawLift(id, null); };
+    if (reduced.matches) { settle(C.REST_LIFT); return; }
     const t0 = performance.now(), span = 60 * (from - C.REST_LIFT);
     const fall = now => {
       if (lifting && lifting.id === id) return;
       const k = Math.min(1, (now - t0) / span);
-      if (!LIFT[id]) return;
-      LIFT[id].lifts = LIFT[id].lifts.slice(); LIFT[id].lifts[i] = C.REST_LIFT + (from - C.REST_LIFT) * (1 - k); LIFT[id].moved = i;
-      drawLift(id, null);
+      settle(k < 1 ? C.REST_LIFT + (from - C.REST_LIFT) * (1 - k) : C.REST_LIFT);
       if (k < 1) requestAnimationFrame(fall);
     };
     requestAnimationFrame(fall);
@@ -645,11 +655,11 @@
       const i = Number(t.getAttribute('data-lift-pin'));
       lifting = { id, i, pointer: e.pointerId, y: svgY(svg, e), start: liftsOf(id)[i] };
       svg.setPointerCapture(e.pointerId);
-      setLift(id, i, lifting.start, true);
+      setLift(id, i, lifting.start, true, true);
     });
     svg.addEventListener('pointermove', e => {
       if (!lifting || lifting.id !== id || lifting.pointer !== e.pointerId) return;
-      setLift(id, lifting.i, lifting.start + (lifting.y - svgY(svg, e)) / 8, true);
+      setLift(id, lifting.i, lifting.start + (lifting.y - svgY(svg, e)) / 8, true, true);
     });
     const end = e => {
       if (!lifting || lifting.id !== id || lifting.pointer !== e.pointerId) return;
@@ -666,7 +676,7 @@
       const next = { ArrowUp: Math.floor(now + 1e-9) + 1, ArrowRight: Math.floor(now + 1e-9) + 1, ArrowDown: Math.ceil(now - 1e-9) - 1, ArrowLeft: Math.ceil(now - 1e-9) - 1, Home: C.REST_LIFT, End: C.LIFT_MAX, PageUp: C.LIFT_MAX, PageDown: C.REST_LIFT }[e.key];
       if (next === undefined) return;
       e.preventDefault();
-      setLift(id, i, clamp(next, C.REST_LIFT, C.LIFT_MAX), true);
+      setLift(id, i, clamp(next, C.REST_LIFT, C.LIFT_MAX), true, false);
     });
     $(id + '-lift-reset').addEventListener('click', () => resetLift(id));
   }
@@ -1268,7 +1278,9 @@
     // Map.
     const text = C.cutsText(state.cuts);
     const ex = FLAT.some(c => c.text === text) ? text : EXAMPLE4;
-    fill('map-example', U('例：', 'Example: '), h('span', { class: 'ex-part ex-row' }, U('行', 'row') + ' ' + ex.slice(0, 2)), ' ＋ ', h('span', { class: 'ex-part ex-table' }, U('表の3けた目', 'table') + ' ' + ex[2]), ' ＋ ', h('span', { class: 'ex-part ex-col' }, U('列', 'column') + ' ' + ex.slice(3)), ' ＝ ', h('b', { class: 'ex-part ex-key' }, ex));
+    fill('map-route', U('例：' + ex + 'を探すには', 'To find ' + ex), ' → ', h('span', { class: 'route-step' }, U('3けた目が' + ex[2] + 'の表', 'the table for third digit ' + ex[2])), ' → ', h('span', { class: 'route-step' }, U('行' + ex.slice(0, 2), 'row ' + ex.slice(0, 2))), ' → ', h('span', { class: 'route-step' }, U('列' + ex.slice(3), 'column ' + ex.slice(3))));
+    document.querySelectorAll('.map-block').forEach((blk, b) => blk.dataset.hl = String(C.MAP_CUTS[b] === Number(ex[2])));
+    fill('map-example', U('分けると：', 'In parts: '), h('span', { class: 'ex-part ex-row' }, U('行', 'row') + ' ' + ex.slice(0, 2)), ' ＋ ', h('span', { class: 'ex-part ex-table' }, U('表の3けた目', 'table') + ' ' + ex[2]), ' ＋ ', h('span', { class: 'ex-part ex-col' }, U('列', 'column') + ' ' + ex.slice(3)), ' ＝ ', h('b', { class: 'ex-part ex-key' }, ex));
     const onMap = FLAT.find(c => c.text === text);
     document.querySelectorAll('.map-cell').forEach(b => { const sel = b.id === 'cell-' + text; b.setAttribute('aria-selected', String(sel)); b.tabIndex = sel ? 0 : -1; });
     document.querySelectorAll('.map-row-label, .map-col-label').forEach(l => l.removeAttribute('data-hl'));

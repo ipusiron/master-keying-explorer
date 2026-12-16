@@ -9,7 +9,12 @@
     stroke: 'var(--diagram-stroke, #637b86)', upper: '#4788c2', upperEdge: '#245578',
     master: '#d6336c', masterEdge: '#8c1d44',
     lower: '#e49a4b', lowerEdge: '#81501d', key: '#e6be5b', keyEdge: '#826016',
-    shear: '#7753a3', good: '#087767', selected: '#075f76', blocked: '#a94025'
+    // Colors that change in the dark theme come from CSS variables (light values as fallbacks).
+    shear: 'var(--diagram-shear, #7753a3)', good: 'var(--diagram-good, #087767)', selected: 'var(--diagram-selected, #075f76)', blocked: 'var(--diagram-blocked, #a94025)',
+    chamberEdge: 'var(--diagram-chamber-edge, #9aaeb7)', note: 'var(--diagram-note, #5b3c81)', onGood: 'var(--diagram-on-good, #ffffff)',
+    // Words and leaders in the colors of the parts (lighter in the dark theme; the parts keep theirs).
+    inkUpper: 'var(--diagram-ink-upper, #245578)', inkMaster: 'var(--diagram-ink-master, #8c1d44)', inkLower: 'var(--diagram-ink-lower, #81501d)', inkKey: 'var(--diagram-ink-key, #826016)',
+    frontPart: 'var(--diagram-front-part, #d6e0e3)', frontPartEdge: 'var(--diagram-front-part-edge, #9aadb4)'
   });
   // Visible windows of the side view: the lock and the end of the blade for
   // narrow layouts, and the whole key with the names of the parts for wide
@@ -200,7 +205,7 @@
     const pins = m.pins.slice(0, count);
     pins.forEach(function (pin, i) {
       const x = X(pin.x);
-      el(svg, 'rect', { x: x - 13, y: Y(core.CEILING) - 2, width: 26, height: 208, rx: 3, fill: C.chamber, stroke: '#9aaeb7', 'stroke-width': 1, 'data-part': 'pins-chamber' });
+      el(svg, 'rect', { x: x - 13, y: Y(core.CEILING) - 2, width: 26, height: 208, rx: 3, fill: C.chamber, stroke: C.chamberEdge, 'stroke-width': 1, 'data-part': 'pins-chamber' });
     });
     el(svg, 'rect', { x: X(0), y: Y(5.5), width: LOCK_W - 8, height: 66, fill: C.chamber, 'data-part': 'keyway-side' });
     line(svg, X(0), Y(-2.9), right, Y(-2.9), { 'data-part': 'keyway-floor' });
@@ -217,7 +222,7 @@
     if (!cropped) text(svg, 366, 206, en ? 'Shear line' : 'シアライン', { 'font-size': LABEL, fill: C.shear, 'font-weight': en ? 400 : 700, 'pointer-events': 'none' });
     if (rotated) {
       (en ? ['Pins shown', 'before turning'] : ['回す前の', 'ピンの位置']).forEach(function (content, i) {
-        text(svg, 366, 124 + i * 30, content, { 'font-size': LABEL, fill: '#5b3c81', 'pointer-events': 'none', 'data-part': 'before-turning-note' });
+        text(svg, 366, 124 + i * 30, content, { 'font-size': LABEL, fill: C.note, 'pointer-events': 'none', 'data-part': 'before-turning-note' });
       });
     }
 
@@ -258,7 +263,7 @@
       // A bracket in the gap left of the pin, as long as its master pin.
       if (state.masterLengths) pin.parts.slice(1, -1).forEach(function (p) {
         const top = Y(p.top), bottom = Y(p.bottom);
-        el(group, 'path', { d: 'M' + (x - 9) + ' ' + n(top) + 'H' + (x - 12) + 'V' + n(bottom) + 'H' + (x - 9), fill: 'none', stroke: C.masterEdge, 'stroke-width': 2, 'data-part': 'master-length', 'data-length': n(p.top - p.bottom) });
+        el(group, 'path', { d: 'M' + (x - 9) + ' ' + n(top) + 'H' + (x - 12) + 'V' + n(bottom) + 'H' + (x - 9), fill: 'none', stroke: C.inkMaster, 'stroke-width': 2, 'data-part': 'master-length', 'data-length': n(p.top - p.bottom) });
       });
       if (pin.aligned) line(group, x - 13, Y(10) + 1, x + 13, Y(10) + 1, { stroke: C.good, 'stroke-width': 4, 'data-part': 'aligned-break' });
       if (blocked) crossBadge(group, x + 23, Y(10), 10, 'blocking-mark');
@@ -317,7 +322,7 @@
           name(pair[1], splits[0], en ? 'L' : '下');
         }
       }
-      if (!Array.isArray(state.pinNames)) text(target, x, 367 + 8 * LS, String(i + 1), { 'text-anchor': 'middle', 'font-size': LABEL * LS, 'font-weight': 700, fill: ok ? '#ffffff' : blocked ? C.blocked : C.text });
+      if (!Array.isArray(state.pinNames)) text(target, x, 367 + 8 * LS, String(i + 1), { 'text-anchor': 'middle', 'font-size': LABEL * LS, 'font-weight': 700, fill: ok ? C.onGood : blocked ? C.blocked : C.text });
     });
     // The names of the three parts, led out to the right of pin 5 (shown in
     // the wide window only).
@@ -327,9 +332,9 @@
     const driverLast = last.parts[last.parts.length - 1];
     const x5 = X(last.x);
     const labels = [
-      [nm.driver, Y(driverLast.top) + 24, C.upperEdge, 'label-driver'],
-      [nm.master, Y((masters[0].bottom + masters[masters.length - 1].top) / 2), C.masterEdge, 'label-master'],
-      [nm.key, Y(last.parts[0].top) + 20, C.lowerEdge, 'label-key-pin']
+      [nm.driver, Y(driverLast.top) + 24, C.inkUpper, 'label-driver'],
+      [nm.master, Y((masters[0].bottom + masters[masters.length - 1].top) / 2), C.inkMaster, 'label-master'],
+      [nm.key, Y(last.parts[0].top) + 20, C.inkLower, 'label-key-pin']
     ];
     // The names keep at least one line of space between them. The shear line
     // ends at the right edge of the lock, so it never runs through a name.
@@ -383,7 +388,7 @@
     el(svg, 'rect', { x: cx - 13, y: 18, width: 26, height: 155, fill: C.chamber });
     const moving = el(svg, 'g', { transform: 'rotate(' + n(angle) + ' ' + cx + ' ' + cy + ')', 'data-part': 'rotating-group' });
     el(moving, 'circle', { cx: cx, cy: cy, r: radius, fill: C.plug, stroke: C.shear, 'stroke-width': 2.5 });
-    el(moving, 'rect', { x: cx - 13, y: Y(10) + 5, width: 26, height: 142, rx: 5, fill: '#d6e0e3', stroke: '#9aadb4', 'stroke-width': 1 });
+    el(moving, 'rect', { x: cx - 13, y: Y(10) + 5, width: 26, height: 142, rx: 5, fill: C.frontPart, stroke: C.frontPartEdge, 'stroke-width': 1 });
     const reached = core.TIP * insertion >= pin.x;
     if (reached) el(moving, 'path', { d: 'M ' + (cx - 8) + ' ' + n(Y(pin.lift)) + ' L ' + (cx + 8) + ' ' + n(Y(pin.lift)) + ' L ' + (cx + 8) + ' ' + Y(-2.5) + ' L ' + (cx - 8) + ' ' + Y(-2.5) + ' Z', fill: C.key, stroke: C.keyEdge, 'stroke-width': 1.6, 'data-part': 'key-section' });
     const cap = { cy: cy, r: radius };
@@ -417,10 +422,10 @@
     let upperY = Math.min(Y(driver.top - core.TOP_LENGTH / 2), shearY - 20);
     if (upperY > masterY - 44) upperY = masterY - 44;
     text(svg, 322, upperY + 8, en ? 'Driver pin' : '上ピン', { 'font-size': labelSize, 'data-part': 'label-driver' });
-    line(svg, 271, upperY, 311, upperY, { stroke: C.upperEdge, 'stroke-width': 1.4 });
+    line(svg, 271, upperY, 311, upperY, { stroke: C.inkUpper, 'stroke-width': 1.4 });
     const nm = names(en, pin.masters);
-    text(svg, 362, masterY + 8, nm.master, { 'font-size': en ? 19 : 21, 'font-weight': 700, fill: C.masterEdge, stroke: C.bg, 'stroke-width': 5, 'stroke-linejoin': 'round', 'paint-order': 'stroke', 'data-part': 'label-master' });
-    line(svg, 262, n(masterMid), 357, masterY, { stroke: C.masterEdge, 'stroke-width': 1.4 });
+    text(svg, 362, masterY + 8, nm.master, { 'font-size': en ? 19 : 21, 'font-weight': 700, fill: C.inkMaster, stroke: C.bg, 'stroke-width': 5, 'stroke-linejoin': 'round', 'paint-order': 'stroke', 'data-part': 'label-master' });
+    line(svg, 262, n(masterMid), 357, masterY, { stroke: C.inkMaster, 'stroke-width': 1.4 });
     const shearLabel = en ? 'Shear line' : 'シアライン';
     text(svg, 22, 147, shearLabel, { 'font-size': labelSize, fill: C.shear });
     el(svg, 'path', { d: 'M ' + n(28 + labelWidth(shearLabel)) + ' 139 H 174 V ' + n(shearY), fill: 'none', stroke: C.shear, 'stroke-width': 1.5 });
@@ -439,11 +444,11 @@
     const mid = [cx - 6, Y((kp.top + kp.bottom) / 2)];
     const lowerAt = keyPinTurns ? turned(mid[0], mid[1]) : mid;
     const fromTop = lowerAt[1] < lowerTop - labelSize;
-    line(svg, fromTop ? 214 : 232, fromTop ? lowerTop - labelSize + 1 : lowerTop - 8, lowerAt[0], lowerAt[1], { stroke: C.lowerEdge, 'stroke-width': 1.4 });
+    line(svg, fromTop ? 214 : 232, fromTop ? lowerTop - labelSize + 1 : lowerTop - 8, lowerAt[0], lowerAt[1], { stroke: C.inkLower, 'stroke-width': 1.4 });
     if (reached) {
       const keyAt = turned(cx + 6, 262);
       text(svg, 274, 270, en ? 'Key' : '鍵', { 'font-size': labelSize });
-      line(svg, 271, 262, keyAt[0], keyAt[1], { stroke: C.keyEdge, 'stroke-width': 1.4 });
+      line(svg, 271, 262, keyAt[0], keyAt[1], { stroke: C.inkKey, 'stroke-width': 1.4 });
     }
     if (!tight) text(svg, 250, 426, en ? 'Pin ' + (selected + 1) + ', seen from the key side' : (selected + 1) + '番のピンの所を、鍵を入れる側から見た図', { 'font-size': 22, 'text-anchor': 'middle', fill: C.muted });
     return { masterIn: masterIn, masterOut: masterOut, aligned: pin.aligned };
@@ -605,7 +610,7 @@
     items.forEach(function (it, i) {
       const x = 120 + i * 230;
       const s = core.stack(it.cuts, it.lift);
-      el(svg, 'rect', { x: x - 16, y: Y(24), width: 32, height: (24 - it.lift + 0.5) * S, rx: 3, fill: C.chamber, stroke: '#9aaeb7', 'stroke-width': 1 });
+      el(svg, 'rect', { x: x - 16, y: Y(24), width: 32, height: (24 - it.lift + 0.5) * S, rx: 3, fill: C.chamber, stroke: C.chamberEdge, 'stroke-width': 1 });
       el(svg, 'rect', { x: x - 30, y: Y(core.H), width: 60, height: (core.H - it.lift + 1) * S, fill: C.plug, opacity: .9 });
       const driver = s.parts[s.parts.length - 1];
       spring(svg, x, Y(24), Y(driver.top), 8);
@@ -637,6 +642,8 @@
   // floors × rooms. With the split this hotel uses, its 2 floors × 3 rooms
   // are drawn strong.
   const BAND = Object.freeze({ floor: '#5b3c81', room: '#2e6b3a' });
+  // Words in the band colors, lighter in the dark theme.
+  const BAND_TEXT = Object.freeze({ floor: 'var(--diagram-floor-text, #5b3c81)', room: 'var(--diagram-room-text, #2e6b3a)' });
   function renderFloorSplit(svg, state) {
     const core = root.MasterCore;
     const en = state.lang === 'en';
@@ -659,8 +666,8 @@
     // Each place has 2 ways (1 or 5): 2×2 = 4 for two places, written as it is multiplied.
     const times = function (k, total) { return k === 1 ? (en ? String(total) : total + '通り') : (en ? Array(k).fill(2).join('×') + ' = ' + total : Array(k).fill(2).join('×') + '＝' + total + '通り'); };
     const places = function (k) { return en ? ' (' + k + (k === 1 ? ' place)' : ' places)') : '（' + k + 'か所）'; };
-    text(svg, 12, 276, en ? 'Floor: ' + times(n, split.floors) + places(n) : '階：' + times(n, split.floors) + places(n), { 'font-size': FS, fill: BAND.floor, 'font-weight': 700, 'data-part': 'split-floors' });
-    text(svg, 12, 308, en ? 'Room: ' + times(5 - n, split.rooms) + places(5 - n) : '部屋：' + times(5 - n, split.rooms) + places(5 - n), { 'font-size': FS, fill: BAND.room, 'font-weight': 700, 'data-part': 'split-rooms' });
+    text(svg, 12, 276, en ? 'Floor: ' + times(n, split.floors) + places(n) : '階：' + times(n, split.floors) + places(n), { 'font-size': FS, fill: BAND_TEXT.floor, 'font-weight': 700, 'data-part': 'split-floors' });
+    text(svg, 12, 308, en ? 'Room: ' + times(5 - n, split.rooms) + places(5 - n) : '部屋：' + times(5 - n, split.rooms) + places(5 - n), { 'font-size': FS, fill: BAND_TEXT.room, 'font-weight': 700, 'data-part': 'split-rooms' });
     // The grid: one row for each floor (the top floor on top), one square for each room.
     const F = split.floors, R = split.rooms, top = 330, maxW = W - 24, maxH = 220;
     const cell = Math.min(maxW / R, maxH / F, 44), gap = Math.max(2, cell * 0.12);
@@ -672,7 +679,7 @@
     }
     const bottom = top + F * cell + 34;
     text(svg, W / 2, bottom, en ? F + ' floors × ' + R + ' rooms per floor' : F + '階分×1階あたり' + R + '部屋', { 'font-size': FS, 'text-anchor': 'middle', 'font-weight': 700 });
-    if (hotel) text(svg, W / 2, bottom + 32, en ? 'Dark: the 2 floors × 3 rooms used' : '濃い四角：このホテルが使う2階×3部屋', { 'font-size': 24, 'text-anchor': 'middle', fill: BAND.room, 'font-weight': 700 });
+    if (hotel) text(svg, W / 2, bottom + 32, en ? 'Dark: the 2 floors × 3 rooms used' : '濃い四角：このホテルが使う2階×3部屋', { 'font-size': 24, 'text-anchor': 'middle', fill: BAND_TEXT.room, 'font-weight': 700 });
     svg.setAttribute('viewBox', '0 0 ' + W + ' ' + n2(bottom + (hotel ? 46 : 16)));
     svg.querySelector(':scope > rect').setAttribute('height', n2(bottom + 46));
   }
