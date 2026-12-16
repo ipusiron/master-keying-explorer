@@ -318,6 +318,21 @@
     });
     return { pins, allAligned: pins.every(pin => pin.aligned), canTurn: false };
   }
+  // Pins let go at the shear line: holds[i] (a cut height, or null) is where
+  // the parts above the break were held; they stay there, caught on the
+  // housing, while the parts below follow lifts[i] (falling into the plug).
+  function sampleHeld(sets, lifts, holds) {
+    const base = sampleLifts(sets, lifts);
+    const pins = base.pins.map((pin, i) => {
+      const hd = holds ? holds[i] : null;
+      if (hd === null || hd === undefined) return pin;
+      const upper = stack(sets[i], hd), t = upper.alignedBreak;
+      if (t === null) return pin;
+      const parts = pin.parts.slice(0, t + 1).concat(upper.parts.slice(t + 1));
+      return Object.assign({}, pin, { parts, held: hd, alignedBreak: t, aligned: true, split: true });
+    });
+    return { pins, allAligned: pins.every(p => p.aligned), canTurn: false };
+  }
   // Lifting by hand stops lightly where a break reaches the shear line.
   function snapLift(set, lift, reach) {
     const v = Math.max(REST_LIFT, Math.min(LIFT_MAX, lift));
@@ -347,6 +362,6 @@
     POSITIONS, H, TOP_LENGTH, CEILING, TIP, BLADE_TOP, CUT_FLAT,
     validateCuts, cutsText, parseCuts, sameCuts, keyById, keyOfCuts, roomById, intendedKeys, lockCuts, masterRuleHolds,
     opens, doorsOpenedBy, keysOpening, openingCount, allCuts, census, mapCells, unintendedKeys, lostKey, countFor, floorSplit,
-    profile, heightOnProfile, stack, sample, sampleSets, breakNames, REST_LIFT, LIFT_MAX, sampleLifts, snapLift, liftedBreak
+    profile, heightOnProfile, stack, sample, sampleSets, breakNames, REST_LIFT, LIFT_MAX, sampleLifts, sampleHeld, snapLift, liftedBreak
   });
 }));

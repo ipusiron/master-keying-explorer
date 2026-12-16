@@ -52,8 +52,7 @@ test('Lifting by hand: a break reaches the shear line at each cut height of the 
   assert.equal(C.snapLift([1, 3], -9), C.REST_LIFT);
   assert.equal(C.LIFT_MAX, 5);
   // The sentence: the break that lined up, the cut height that holds it there, and the other break.
-  assert.match(app, /U\(who \+ '：' \+ breakName\(b\.fromTop, b\.breaks\) \+ 'がシアラインにそろいました' \+ drop \+ '。鍵山の高さ' \+ b\.cut \+ 'の鍵と同じ位置です。'/);
-  assert.match(app, /const drop = byHand \? U\('（離すと戻ります）'/);
+  assert.match(app, /U\(who \+ '：' \+ breakName\(b\.fromTop, b\.breaks\) \+ 'がシアラインにそろいました。鍵山の高さ' \+ b\.cut \+ 'の鍵と同じ位置です。'/);
   assert.match(app, /'は高さ' \+ o\.cut\)\.join\('、'\) \+ 'でそろいます。'/);
   // A pin with one break (a room lock in the two-pin picture): no missing number.
   assert.match(app, /if \(!others\.length\) return head \+ U\('切れ目が1つなので、高さ' \+ b\.cut \+ 'でだけそろいます。'/);
@@ -74,10 +73,10 @@ test('Lifting by hand: which pictures, the slider for each pin, the keys, and th
   for (const id of ['pins101', 'three-figure', 'gap-figure']) assert.match(app, new RegExp("liftBar\\('" + id + "'\\)"));
   assert.match(app, /liftBar\(id \+ '-fig'\)/);
   assert.match(app, /role: 'slider', 'aria-orientation': 'vertical'/);
-  assert.match(app, /'aria-valuemin': C\.REST_LIFT, 'aria-valuemax': C\.LIFT_MAX, 'aria-valuenow': heightText\(lifts\[i\]\)/);
+  assert.match(app, /'aria-valuemin': C\.REST_LIFT, 'aria-valuemax': C\.LIFT_MAX, 'aria-valuenow': heightText\(v\)/);
   assert.match(app, /ArrowUp: Math\.floor\(now \+ 1e-9\) \+ 1/);
   assert.match(app, /Home: 0/);
-  assert.match(app, /U\('ピンをつまんで上下に動かせます（矢印キーでも）。離すとバネで戻ります。' \+ \(keyed\(id\) \? '持ち上げるあいだは、鍵を抜いた状態で見せます。' : ''\)/);
+  assert.match(app, /U\('ピンをつまんで上下に動かせます（矢印キーでも）。' \+ \(keyed\(id\) \? '持ち上げるあいだは、鍵を抜いた状態で見せます。' : ''\)/);
   assert.match(app, /liftLine\('pins101'\),\n\s+h\('div', \{ class: 'stack-frame pins-frame' \}, svgEl\('pins101'/);
   assert.match(app, /btn\(id \+ '-lift-reset', U\('元に戻す'/);
   // Mouse and touch with pointer events, and a finger on a pin does not scroll the page.
@@ -88,13 +87,13 @@ test('Lifting by hand: which pictures, the slider for each pin, the keys, and th
   assert.match(css, /\.lift-target:focus-visible\+\.lift-ring\{stroke:var\(--focus\);stroke-width:3\}/);
   assert.match(app, /x: x - 16, y: 100, width: 32, height: 214, rx: 5, class: 'lift-ring'/);
   // Let go at a break and the pin stays; anywhere else the spring takes it down (at once with less motion).
-  // Let go: nothing holds a pin without a key, so it always drops (at once with less motion); the line keeps what lined up.
+  // Let go at the shear line: the upper parts stay; anywhere else the spring takes the pin down (at once with less motion).
+  assert.match(app, /if \(lined\) \{ LIFT\[id\]\.holds = LIFT\[id\]\.holds\.slice\(\); LIFT\[id\]\.holds\[i\] = from; LIFT\[id\]\.kept = heldSentence\(id, i, from\); \}/);
   assert.match(app, /if \(reduced\.matches\) \{ settle\(C\.REST_LIFT\); return; \}/);
-  assert.doesNotMatch(app, /set\.includes\(from\)/);
-  assert.match(app, /if \(lined\) LIFT\[id\]\.kept = said;/);
-  // The keyboard holds a pin where it is put; Home lets it drop.
-  assert.match(app, /setLift\(id, i, clamp\(next, C\.REST_LIFT, C\.LIFT_MAX\), true, false\)/);
-  assert.match(app, /setLift\(id, lifting\.i, lifting\.start \+ \(lifting\.y - svgY\(svg, e\)\) \/ 8, true, true\)/);
+  // Keys: the arrows hold, Enter or Space lets go, Home puts the pin back.
+  assert.match(app, /if \(e\.key === 'Enter' \|\| e\.key === ' '\) \{ e\.preventDefault\(\); if \(LIFT\[id\] && holdsOf\(id\)\[i\] === null\) release\(id, i, true\); return; \}/);
+  assert.match(app, /if \(e\.key === 'Home'\) \{ e\.preventDefault\(\); dropPin\(id, i, true\); return; \}/);
+  assert.match(app, /setLift\(id, i, clamp\(next, C\.REST_LIFT, C\.LIFT_MAX\), true\)/);
   // A target 72 units wide: at least 44px where the picture is narrowest (the closer view on small screens).
   assert.match(app, /width: 72, height: 240, class: 'lift-target'/);
   assert.match(app, /view: '486 40 432 370'/);
@@ -173,6 +172,7 @@ test('The help tells about moving pins by hand, the two ways in step 4, and the 
   const T = require('../content.js');
   const items = lang => T.help(lang).flatMap(s => s.items).join('\n');
   assert.match(items('ja'), /ピンをつまんで上下に動かせます（矢印キーでも）/);
+  assert.match(items('ja'), /シアラインより上の部品は外筒に引っかかって残り、下の部品は落ちます/);
   assert.match(items('ja'), /「枚数で分ける」（棒グラフと鍵の札）と「表で見る」を切り替えられます/);
   assert.match(items('ja'), /表のますに合わせるか押すと、その鍵で開く扉が吹き出しに出ます/);
   assert.match(items('en'), /pick up a pin and move it up or down/);
@@ -206,10 +206,10 @@ test('Pins at rest, the two-pin pictures, all five lined up, and the table of st
   assert.ok(!svg.all().some(n => n.attrs['data-part'] === 'pin-number'));
   assert.deepEqual(svg.all().filter(n => n.attrs['data-part'] === 'pin-name').slice(0, 4).map(n => n.textContent), ['101の', '1番', 'その部屋の', '1番']);
   // All five lined up: one line with the key it matches and the door it opens.
-  assert.match(app, /U\('5本とも切れ目がシアラインにそろいました。鍵山の高さ' \+ text \+ 'の鍵と同じで、内筒が回ります（' \+ lockName\(lock\) \+ 'が開きます）。'/);
+  assert.match(app, /U\('5本とも' \+ \(split \? 'シアラインで分かれました' : '切れ目がシアラインにそろいました'\) \+ '。鍵山の高さ' \+ text \+ 'の鍵を差したときと同じで、内筒が回ります（' \+ lockName\(lock\) \+ 'が開きます）。'/);
   assert.ok(C.opens(C.parseCuts('31113'), '101'));
   // The table of step 3 marks the row of the pin moved and the cell of the break at the shear line.
-  assert.match(app, /row\.dataset\.hl = String\(Boolean\(lifts\) && LIFT\.pins101\.moved === i\)/);
+  assert.match(app, /row\.dataset\.hl = String\(on && LIFT\.pins101\.moved === i\)/);
   assert.match(app, /\$\('cuts101-up-' \+ i\)\.dataset\.hl = String\(Boolean\(b\) && b\.fromTop === 0\)/);
   assert.match(app, /\$\('cuts101-low-' \+ i\)\.dataset\.hl = String\(Boolean\(b\) && b\.fromTop === 1\)/);
   assert.match(css, /\.cuts-table td\[data-hl=true\]\{outline:3px solid var\(--accent\)/);
@@ -371,4 +371,40 @@ test('Smaller fixes: the card 02 window, card 03 names, row headings, marks for 
   assert.doesNotMatch(ja, /限られた\|?条件でだけ/);
   assert.match(ja, /隣どうしの鍵山の高さの差に上限があり、MACSと呼ばれます/);
   assert.doesNotMatch(ja, /深さの差/);
+});
+
+test('Letting go at the shear line: the parts above stay caught, the parts below fall, and the pin can be taken up again', () => {
+  // The parts that stay and fall follow the break that lined up.
+  for (const lock of C.LOCKS) C.lockCuts(lock).forEach((set, i) => {
+    for (const cut of set) {
+      const lifts = [C.REST_LIFT, C.REST_LIFT, C.REST_LIFT, C.REST_LIFT, C.REST_LIFT], holds = [null, null, null, null, null];
+      holds[i] = cut;
+      const pin = C.sampleHeld(C.lockCuts(lock), lifts, holds).pins[i];
+      const held = C.stack(set, cut), rest = C.stack(set, C.REST_LIFT), t = held.alignedBreak;
+      assert.ok(pin.split && pin.aligned && pin.alignedBreak === t);
+      // Below the break: where they rest. Above it: where the hand held them, above the shear line.
+      pin.parts.forEach((p, k) => {
+        const want = k <= t ? rest.parts[k] : held.parts[k];
+        assert.deepEqual([p.bottom, p.top], [want.bottom, want.top], lock + ' pin ' + (i + 1) + ' cut ' + cut + ' part ' + k);
+        if (k > t) assert.ok(p.bottom >= C.H - 1e-9);
+      });
+      // A gap opens at the shear line.
+      assert.ok(pin.parts[t].top < C.H - 1);
+      // The words name what fell: the key pin, or the key pin and the master pins below the break.
+      assert.equal(t + 1, held.parts.slice(0, t + 1).length);
+    }
+  });
+  // A pin not lined up is not split.
+  assert.ok(!C.sampleHeld([[1, 3]].concat(C.lockCuts('101').slice(1)), [C.REST_LIFT, -2, -2, -2, -2], [2, null, null, null, null]).pins[0].split);
+  // The picture draws the split pin: the driver pin stays above the line, the key pin rests low, green at the line.
+  const svg = new Node('svg');
+  D.renderSide(svg, { lang: 'ja', lock: '101', cuts: C.GMK, insertion: 0, angle: 0, selected: 2, crop: true, static: true, splitMarks: true, markSelected: false, lifts: [-2, -2, -2, -2, -2], holds: [3, 1, null, null, null] });
+  assert.equal(svg.all().filter(n => n.attrs['data-part'] === 'aligned-break').length, 2);
+  // The sentence, the summary, taking hold again, and the note under the picture.
+  assert.match(app, /'でそろえて離したので、シアラインより上は残り、' \+ fallenParts\(set, cut\) \+ 'は落ちました（鍵山の高さ' \+ cut \+ 'の位置）。'/);
+  assert.match(app, /if \(below === 0\) return U\('下ピン', 'the key pin'\);/);
+  assert.match(app, /const lineHeight = \(id, i\) => \{ const hd = holdsOf\(id\)\[i\]; return hd === null \? liftsOf\(id\)\[i\] : hd; \};/);
+  assert.match(app, /if \(hd !== null\) \{ LIFT\[id\]\.holds = LIFT\[id\]\.holds\.slice\(\); LIFT\[id\]\.holds\[i\] = null; LIFT\[id\]\.lifts = LIFT\[id\]\.lifts\.slice\(\); LIFT\[id\]\.lifts\[i\] = hd; \}/);
+  assert.match(app, /内筒に軽く回す力がかかっているつもりで、シアラインにそろえて離すと、シアラインより上の部品は外筒に引っかかって残ります。/);
+  assert.match(app, /function resetLift\(id\) \{ delete LIFT\[id\];/);
 });

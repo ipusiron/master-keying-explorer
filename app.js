@@ -515,7 +515,7 @@
     const close = !opts.view && !opts.pinCount && LIFTABLE[id] && narrowFig.matches ? { view: '486 40 432 370' } : {};
     const names = PIN_NAMES[id] ? { pinNames: PIN_NAMES[id]().map(p => p.lines) } : {};
     const lifts = LIFT[id] ? LIFT[id].lifts : null;
-    D.renderSide($(id), Object.assign({ lang: state.lang, lock: '101', angle: 0, selected: 2, crop: true, static: true, splitMarks: true, markSelected: false, labelScale: big ? 0.55 : 1 }, opts, close, names, lifts ? { lifts, insertion: 0 } : {}));
+    D.renderSide($(id), Object.assign({ lang: state.lang, lock: '101', angle: 0, selected: 2, crop: true, static: true, splitMarks: true, markSelected: false, labelScale: big ? 0.55 : 1 }, opts, close, names, lifts ? { lifts, holds: LIFT[id].holds, insertion: 0 } : {}));
     $(id).setAttribute('role', LIFTABLE[id] ? 'group' : 'img');
     if (LIFTABLE[id]) {
       addLiftTargets(id);
@@ -547,77 +547,104 @@
     const o = LAST[id];
     return C.sampleSets(setsOf(id), o.cuts || C.GMK, o.insertion || 0).pins.map(p => p.lift);
   }
+  // A pin let go at the shear line stays split there: the parts above it are
+  // caught on the housing (holds[i] is the height they were held at), and the
+  // parts below fall into the plug.
+  const holdsOf = id => (LIFT[id] && LIFT[id].holds) || [null, null, null, null, null];
+  // The height that counts for lining up: where the upper parts are held, or the pin itself.
+  const lineHeight = (id, i) => { const hd = holdsOf(id)[i]; return hd === null ? liftsOf(id)[i] : hd; };
   const breakName = (fromTop, breaks) => breaks === 1 ? U('切れ目', 'the break') : breaks === 3
     ? [U('上の切れ目', 'the upper break'), U('真ん中の切れ目', 'the middle break'), U('下の切れ目', 'the lower break')][fromTop]
     : [U('上の切れ目', 'the upper break'), U('下の切れ目', 'the lower break')][fromTop];
   const heightText = v => String(Math.round(v * 10) / 10);
+  // The parts below a break at the shear line, which fall when the pin is let go there.
+  function fallenParts(set, cut) {
+    const b = C.liftedBreak(set, cut), below = b.breaks - b.fromTop - 1;
+    if (below === 0) return U('下ピン', 'the key pin');
+    return b.breaks === 3 ? U('下ピンとマスターピン' + below + 'つ', 'the key pin and ' + below + (below === 1 ? ' master pin' : ' master pins')) : U('下ピンとマスターピン', 'the key pin and the master pin');
+  }
   // The sentence for a pin at a lift: which break lined up, and the cut height that holds it there.
-  function liftSentence(id, i, lift, byHand) {
+  function liftSentence(id, i, lift) {
     const set = setsOf(id)[i], b = C.liftedBreak(set, lift), who = pinLabel(id, i);
     if (!b) return lift > C.REST_LIFT ? U(who + '：持ち上げています。どの切れ目もシアラインにそろっていません。', who + ': lifted, but no break is at the shear line.') : '';
     const others = set.slice().sort((x, y) => x - y).filter(c => c !== b.cut).map(c => ({ cut: c, name: breakName(C.liftedBreak(set, c).fromTop, b.breaks) }));
-    const drop = byHand ? U('（離すと戻ります）', ' (it drops when let go)') : '';
-    const head = U(who + '：' + breakName(b.fromTop, b.breaks) + 'がシアラインにそろいました' + drop + '。鍵山の高さ' + b.cut + 'の鍵と同じ位置です。',
-      who + ': ' + breakName(b.fromTop, b.breaks) + ' is at the shear line' + drop + ', as with cut height ' + b.cut + '. ');
+    const head = U(who + '：' + breakName(b.fromTop, b.breaks) + 'がシアラインにそろいました。鍵山の高さ' + b.cut + 'の鍵と同じ位置です。',
+      who + ': ' + breakName(b.fromTop, b.breaks) + ' is at the shear line, as with cut height ' + b.cut + '. ');
     // A pin with one break lines up with one cut height only.
     if (!others.length) return head + U('切れ目が1つなので、高さ' + b.cut + 'でだけそろいます。', 'One break: only ' + b.cut + ' lines it up.');
     return head + U(others.map(o => o.name.replace('の切れ目', '') + 'は高さ' + o.cut).join('、') + 'でそろいます。', cap(others.map(o => o.name.replace(' break', '') + ': ' + o.cut).join(', ')) + '.');
   }
-  // The line above a picture that can be lifted: how to, what the last pin did, or all five lined up.
+  // The sentence for a pin let go at the shear line: what stayed and what fell.
+  function heldSentence(id, i, cut) {
+    const set = setsOf(id)[i], b = C.liftedBreak(set, cut), who = pinLabel(id, i);
+    return U(who + '：' + breakName(b.fromTop, b.breaks) + 'でそろえて離したので、シアラインより上は残り、' + fallenParts(set, cut) + 'は落ちました（鍵山の高さ' + cut + 'の位置）。',
+      who + ': let go with ' + breakName(b.fromTop, b.breaks) + ' at the shear line, so the parts above it stayed and ' + fallenParts(set, cut) + ' fell (cut height ' + cut + ').');
+  }
+  // The line above a picture that can be lifted: how to, what the last pin did, or all five split at the shear line.
   const keyed = id => Boolean(LAST[id]) && LAST[id].insertion === 1;
   function liftLineText(id) {
-    if (!LIFT[id]) return U('ピンをつまんで上下に動かせます（矢印キーでも）。離すとバネで戻ります。' + (keyed(id) ? '持ち上げるあいだは、鍵を抜いた状態で見せます。' : ''), 'Pick up a pin and move it up or down (or use the arrow keys); let go, and it drops back.' + (keyed(id) ? ' While you hold a pin, the key is shown out of the lock.' : ''));
-    const lifts = LIFT[id].lifts, sets = setsOf(id);
-    if (LIFTABLE[id].length === 5 && lifts.every((v, k) => C.liftedBreak(sets[k], v))) {
-      const lock = LAST[id].lock || '101', text = lifts.map(v => String(v)).join('');
-      return U('5本とも切れ目がシアラインにそろいました。鍵山の高さ' + text + 'の鍵と同じで、内筒が回ります（' + lockName(lock) + 'が開きます）。',
-        'All five breaks are at the shear line, as with key ' + text + ': the plug turns (' + (lock === C.ENTRANCE ? 'the entrance' : lock) + ' opens).');
+    if (!LIFT[id]) return U('ピンをつまんで上下に動かせます（矢印キーでも）。' + (keyed(id) ? '持ち上げるあいだは、鍵を抜いた状態で見せます。' : ''), 'Pick up a pin and move it up or down (or use the arrow keys).' + (keyed(id) ? ' While you hold a pin, the key is shown out of the lock.' : ''));
+    const sets = setsOf(id), heights = LIFTABLE[id].map(k => lineHeight(id, k));
+    if (LIFTABLE[id].length === 5 && heights.every((v, k) => C.liftedBreak(sets[k], v))) {
+      const lock = LAST[id].lock || '101', text = heights.map(v => String(v)).join('');
+      // Split at the shear line (let go there), or lined up and still held by the keys.
+      const split = LIFTABLE[id].every(k => holdsOf(id)[k] !== null);
+      return U('5本とも' + (split ? 'シアラインで分かれました' : '切れ目がシアラインにそろいました') + '。鍵山の高さ' + text + 'の鍵を差したときと同じで、内筒が回ります（' + lockName(lock) + 'が開きます）。',
+        'All five pins are ' + (split ? 'split at' : 'lined up at') + ' the shear line, as with key ' + text + ': the plug turns (' + (lock === C.ENTRANCE ? 'the entrance' : lock) + ' opens).');
     }
     if (LIFT[id].kept !== undefined) return LIFT[id].kept;
-    return liftSentence(id, LIFT[id].moved, lifts[LIFT[id].moved], LIFT[id].byHand);
+    return liftSentence(id, LIFT[id].moved, liftsOf(id)[LIFT[id].moved]);
   }
   // The table of step 3 follows the pins of 101: the row of the pin moved, and the cell of each break at the shear line.
   function markCutsTable() {
-    const lifts = LIFT.pins101 ? LIFT.pins101.lifts : null, sets = C.lockCuts('101');
+    const on = Boolean(LIFT.pins101), sets = C.lockCuts('101');
     for (let i = 0; i < 5; i += 1) {
       const row = $('cuts101-row-' + i);
       if (!row) return;
-      const b = lifts ? C.liftedBreak(sets[i], lifts[i]) : null;
-      row.dataset.hl = String(Boolean(lifts) && LIFT.pins101.moved === i);
+      const b = on ? C.liftedBreak(sets[i], lineHeight('pins101', i)) : null;
+      row.dataset.hl = String(on && LIFT.pins101.moved === i);
       $('cuts101-up-' + i).dataset.hl = String(Boolean(b) && b.fromTop === 0);
       $('cuts101-low-' + i).dataset.hl = String(Boolean(b) && b.fromTop === 1);
     }
   }
   function addLiftTargets(id) {
-    const svg = $(id), lifts = liftsOf(id), sets = setsOf(id);
+    const svg = $(id), lifts = liftsOf(id), sets = setsOf(id), holds = holdsOf(id);
     for (const i of LIFTABLE[id]) {
-      const x = 492 + C.POSITIONS[i] * 3, b = C.liftedBreak(sets[i], lifts[i]);
+      const x = 492 + C.POSITIONS[i] * 3, v = lineHeight(id, i), b = C.liftedBreak(sets[i], v);
       const r = document.createElementNS(SVGNS, 'rect');
-      const attrs = { x: x - 36, y: 98, width: 72, height: 240, class: 'lift-target', 'data-lift-pin': i, tabindex: 0, role: 'slider', 'aria-orientation': 'vertical',
-        'aria-label': U(pinLabel(id, i) + (/ピン$/.test(pinLabel(id, i)) ? '' : 'のピン') + 'を持ち上げる', 'Lift ' + pinLabel(id, i).charAt(0).toLowerCase() + pinLabel(id, i).slice(1)), 'aria-valuemin': C.REST_LIFT, 'aria-valuemax': C.LIFT_MAX, 'aria-valuenow': heightText(lifts[i]),
-        'aria-valuetext': (lifts[i] === C.REST_LIFT ? U('元の位置', 'resting') : U('鍵山の高さ' + heightText(lifts[i]) + 'の位置', 'at cut height ' + heightText(lifts[i]))) + (b ? U('。' + breakName(b.fromTop, b.breaks) + 'がシアラインにそろっている', '; ' + breakName(b.fromTop, b.breaks) + ' is at the shear line') : '') };
-      for (const [k, v] of Object.entries(attrs)) r.setAttribute(k, String(v));
+      const state0 = holds[i] !== null ? U('シアラインで分かれ、上は鍵山の高さ' + heightText(v) + 'の位置に残っている', 'split at the shear line; the upper parts stay at cut height ' + heightText(v))
+        : (lifts[i] === C.REST_LIFT ? U('元の位置', 'resting') : U('鍵山の高さ' + heightText(lifts[i]) + 'の位置', 'at cut height ' + heightText(lifts[i]))) + (b ? U('。' + breakName(b.fromTop, b.breaks) + 'がシアラインにそろっている', '; ' + breakName(b.fromTop, b.breaks) + ' is at the shear line') : '');
+      const attrs = { x: x - 36, y: 98, width: 72, height: 240, class: 'lift-target', 'data-lift-pin': i, 'data-held': String(holds[i] !== null), tabindex: 0, role: 'slider', 'aria-orientation': 'vertical',
+        'aria-label': U(pinLabel(id, i) + (/ピン$/.test(pinLabel(id, i)) ? '' : 'のピン') + 'を持ち上げる', 'Lift ' + pinLabel(id, i).charAt(0).toLowerCase() + pinLabel(id, i).slice(1)), 'aria-valuemin': C.REST_LIFT, 'aria-valuemax': C.LIFT_MAX, 'aria-valuenow': heightText(v),
+        'aria-valuetext': state0 };
+      for (const [k, val] of Object.entries(attrs)) r.setAttribute(k, String(val));
       if (lifting && lifting.id === id && lifting.i === i) r.setAttribute('data-dragging', 'true');
       svg.append(r);
       // The ring shown on focus: as wide as the pin chamber, so it covers no other pin or name.
       const ring = document.createElementNS(SVGNS, 'rect');
-      for (const [k, v] of Object.entries({ x: x - 16, y: 100, width: 32, height: 214, rx: 5, class: 'lift-ring', 'aria-hidden': 'true' })) ring.setAttribute(k, String(v));
+      for (const [k, val] of Object.entries({ x: x - 16, y: 100, width: 32, height: 214, rx: 5, class: 'lift-ring', 'aria-hidden': 'true' })) ring.setAttribute(k, String(val));
       svg.append(ring);
     }
   }
-  // byHand: held by a pointer (it drops when let go); the keyboard holds a pin where it is put.
-  function setLift(id, i, value, focus, byHand) {
-    const sets = setsOf(id);
-    if (!LIFT[id]) {
-      // With a key in the picture, taking hold of a pin takes the key out:
-      // the other pins drop, and this one stays where the key held it.
-      const now = liftsOf(id);
-      LIFT[id] = { lifts: now.map((v, k) => k === i ? v : C.REST_LIFT), moved: i };
-    }
+  function ensureLift(id, i) {
+    if (LIFT[id]) return;
+    // With a key in the picture, taking hold of a pin takes the key out:
+    // the other pins drop, and this one stays where the key held it.
+    const now = liftsOf(id);
+    LIFT[id] = { lifts: now.map((v, k) => k === i ? v : C.REST_LIFT), holds: [null, null, null, null, null], moved: i };
+  }
+  // Take hold of a pin: a pin split at the shear line comes together again where its upper parts are.
+  function takeHold(id, i) {
+    ensureLift(id, i);
+    const hd = LIFT[id].holds[i];
+    if (hd !== null) { LIFT[id].holds = LIFT[id].holds.slice(); LIFT[id].holds[i] = null; LIFT[id].lifts = LIFT[id].lifts.slice(); LIFT[id].lifts[i] = hd; }
+    return LIFT[id].lifts[i];
+  }
+  function setLift(id, i, value, focus) {
+    takeHold(id, i);
     LIFT[id].lifts = LIFT[id].lifts.slice();
-    LIFT[id].lifts[i] = C.snapLift(sets[i], value);
+    LIFT[id].lifts[i] = C.snapLift(setsOf(id)[i], value);
     LIFT[id].moved = i;
-    LIFT[id].byHand = Boolean(byHand);
     delete LIFT[id].kept;
     drawLift(id, focus ? i : null);
   }
@@ -626,16 +653,25 @@
     if (focusPin !== null && focusPin !== undefined) { const t = $(id).querySelector('[data-lift-pin="' + focusPin + '"]'); if (t) t.focus(); }
   }
   function resetLift(id) { delete LIFT[id]; if (LAST[id]) drawLift(id, null); }
-  // Let go: with no key in the lock nothing holds the pin, so the spring always
-  // takes it back down (at once with less motion). The line keeps what lined up last.
-  function release(id, i) {
+  // Put one pin back where it rests (Home).
+  function dropPin(id, i, focus) {
+    ensureLift(id, i);
+    LIFT[id].holds = LIFT[id].holds.slice(); LIFT[id].holds[i] = null;
+    LIFT[id].lifts = LIFT[id].lifts.slice(); LIFT[id].lifts[i] = C.REST_LIFT; LIFT[id].moved = i; delete LIFT[id].kept;
+    drawLift(id, focus ? i : null);
+  }
+  // Let go. Think of a light turning force on the plug: at the shear line the
+  // parts above it are caught on the housing and stay, and the parts below fall
+  // into the plug. Anywhere else the spring takes the whole pin back down.
+  function release(id, i, focus) {
     if (!LIFT[id]) { drawLift(id, null); return; }
-    const from = LIFT[id].lifts[i];
-    const said = liftSentence(id, i, from, true);
-    const lined = Boolean(C.liftedBreak(setsOf(id)[i], from));
-    const keep = () => { if (LIFT[id]) { if (lined) LIFT[id].kept = said; else delete LIFT[id].kept; } };
-    if (from === C.REST_LIFT) { keep(); drawLift(id, null); return; }
-    const settle = v => { if (!LIFT[id]) return; LIFT[id].lifts = LIFT[id].lifts.slice(); LIFT[id].lifts[i] = v; LIFT[id].moved = i; keep(); drawLift(id, null); };
+    const from = LIFT[id].lifts[i], set = setsOf(id)[i];
+    const lined = Boolean(C.liftedBreak(set, from));
+    if (lined) { LIFT[id].holds = LIFT[id].holds.slice(); LIFT[id].holds[i] = from; LIFT[id].kept = heldSentence(id, i, from); }
+    else delete LIFT[id].kept;
+    LIFT[id].moved = i;
+    if (from === C.REST_LIFT) { drawLift(id, focus ? i : null); return; }
+    const settle = v => { if (!LIFT[id]) return; LIFT[id].lifts = LIFT[id].lifts.slice(); LIFT[id].lifts[i] = v; drawLift(id, focus ? i : null); };
     if (reduced.matches) { settle(C.REST_LIFT); return; }
     const t0 = performance.now(), span = 60 * (from - C.REST_LIFT);
     const fall = now => {
@@ -657,36 +693,41 @@
       if (!t || (e.pointerType === 'mouse' && e.button !== 0)) return;
       e.preventDefault();
       const i = Number(t.getAttribute('data-lift-pin'));
-      lifting = { id, i, pointer: e.pointerId, y: svgY(svg, e), start: liftsOf(id)[i] };
+      const start = takeHold(id, i);
+      lifting = { id, i, pointer: e.pointerId, y: svgY(svg, e), start };
       svg.setPointerCapture(e.pointerId);
-      setLift(id, i, lifting.start, true, true);
+      setLift(id, i, start, true);
     });
     svg.addEventListener('pointermove', e => {
       if (!lifting || lifting.id !== id || lifting.pointer !== e.pointerId) return;
-      setLift(id, lifting.i, lifting.start + (lifting.y - svgY(svg, e)) / 8, true, true);
+      setLift(id, lifting.i, lifting.start + (lifting.y - svgY(svg, e)) / 8, true);
     });
     const end = e => {
       if (!lifting || lifting.id !== id || lifting.pointer !== e.pointerId) return;
-      const i = lifting.i; lifting = null; release(id, i);
+      const i = lifting.i; lifting = null; release(id, i, false);
     };
     svg.addEventListener('pointerup', end);
     svg.addEventListener('pointercancel', end);
     // A finger on a pin moves the pin, not the page.
     svg.addEventListener('touchstart', e => { if (e.target.closest && e.target.closest('[data-lift-pin]')) e.preventDefault(); }, { passive: false });
+    // Keys: the arrows move and hold a pin; Enter or Space lets it go; Home puts it back.
     svg.addEventListener('keydown', e => {
       const t = e.target.closest && e.target.closest('[data-lift-pin]');
       if (!t) return;
-      const i = Number(t.getAttribute('data-lift-pin')), now = liftsOf(id)[i];
-      const next = { ArrowUp: Math.floor(now + 1e-9) + 1, ArrowRight: Math.floor(now + 1e-9) + 1, ArrowDown: Math.ceil(now - 1e-9) - 1, ArrowLeft: Math.ceil(now - 1e-9) - 1, Home: C.REST_LIFT, End: C.LIFT_MAX, PageUp: C.LIFT_MAX, PageDown: C.REST_LIFT }[e.key];
+      const i = Number(t.getAttribute('data-lift-pin'));
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (LIFT[id] && holdsOf(id)[i] === null) release(id, i, true); return; }
+      if (e.key === 'Home') { e.preventDefault(); dropPin(id, i, true); return; }
+      const now = lineHeight(id, i);
+      const next = { ArrowUp: Math.floor(now + 1e-9) + 1, ArrowRight: Math.floor(now + 1e-9) + 1, ArrowDown: Math.ceil(now - 1e-9) - 1, ArrowLeft: Math.ceil(now - 1e-9) - 1, End: C.LIFT_MAX, PageUp: C.LIFT_MAX, PageDown: C.REST_LIFT }[e.key];
       if (next === undefined) return;
       e.preventDefault();
-      setLift(id, i, clamp(next, C.REST_LIFT, C.LIFT_MAX), true, false);
+      setLift(id, i, clamp(next, C.REST_LIFT, C.LIFT_MAX), true);
     });
     $(id + '-lift-reset').addEventListener('click', () => resetLift(id));
   }
-  // The line under a picture that can be lifted: how to, a reset button, and what lined up.
+  // The line above a picture that can be lifted, and under it the reset and how letting go works.
   const liftLine = id => h('p', { id: id + '-lift-line', class: 'lift-line', role: 'status' });
-  const liftBar = id => h('div', { class: 'lift-bar' }, btn(id + '-lift-reset', U('元に戻す', 'Put back'), 'lift-reset'));
+  const liftBar = id => h('div', { class: 'lift-bar' }, h('p', { class: 'small' }, U('内筒に軽く回す力がかかっているつもりで、シアラインにそろえて離すと、シアラインより上の部品は外筒に引っかかって残ります。ほかの位置で離すと、バネで元へ戻ります。', 'Think of a light turning force on the plug: let a pin go at the shear line, and the parts above it catch on the housing and stay. Let it go anywhere else, and the spring takes it back down.')), btn(id + '-lift-reset', U('元に戻す', 'Put back'), 'lift-reset'));
   function bind() {
     $('language').addEventListener('click', () => { stop(); state.lang = state.lang === 'ja' ? 'en' : 'ja'; save('lang'); const f = document.activeElement && document.activeElement.id; shell(); if (f && $(f)) $(f).focus(); });
     $('theme').addEventListener('click', () => { state.theme = state.theme === 'dark' ? 'light' : 'dark'; save('theme'); shell(); $('theme').focus(); });

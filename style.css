@@ -325,7 +325,7 @@ button[aria-pressed=true],button[aria-selected=true],button[role=radio][aria-che
 .result-head{font-weight:700}
 @media(forced-colors:active){.step-result[data-mark=wrong],.quiz-wrong{border-left-style:dashed}}
 #cuts101{max-width:600px}
-.lift-bar{display:flex;max-width:600px}.lift-line{--ll:4;margin:0;max-width:600px;min-height:calc(var(--ll)*1.45em);font-size:.8125rem;line-height:1.45;font-weight:700;color:var(--text)}@media(min-width:390px){.lift-line{--ll:3}}@media(min-width:600px){.lift-line{--ll:2}}
+.lift-bar{display:flex;flex-wrap:wrap;align-items:flex-start;gap:.4rem .6rem;max-width:600px}.lift-bar p{flex:1 1 14rem;margin:0}.lift-reset{flex:none;white-space:nowrap}.lift-line{--ll:4;margin:0;max-width:600px;min-height:calc(var(--ll)*1.45em);font-size:.8125rem;line-height:1.45;font-weight:700;color:var(--text)}@media(min-width:390px){.lift-line{--ll:3}}@media(min-width:600px){.lift-line{--ll:2}}
 .lift-target{fill:transparent;cursor:grab;touch-action:none}.lift-target[data-dragging=true]{cursor:grabbing}.lift-target:focus{outline:none}.lift-ring{fill:none;stroke:none;pointer-events:none}.lift-target:focus-visible+.lift-ring{stroke:var(--focus);stroke-width:3}
 @media(max-width:359px){.step{padding:.75rem .5rem}}
 .view-switch{display:flex;flex-wrap:wrap;gap:.4rem}.view-button{flex:1 1 7rem;min-height:44px;font-weight:700;border-color:var(--accent);color:var(--accent)}.view-button[aria-pressed=true]{background:var(--accent);color:var(--on-accent)}

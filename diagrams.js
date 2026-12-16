@@ -173,7 +173,7 @@
     // lifts: pins lifted by hand (no key drawn).
     const lifted = Array.isArray(state.lifts);
     const sets = state.sets || core.lockCuts(state.lock);
-    const m = lifted ? core.sampleLifts(sets, state.lifts) : core.sampleSets(sets, state.cuts, insertion);
+    const m = lifted ? core.sampleHeld(sets, state.lifts, state.holds || null) : core.sampleSets(sets, state.cuts, insertion);
     const still = Boolean(state.static);
     // Labels and numbers can be drawn smaller in a picture shown large.
     const LS = Number(state.labelScale) || 1;

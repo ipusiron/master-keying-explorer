@@ -89,7 +89,7 @@ Switch between Japanese and English, and light and dark. Only the language, the 
 
 In “Keys and doors” and “Count the keys,” press the step cards from the top, and you will see the whole idea.
 Some steps ask you to guess a number first, before you see the answer.
-In the pictures of locks with no key in them, you can pick up a pin and move it up or down (or use the arrow keys), and see that any of its breaks can line up with the shear line. With no key, nothing holds it: let go, and the spring takes it back down (a pin moved with the arrow keys stays where it is put).
+In the pictures of locks with no key in them, you can pick up a pin and move it up or down (or use the arrow keys), and see that any of its breaks can line up with the shear line. Let it go at the shear line, and, as if a light turning force were on the plug, the parts above it catch on the housing and stay while the parts below fall; do it for all five pins, and the plug turns. Let it go anywhere else, and the spring takes it back down (with the keyboard: arrows move a pin, Enter or Space lets it go, Home puts it back).
 In step 4 of “Keys and doors,” switch between “By number of doors” (bars and key tags) and “See the table” to look at the 243 keys. Point at a cell of the table, and a bubble shows the doors that key opens.
 
 ### Display and keyboard
