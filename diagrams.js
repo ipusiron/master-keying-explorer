@@ -241,11 +241,17 @@
       [nm.master, Y((masters[0].bottom + masters[masters.length - 1].top) / 2), C.masterEdge, 'label-master'],
       [nm.key, Y(last.parts[0].top) + 20, C.lowerEdge, 'label-key-pin']
     ];
-    if (!cropped) labels.forEach(function (item) {
-      line(svg, x5 + 10, item[1], 925, item[1], { stroke: item[2], 'stroke-width': 1.2, 'pointer-events': 'none' });
-      text(svg, 930, item[1] + 7, item[0], { fill: item[2], 'font-size': 19, 'font-weight': 700, 'pointer-events': 'none', 'data-part': item[3] });
+    // The names keep at least one line of space between them. The shear line
+    // ends at the right edge of the lock, so it never runs through a name.
+    const GAP = 30;
+    const at = labels.map(function (item) { return item[1]; });
+    at[0] = Math.min(at[0], at[1] - GAP);
+    at[2] = Math.max(at[2], at[1] + GAP);
+    if (!cropped) labels.forEach(function (item, i) {
+      el(svg, 'polyline', { points: [x5 + 10, n(item[1]), 916, n(item[1]), 925, n(at[i])].join(' ').replace(/(\S+) (\S+)/g, '$1,$2'), fill: 'none', stroke: item[2], 'stroke-width': 1.2, 'pointer-events': 'none' });
+      text(svg, 930, at[i] + 7, item[0], { fill: item[2], 'font-size': 19, 'font-weight': 700, 'pointer-events': 'none', 'data-part': item[3] });
     });
-    line(svg, -110, Y(10), 1060, Y(10), { stroke: C.shear, 'stroke-width': 2, 'stroke-dasharray': '7 5', opacity: .9, 'pointer-events': 'none', 'data-part': 'shear-line-guide' });
+    line(svg, -110, Y(10), 918, Y(10), { stroke: C.shear, 'stroke-width': 2, 'stroke-dasharray': '7 5', opacity: .9, 'pointer-events': 'none', 'data-part': 'shear-line-guide' });
     return m;
   }
 
@@ -297,7 +303,7 @@
     spring(svg, cx, Y(core.CEILING), Y(driver.top), 7);
     el(svg, 'rect', { x: cx - 9, y: n(Y(driver.top)), width: 18, height: core.TOP_LENGTH * scale, rx: 2, fill: C.upper, stroke: C.upperEdge, 'stroke-width': 1.6, 'data-part': 'driver-pin' });
     const shearY = Y(core.H);
-    line(svg, cx - 104, shearY, cx + 104, shearY, { stroke: C.shear, 'stroke-width': 2, 'stroke-dasharray': '2 5', 'stroke-linecap': 'round' });
+    line(svg, cx - 104, shearY, cx + 104, shearY, { stroke: C.shear, 'stroke-width': 2, 'stroke-dasharray': '2 5', 'stroke-linecap': 'round', 'data-part': 'shear-reference-front' });
     if (!angle && pin.aligned) line(svg, cx - 13, shearY, cx + 13, shearY, { stroke: C.good, 'stroke-width': 3, 'data-part': 'aligned-break' });
     if (state.showBlockers && !pin.aligned && !angle) crossBadge(svg, cx + 27, shearY, 11, 'blocking-mark');
 
@@ -308,14 +314,17 @@
     // the driver pin label goes above it, never on top of it.
     const masterParts = pin.parts.slice(1, -1);
     const masterMid = Y((masterParts[0].bottom + masterParts[masterParts.length - 1].top) / 2);
-    const masterY = Math.max(96, Math.min(196, masterMid));
+    // The master pin name sits right of the dotted shear line (which ends at
+    // x = 354), so the two never cross; the driver pin name stays a full line
+    // above it.
+    const masterY = Math.max(100, Math.min(186, masterMid));
     let upperY = Math.min(Y(driver.top - core.TOP_LENGTH / 2), shearY - 20);
-    if (upperY > masterY - 34) upperY = masterY - 34;
-    text(svg, 322, upperY + 8, en ? 'Driver pin' : '上ピン', { 'font-size': labelSize });
+    if (upperY > masterY - 44) upperY = masterY - 44;
+    text(svg, 322, upperY + 8, en ? 'Driver pin' : '上ピン', { 'font-size': labelSize, 'data-part': 'label-driver' });
     line(svg, 271, upperY, 311, upperY, { stroke: C.upperEdge, 'stroke-width': 1.4 });
     const nm = names(en, pin.masters);
-    text(svg, 300, masterY + 8, nm.master, { 'font-size': en ? 19 : 21, 'font-weight': 700, fill: C.masterEdge, stroke: C.bg, 'stroke-width': 5, 'stroke-linejoin': 'round', 'paint-order': 'stroke', 'data-part': 'label-master' });
-    line(svg, 262, n(masterMid), 296, masterY, { stroke: C.masterEdge, 'stroke-width': 1.4 });
+    text(svg, 362, masterY + 8, nm.master, { 'font-size': en ? 19 : 21, 'font-weight': 700, fill: C.masterEdge, stroke: C.bg, 'stroke-width': 5, 'stroke-linejoin': 'round', 'paint-order': 'stroke', 'data-part': 'label-master' });
+    line(svg, 262, n(masterMid), 357, masterY, { stroke: C.masterEdge, 'stroke-width': 1.4 });
     const shearLabel = en ? 'Shear line' : 'シアライン';
     text(svg, 22, 147, shearLabel, { 'font-size': labelSize, fill: C.shear });
     el(svg, 'path', { d: 'M ' + n(28 + labelWidth(shearLabel)) + ' 139 H 174 V ' + n(shearY), fill: 'none', stroke: C.shear, 'stroke-width': 1.5 });

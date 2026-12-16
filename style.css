@@ -114,16 +114,16 @@ summary{cursor:pointer;min-height:44px;padding:.5rem 0;font-weight:700}
 .opens-line .closed{color:var(--muted);font-size:.8125rem}
 /* The status area keeps its height while its text changes. */
 .status{padding:.9rem 1rem;border-left:4px solid var(--accent);background:var(--soft);border-radius:0 9px 9px 0;display:grid;gap:.25rem}
-.status-fixed{--lines:9;display:block;min-height:calc(var(--lines)*1.45em + .7rem);padding:.35rem .6rem;font-size:.8125rem;line-height:1.45}
-:lang(ja) .status-fixed{--lines:9}
+.status-fixed{--lines:11;display:block;min-height:calc(var(--lines)*1.45em + .7rem);padding:.35rem .6rem;font-size:.8125rem;line-height:1.45}
+:lang(ja) .status-fixed{--lines:10}
 .status-fixed strong{display:block;font-size:1em}
 .status-head{display:flex;align-items:flex-start;justify-content:space-between;gap:.5rem}
 .custom-key{flex:0 0 auto;padding:0 .5em;border-radius:999px;background:var(--surface);color:var(--text);font-size:.75rem;font-weight:700;line-height:1.5;font-variant-numeric:tabular-nums}
 .aha{margin-top:.2rem}
 .aha-label{display:inline-block;margin-right:.4em;padding:0 .4em;border-radius:4px;background:var(--accent);color:var(--on-accent);font-size:.75rem;line-height:1.5}
-@media(min-width:390px){.status-fixed{--lines:8}:lang(ja) .status-fixed{--lines:7}}
-@media(min-width:600px){.status-fixed,:lang(ja) .status-fixed{--lines:6;font-size:.875rem}}
-@media(min-width:1024px){.status-fixed,:lang(ja) .status-fixed{--lines:4}}
+@media(min-width:390px){.status-fixed{--lines:9}:lang(ja) .status-fixed{--lines:8}}
+@media(min-width:600px){.status-fixed,:lang(ja) .status-fixed{--lines:7;font-size:.875rem}}
+@media(min-width:1024px){.status-fixed,:lang(ja) .status-fixed{--lines:5}}
 .actions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.5rem}
 .actions button{padding:.4rem .3rem;font-weight:700;line-height:1.25}
 .progress-control{display:grid;gap:.2rem}

@@ -96,3 +96,39 @@ test('the repository holds no notes about how it was made and no local paths', (
     for (const w of words) assert.doesNotMatch(text, w, f + ' contains ' + w);
   }
 });
+
+test('the key tab starts with the simplest use: the building key all the way in the lock of 101', () => {
+  const app = read('app.js');
+  assert.match(app, /lock: '101', cuts: C\.GMK\.slice\(\)/);
+  assert.match(app, /insertion: 1, angle: 0/);
+  // The buttons go from the key that opens the most doors to the least.
+  assert.match(app, /\['gmk', 'floor', 'room', 'other'\]\.map\(which => h\('button'/);
+  assert.match(app, /\['gmk', 'mk1', '101'\]\.map\(id => btn\('step1-'/);
+  assert.match(app, /h\('p', \{ class: 'guide' \}, U\('\u652f\u914d\u4eba\u306e\u93751\u672c\u3067/);
+  // Choosing the entrance first says that every key handed out opens it.
+  assert.match(app, /state\.lock === C\.ENTRANCE && !state\.phase[^\n]*U\('\u5165\u53e3\u306f\u3001\u914d\u3063\u305f9\u672c\u306e\u9375\u306a\u3089\u3069\u308c\u3067\u3082\u958b\u304f/);
+  const C = require('../core.js');
+  assert.deepEqual(C.doorsOpenedBy(C.GMK).length, 7);
+  assert.equal(C.sample('101', C.GMK, 1).canTurn, true);
+});
+
+test('the help follows the same order: the building key first, the entrance last', () => {
+  for (const lang of ['ja', 'en']) {
+    const items = require('../content.js').help(lang)[0].items;
+    assert.match(items[0], lang === 'ja' ? /^\u5168\u9928\u306e\u9375/ : /building key opens every door/);
+    assert.match(items[1], lang === 'ja' ? /\u5165\u53e3/ : /entrance/);
+  }
+});
+
+test('part names in the diagrams stay off the shear line', () => {
+  const d = read('diagrams.js');
+  // Side view: the dotted line ends at x 918; the names start at x 930 and keep 30 apart.
+  assert.match(d, /line\(svg, -110, Y\(10\), 918, Y\(10\)/);
+  assert.match(d, /text\(svg, 930, at\[i\] \+ 7/);
+  assert.match(d, /const GAP = 30;/);
+  // Front view: the dotted line ends at cx + 104 = 354; the master pin name starts at 362,
+  // and the driver pin name stays at least 44 above it.
+  assert.match(d, /line\(svg, cx - 104, shearY, cx \+ 104, shearY/);
+  assert.match(d, /text\(svg, 362, masterY \+ 8/);
+  assert.match(d, /if \(upperY > masterY - 44\) upperY = masterY - 44;/);
+});

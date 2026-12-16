@@ -7,7 +7,8 @@
   const HELP = {
     ja: [
       { title: 'このツールでわかること', items: [
-        '1つの錠前が、部屋の鍵・階の鍵・全館の鍵の3本以上で開く仕組みを、ピンの動きで見られます。',
+        '全館の鍵（支配人）1本で全部の扉が開く仕組みと、1つの錠前が全館の鍵・階の鍵・部屋の鍵の3本で開く仕組みを、ピンの動きで見られます。',
+        '共用の入口は、配った9本の鍵のどれでも開くように組んであります。この使い方は、最後に入口の錠前で確かめられます。',
         '1本の鍵がどの扉まで開けるか、鍵を1本なくしたら錠前をいくつ組み直すかを、数で確かめられます。',
         '配っていない刻みでも開く扉があることを、全部の刻みの地図で見られます。'
       ] },
@@ -19,7 +20,7 @@
         '意図しない鍵：だれにも配っていないのに、ある扉を開けてしまう刻みの鍵。'
       ] },
       { title: 'タブの使い方', items: [
-        '鍵で開ける：建物の図で錠前を、ボタンで鍵を選び、「鍵を入れる」を押します。図の番号の丸を押すと、そのピンを正面から見た図になります。',
+        '鍵で開ける：最初は、101の錠前に全館の鍵を差した所から始まります。鍵のボタンを全館の鍵・階の鍵・部屋の鍵・ほかの人の鍵の順に替えて、「鍵を入れる」を押します。最後に建物の図で入口を選んでください。図の番号の丸を押すと、そのピンを正面から見た図になります。',
         '鍵と扉：手順1から順に押します。手順2では、組み直す錠前の数を先に答えてから答えを見ます。',
         '鍵違いを数える：大きな数字を左から順に押すと、作れる部屋の鍵の数が減る理由が出ます。'
       ] },
@@ -30,7 +31,8 @@
     ],
     en: [
       { title: 'What this tool shows', items: [
-        'How one lock opens with three or more keys (a room key, a floor key, and a building key), shown by the moving pins.',
+        'How the manager’s one building key opens every door, and how one lock opens with three keys (the building key, a floor key, and a room key), shown by the moving pins.',
+        'The shared entrance is built so that any of the nine keys handed out opens it. You can try this last, with the entrance lock.',
         'Which doors one key opens, and how many locks must be rekeyed when one key is lost, as numbers you can check.',
         'On a map of every key, that some keys never handed out still open doors.'
       ] },
@@ -42,7 +44,7 @@
         'Unintended key: a key nobody was given that still opens some door.'
       ] },
       { title: 'How to use the tabs', items: [
-        '“Open with a key”: choose a lock in the building picture and a key with the buttons, and press “Insert key.” Select a numbered circle to see that pin from the front.',
+        '“Open with a key”: it starts with the building key in the lock of room 101. Change the key in the order of the buttons (building key, floor key, room key, someone else’s key) and press “Insert key.” Last, choose the entrance in the building picture. Select a numbered circle to see that pin from the front.',
         '“Keys and doors”: press the steps in order from step 1. In step 2, answer how many locks to rekey before you see the answer.',
         '“Count the keys”: press the large numbers from left to right to see why fewer room keys can be made.'
       ] },

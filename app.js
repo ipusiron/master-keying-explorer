@@ -23,8 +23,9 @@
     tab: 'key',
     // The key in the "Open with a key" tab. The same cuts are shown in the
     // table and the map of the "Keys and doors" tab.
-    lock: '101', cuts: C.keyById('101').cuts.slice(), otherIndex: 0,
-    insertion: 0, angle: 0, phase: null, selected: 2, view: 'side', note: null,
+    lock: '101', cuts: C.GMK.slice(), otherIndex: 0,
+    // At first the manager's key is all the way in the lock of room 101.
+    insertion: 1, angle: 0, phase: null, selected: 2, view: 'side', note: null,
     open: { legend: false, slow: false, edit: false, table: false, map: false, doorsLegend: false, countMore: false, countWords: false },
     step1: null, answer: null, example: -1, door: null,
     countStep: null, floors: C.FLOOR_POSITIONS
@@ -142,14 +143,14 @@
     const floorsRow = (floor, rooms) => [h('span', { class: 'floor-label floor-' + floor, 'aria-hidden': 'true' }, U(floor + '階', 'F' + floor)), ...rooms.map(id => btn('lock-' + id, id, 'lock-button lock-' + id))];
     return h('section', { id: 'panel-key', class: 'panel', role: 'tabpanel', 'aria-labelledby': 'tab-key' },
       h('div', { class: 'card flow' },
-        h('p', { class: 'guide' }, U('1つの錠前が、別々の鍵で開きます。鍵を選んで差し、ピンのどこがシアラインにそろうかを見てください。', 'One lock opens with different keys. Choose a key, put it in, and watch which break of each pin lines up with the shear line.')),
+        h('p', { class: 'guide' }, U('支配人の鍵1本で、全部の扉が開きます。鍵を替えると、同じ101の錠前がほかの鍵でも開くことがわかります。ピンのどこがシアラインにそろうかを見てください。', 'The manager’s one key opens every door. Change the key, and you will see that the same lock of room 101 opens with other keys too. Watch which break of each pin lines up with the shear line.')),
         h('div', { class: 'key-top' },
           h('div', { class: 'lock-pick', role: 'group', 'aria-labelledby': 'lock-pick-label' },
             h('span', { id: 'lock-pick-label', class: 'pick-label' }, U('錠前（扉を|押して選ぶ）', 'Lock (press a door)')),
             h('div', { class: 'building' }, floorsRow('2', ['201', '202', '203']), floorsRow('1', ['101', '102', '103']), btn('lock-entrance', U('入口', 'Entrance'), 'lock-button lock-entrance'))),
           h('div', { class: 'key-pick', role: 'group', 'aria-labelledby': 'key-pick-label' },
             h('span', { id: 'key-pick-label', class: 'pick-label' }, U('鍵', 'Key')),
-            h('div', { class: 'key-grid' }, ['room', 'floor', 'gmk', 'other'].map(which => h('button', { type: 'button', id: 'key-' + which, class: 'key-choice' },
+            h('div', { class: 'key-grid' }, ['gmk', 'floor', 'room', 'other'].map(which => h('button', { type: 'button', id: 'key-' + which, class: 'key-choice' },
               h('span', { class: 'key-choice-name' }, {
                 room: U('部屋の鍵|（客）', 'Room key (guest)'), floor: U('階の鍵|（清掃係）', 'Floor key (cleaner)'),
                 gmk: U('全館の鍵|（支配人）', 'Building key (manager)'), other: U('ほかの人の鍵', 'Someone else’s key')
@@ -201,7 +202,7 @@
         h('p', { class: 'guide' }, U('この建物には、鍵が9本あります。鍵によって、開けられる扉の数が違います。手順1から順に押してください。', 'This building has nine keys. Each key opens a different number of doors. Press the steps in order from step 1.')),
         step(1, U('鍵を1本選ぶ', 'Choose one key'),
           h('p', null, U('だれの鍵かを選んでください。選んだ鍵で開く扉が、建物の図で黄色になります。', 'Choose whose key it is. The doors it opens turn yellow in the building picture.')),
-          h('div', { class: 'step1-keys' }, ['101', 'mk1', 'gmk'].map(id => btn('step1-' + id, { '101': U('客の鍵|（101）', 'Guest’s key (101)'), mk1: U('清掃係の鍵|（1階）', 'Cleaner’s key (floor 1)'), gmk: U('支配人の鍵|（全館）', 'Manager’s key (building)') }[id], 'big-choice'))),
+          h('div', { class: 'step1-keys' }, ['gmk', 'mk1', '101'].map(id => btn('step1-' + id, { '101': U('客の鍵|（101）', 'Guest’s key (101)'), mk1: U('清掃係の鍵|（1階）', 'Cleaner’s key (floor 1)'), gmk: U('支配人の鍵|（全館）', 'Manager’s key (building)') }[id], 'big-choice'))),
           h('div', { class: 'step-result-row' }, building('step1-building'), h('div', { id: 'step1-result', class: 'step-result', role: 'status' }))),
         step(2, U('その鍵をなくしたら', 'If that key is lost'),
           h('p', { id: 'step2-text' }),
@@ -519,6 +520,8 @@
     setText('key-tag', C.cutsText(state.cuts));
     $('key-status').setAttribute('aria-live', moving || drag ? 'off' : 'polite');
     const s = keyStatus(m, label);
+    // The entrance is the last lock to try: first say what it is built for.
+    if (state.lock === C.ENTRANCE && !state.phase && state.angle === 0) s.body = U('入口は、配った9本の鍵ならどれでも開くように組んであります（各ピンにマスターピンが2つ）。', 'The entrance is built so that any of the nine keys handed out opens it (two master pins in each stack). ') + s.body;
     setText('key-title', s.title); setText('key-body', s.body);
     $('key-aha').hidden = !s.aha; setText('key-aha-text', s.aha || '');
     // Buttons.
@@ -572,7 +575,9 @@
       return {
         title: U('5組ともそろいました（' + label + '）', 'All five stacks lined up (' + label + ')'),
         body: U(parts.join('、') + 'がシアラインにそろいました。', cap(parts.join('; ')) + '.'),
-        aha: state.lock === C.ENTRANCE
+        aha: C.sameCuts(state.cuts, C.GMK) && state.lock !== C.ENTRANCE
+          ? U('全館の鍵の刻み（3）は、どの錠前のどのピンでもそろうように組んであるので、全部の扉が開きます。', 'Every pin of every lock is built to line up with the building key’s cut (3), so it opens every door.')
+          : state.lock === C.ENTRANCE
           ? U('入口の錠前は、どのピンにも切れ目が3か所あり、刻み1・3・5のどれでもそろいます。', 'Every pin of the entrance lock has three breaks, so cut 1, 3, or 5 lines up.')
           : U('どのピンにも切れ目が2か所あるので、1つの錠前が2通り以上の刻みで開きます。', 'Every pin has two breaks, so one lock opens with more than one key.')
       };
