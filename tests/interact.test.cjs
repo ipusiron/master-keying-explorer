@@ -49,11 +49,14 @@ test('Lifting by hand: a break reaches the shear line at each cut height of the 
   assert.equal(C.snapLift([1, 3], 1.25), 1);
   assert.equal(C.snapLift([1, 3], 2), 2);
   assert.equal(C.snapLift([1, 3], 9), 5);
-  assert.equal(C.snapLift([1, 3], -2), 0);
+  assert.equal(C.snapLift([1, 3], -9), C.REST_LIFT);
   assert.equal(C.LIFT_MAX, 5);
   // The sentence: the break that lined up, the cut height that holds it there, and the other break.
-  assert.match(app, /U\(n \+ '番：' \+ breakName\(b\.fromTop, b\.breaks\) \+ 'がシアラインにそろいました。鍵山の高さ' \+ b\.cut \+ 'の鍵を差したときと同じ位置です。'/);
-  assert.match(app, /'の位置でもそろいます。'/);
+  assert.match(app, /U\(who \+ '：' \+ breakName\(b\.fromTop, b\.breaks\) \+ 'がシアラインにそろいました。鍵山の高さ' \+ b\.cut \+ 'の鍵を差したときと同じ位置です。'/);
+  assert.match(app, /'は高さ' \+ o\.cut\)\.join\('、'\) \+ 'でそろいます。'/);
+  // A pin with one break (a room lock in the two-pin picture): no missing number.
+  assert.match(app, /if \(!others\.length\) return head \+ U\('このピンは切れ目が1つなので、鍵山の高さ' \+ b\.cut \+ 'の鍵でだけそろいます。'/);
+  assert.match(app, /breaks === 1 \? U\('切れ目', 'the break'\)/);
   assert.match(app, /\[U\('上の切れ目', 'the upper break'\), U\('真ん中の切れ目', 'the middle break'\), U\('下の切れ目', 'the lower break'\)\]/);
 });
 
@@ -70,10 +73,11 @@ test('Lifting by hand: which pictures, the slider for each pin, the keys, and th
   for (const id of ['pins101', 'three-figure', 'gap-figure']) assert.match(app, new RegExp("liftBar\\('" + id + "'\\)"));
   assert.match(app, /liftBar\(id \+ '-fig'\)/);
   assert.match(app, /role: 'slider', 'aria-orientation': 'vertical'/);
-  assert.match(app, /'aria-valuemin': 0, 'aria-valuemax': C\.LIFT_MAX, 'aria-valuenow': heightText\(lifts\[i\]\)/);
+  assert.match(app, /'aria-valuemin': C\.REST_LIFT, 'aria-valuemax': C\.LIFT_MAX, 'aria-valuenow': heightText\(lifts\[i\]\)/);
   assert.match(app, /ArrowUp: Math\.floor\(now \+ 1e-9\) \+ 1/);
   assert.match(app, /Home: 0/);
   assert.match(app, /U\('ピンをつまんで上下に動かせます（矢印キーでも）。'/);
+  assert.match(app, /liftLine\('pins101'\),\n\s+h\('div', \{ class: 'stack-frame pins-frame' \}, svgEl\('pins101'/);
   assert.match(app, /btn\(id \+ '-lift-reset', U\('元に戻す'/);
   // Mouse and touch with pointer events, and a finger on a pin does not scroll the page.
   assert.match(app, /addEventListener\('pointerdown'/);
@@ -82,11 +86,12 @@ test('Lifting by hand: which pictures, the slider for each pin, the keys, and th
   assert.match(css, /\.lift-target\{fill:transparent;cursor:grab;touch-action:none\}/);
   assert.match(css, /\.lift-target:focus-visible\{stroke:var\(--focus\);stroke-width:4\}/);
   // Let go at a break and the pin stays; anywhere else the spring takes it down (at once with less motion).
-  assert.match(app, /if \(!LIFT\[id\] \|\| set\.includes\(from\) \|\| from === 0\)/);
-  assert.match(app, /if \(reduced\.matches\) \{ setLift\(id, i, 0, false\); return; \}/);
+  assert.match(app, /if \(!LIFT\[id\] \|\| set\.includes\(from\) \|\| from === C\.REST_LIFT\)/);
+  assert.match(app, /if \(reduced\.matches\) \{ setLift\(id, i, C\.REST_LIFT, false\); return; \}/);
   // A target 72 units wide: at least 44px where the picture is narrowest (the closer view on small screens).
   assert.match(app, /width: 72, height: 240, class: 'lift-target'/);
   assert.match(app, /view: '488 40 392 370'/);
+  assert.match(app, /const narrowFig = matchMedia\('\(max-width: 599px\)'\)/);
 });
 
 const FLAT = C.mapCells().flat();
@@ -105,7 +110,7 @@ test('Step 4, by number of doors: the bars and the 43 tags come from the core, w
     assert.deepEqual(svg.all().filter(n => n.attrs['data-part'] === 'room-bar').map(g => [Number(g.attrs['data-rooms']), Number(g.attrs['data-count'])]), rows.map(r => [r.rooms, r.count]));
     assert.equal(svg.all().filter(n => n.attrs['data-multi'] === 'true').length, 4);
     const total = svg.all().find(n => n.attrs['data-part'] === 'multi-total').textContent, split = svg.all().find(n => n.attrs['data-part'] === 'multi-split').textContent;
-    if (lang === 'ja') { assert.equal(total, '2枚以上：43通り'); assert.equal(split, '（配った3本＋配っていない40本）'); }
+    if (lang === 'ja') { assert.equal(total, '2枚以上：43通り'); assert.equal(split, '（配った鍵3通り＋配っていない40通り）'); }
     else { assert.equal(total, '2 or more doors: 43'); assert.equal(split, '(3 handed out + 40 never handed out)'); }
     // Text stays 11px or more where the picture is 270px wide.
     for (const t of svg.all().filter(n => n.tag === 'text')) assert.ok(Number(t.attrs['font-size']) * 270 / 600 >= 11, t.textContent);
@@ -123,7 +128,7 @@ test('Step 4, by number of doors: the bars and the 43 tags come from the core, w
 test('Step 4: two ways to show the keys share the chosen key, and switching does not change the size', () => {
   assert.match(app, /answer4: null, view4: 'bars'/);
   assert.match(app, /btn\('view4-bars', U\('枚数で分ける'/);
-  assert.match(app, /btn\('view4-map', U\('地図で見る'/);
+  assert.match(app, /btn\('view4-map', U\('表で見る'/);
   assert.match(app, /\$\('view4-' \+ v\)\.setAttribute\('aria-pressed', String\(state\.view4 === v\)\); \$\('view4-' \+ v \+ '-panel'\)\.setAttribute\('data-off', String\(state\.view4 !== v\)\)/);
   // Both keep the same key: the tags and the cells set the cuts the other one reads.
   assert.match(app, /setCuts\(C\.parseCuts\(t\.id\.slice\(4\)\)\)/);
@@ -156,9 +161,86 @@ test('The help tells about moving pins by hand, the two ways in step 4, and the 
   const T = require('../content.js');
   const items = lang => T.help(lang).flatMap(s => s.items).join('\n');
   assert.match(items('ja'), /ピンをつまんで上下に動かせます（矢印キーでも）/);
-  assert.match(items('ja'), /「枚数で分ける」（棒グラフと鍵の札）と「地図で見る」を切り替えられます/);
-  assert.match(items('ja'), /地図のますに合わせるか押すと、その鍵で開く扉が吹き出しに出ます/);
+  assert.match(items('ja'), /「枚数で分ける」（棒グラフと鍵の札）と「表で見る」を切り替えられます/);
+  assert.match(items('ja'), /表のますに合わせるか押すと、その鍵で開く扉が吹き出しに出ます/);
   assert.match(items('en'), /pick up a pin and move it up or down/);
-  assert.match(items('en'), /“By number of doors” \(bars and key tags\) and “See the map\.”/);
+  assert.match(items('en'), /“By number of doors” \(bars and key tags\) and “See the table\.”/);
   assert.match(items('en'), /a bubble shows the doors that key opens/);
+});
+
+test('Round 17: resting pins, the two-pin pictures, all five lined up, and the table of step 3', () => {
+  // With no key, every pin stack is well away from lining up: the nearest break is 2 or more below the shear line.
+  assert.equal(C.REST_LIFT, -2);
+  for (const lock of C.LOCKS) for (const pin of C.sample(lock, C.GMK, 0).pins) {
+    assert.equal(pin.lift, C.REST_LIFT);
+    assert.ok(!pin.aligned);
+    const tops = pin.parts.slice(0, -1).map(p => p.top);
+    assert.ok(Math.max(...tops) <= C.H - 2, lock + ' pin ' + pin.index);
+    // The driver pin crosses the shear line.
+    const driver = pin.parts[pin.parts.length - 1];
+    assert.ok(driver.bottom < C.H && driver.top > C.H);
+  }
+  // A key going in lifts the pins smoothly: the tip of the blade comes down to the resting height.
+  assert.equal(C.profile(C.GMK).at(-1).y, C.REST_LIFT);
+  // The two-pin pictures: cut so that no third pin shows, names under the pins instead of numbers.
+  assert.match(app, /const PAIR_VIEW = '478 40 194 370';/);
+  const [vx, , vw] = '478 40 194 370'.split(' ').map(Number);
+  assert.ok(492 + C.POSITIONS[2] * 3 - 13 >= vx + vw, 'pin 3 is out of the window');
+  assert.ok(492 + C.POSITIONS[1] * 3 + 36 <= vx + vw, 'pin 2, its marks, and its place to take hold of are in');
+  assert.match(app, /lines: \[U\('101の', 'Lock 101'\), U\('1番', 'pin 1'\)\], name: U\('101の1番'/);
+  assert.match(app, /lines: \[U\('その部屋の', 'Room lock'\), U\('1番', 'pin 1'\)\], name: U\('その部屋の1番'/);
+  assert.match(app, /lines: \[U\('差2', 'Gap 2'\), U\('（1と3）', '\(1 and 3\)'\)\]/);
+  assert.match(app, /lines: \[U\('差1', 'Gap 1'\), U\('（2と3）', '\(2 and 3\)'\)\]/);
+  const svg = new Node('svg');
+  D.renderSide(svg, { lang: 'ja', lock: '101', sets: [[1, 3], [3], [1, 3], [1, 3], [3, 5]], cuts: C.GMK, insertion: 0, angle: 0, selected: 2, crop: true, static: true, splitMarks: true, view: '478 40 194 370', pinNames: [['101の', '1番'], ['その部屋の', '1番'], ['', ''], ['', ''], ['', '']] });
+  assert.ok(!svg.all().some(n => n.attrs['data-part'] === 'pin-number'));
+  assert.deepEqual(svg.all().filter(n => n.attrs['data-part'] === 'pin-name').slice(0, 4).map(n => n.textContent), ['101の', '1番', 'その部屋の', '1番']);
+  // All five lined up: one line with the key it matches and the door it opens.
+  assert.match(app, /U\('5本とも切れ目がシアラインにそろいました。鍵山の高さ' \+ text \+ 'の鍵を差したときと同じで、内筒が回ります（' \+ lockName\(lock\) \+ 'が開きます）。'/);
+  assert.ok(C.opens(C.parseCuts('31113'), '101'));
+  // The table of step 3 marks the row of the pin moved and the cell of the break at the shear line.
+  assert.match(app, /row\.dataset\.hl = String\(Boolean\(lifts\) && LIFT\.pins101\.moved === i\)/);
+  assert.match(app, /\$\('cuts101-up-' \+ i\)\.dataset\.hl = String\(Boolean\(b\) && b\.fromTop === 0\)/);
+  assert.match(app, /\$\('cuts101-low-' \+ i\)\.dataset\.hl = String\(Boolean\(b\) && b\.fromTop === 1\)/);
+  assert.match(css, /\.cuts-table td\[data-hl=true\]\{outline:3px solid var\(--accent\)/);
+  // The line sits above the picture and keeps its room, so the picture does not move while a pin moves.
+  assert.match(css, /\.lift-line\{--ll:5;[^}]*min-height:calc\(var\(--ll\)\*1\.45em\)/);
+});
+
+test('Round 17: step 4 and the table of cells, step 2, and the quiz', () => {
+  // Step 4 gives its example on the spot.
+  assert.deepEqual(C.doorsOpenedBy(C.parseCuts('33115')).filter(l => l !== C.ENTRANCE), ['101', '201']);
+  assert.match(app, /U\('たとえば鍵山の高さ' \+ EXAMPLE4 \+ 'の鍵は、' \+ listJa\(EXAMPLE4_ROOMS\)/);
+  assert.doesNotMatch(app, /手順3の33115のように/);
+  // One unit for kinds of keys: 通り.
+  assert.match(app, /U\('部屋' \+ g\.rooms \+ '枚（' \+ g\.cells\.length \+ '通り）'/);
+  assert.doesNotMatch(app, /g\.cells\.length \+ '本/);
+  // A tag pressed brings the building picture into view.
+  assert.match(app, /view\.scrollIntoView\(\{ block: 'nearest', behavior: reduced\.matches \? 'auto' : 'smooth' \}\)/);
+  // The table of cells: digits of the key, an example, why rows are gray, and named buttons.
+  assert.match(app, /U\('3けた目が' \+ cut3, 'Third digit ' \+ cut3\)/);
+  assert.match(app, /鍵の1けた目は1番のピン、2けた目は2番のピンに当たる鍵山の高さです/);
+  assert.match(app, /h\('span', \{ class: 'ex-part ex-row' \}/);
+  assert.match(app, /btn\('map-prev', U\('◀ 前のます', '◀ Previous'\)/);
+  assert.match(app, /btn\('map-next', U\('次のます ▶', 'Next ▶'\)/);
+  assert.doesNotMatch(app, /地図で見る/);
+  const rows = ['11', '13', '15', '31', '33', '35', '51', '53', '55'];
+  const grayRows = rows.filter(p => FLAT.filter(c => c.text.slice(0, 2) === p).every(c => c.rooms === 0));
+  const grayCols = rows.filter(p => FLAT.filter(c => c.text.slice(3) === p).every(c => c.rooms === 0));
+  assert.deepEqual(grayRows, ['15', '51']);
+  assert.deepEqual(grayCols, ['55']);
+  assert.deepEqual(C.lockCuts('101')[0], [1, 3]);
+  assert.deepEqual(C.lockCuts('201')[0], [3, 5]);
+  // Step 2: why the manager's key means all nine. Only 3 of 1 to 5 is 2 or more away from both 1 and 5.
+  assert.deepEqual([1, 2, 3, 4, 5].filter(g => Math.abs(g - 1) >= 2 && Math.abs(g - 5) >= 2), [3]);
+  assert.equal(C.lostKey('gmk').reissue.length, C.KEYS.length);
+  assert.match(app, /しか全館の鍵に使えないので、客や清掃係の鍵の鍵山の高さも替えることになり、9本とも作り直します。/);
+  // The quiz: the right choice is the one longest choice in a third of the questions or fewer.
+  globalThis.MasterContent = undefined;
+  const T = require('../content.js');
+  for (const lang of ['ja', 'en']) {
+    const qs = T.quiz(lang);
+    const longest = qs.filter(q => { const L = q.choices.map(c => c.replace(/\|/g, '').length); const m = Math.max(...L); return L[q.correct] === m && L.filter(x => x === m).length === 1; }).length;
+    assert.ok(longest * 3 <= qs.length, lang + ': ' + longest + ' of ' + qs.length);
+  }
 });

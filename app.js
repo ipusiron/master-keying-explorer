@@ -24,6 +24,9 @@
   // A room key that used 3 at pin 1 (not one of this hotel's keys): it would also open 101.
   const THREE_KEY = [3, 1, 1, 1, 5];
   const FLAT_COUNT = C.mapCells().flat().length;
+  // The one height a building key can have when room keys use 1 and 5 with gaps of 2 or more.
+  const GMK_HEIGHT = C.GMK[0];
+  const EXAMPLE4 = '33115', EXAMPLE4_ROOMS = C.doorsOpenedBy(C.parseCuts('33115')).filter(l => l !== C.ENTRANCE);
   const ANSWERS4 = [...new Set([C.KEYS.filter(k => k.kind !== 'change').length, C.openingCount('101'), CENSUS.twoOrMore, CENSUS.someRoom])].sort((a, b) => a - b);
   const read = (key, allowed, fallback) => {
     try { const v = localStorage.getItem(STORE + key); return allowed.includes(v) ? v : fallback; } catch (_) { return fallback; }
@@ -54,6 +57,8 @@
   // From this width the pictures of whole locks are drawn larger, with smaller labels.
   const figWide = matchMedia('(min-width: 600px)');
   const small = matchMedia('(max-width: 359px)');
+  // Below this width, whole locks that can be lifted are cut closer so they are drawn larger.
+  const narrowFig = matchMedia('(max-width: 599px)');
   const tightFront = matchMedia('(max-width: 389px)');
   const U = (ja, en) => state.lang === 'ja' ? ja : en;
   const save = name => { try { localStorage.setItem(STORE + name, state[name]); } catch (_) {} };
@@ -217,7 +222,7 @@
         details('key-edit', 'edit', U('自分で鍵を作る', 'Make your own key'),
           h('p', { class: 'small' }, U('5か所の鍵山の高さを1〜5で選びます。数字が大きいほど、その鍵山は高くなります。数字を変えると、鍵は錠前の外に戻ります。', 'Choose each of the five cuts from 1 to 5. A larger number makes that cut higher. Changing a number moves the key back outside the lock.')),
           h('div', { class: 'edit-grid' }, [0, 1, 2, 3, 4].map(i => h('label', null, U((i + 1) + '番', 'Cut ' + (i + 1)), h('input', { id: 'cut-' + i, type: 'number', min: 1, max: 5, step: 1, inputmode: 'numeric', value: state.cuts[i] })))),
-          h('p', { class: 'small' }, U('作った鍵で開く扉は、建物の図（開いた扉）と、その下の結果の行と、「鍵と扉」の地図にも出ます。', 'The doors your key opens are shown in the building picture (open doors), in the result line below it, and on the map in “Keys and doors.”'))),
+          h('p', { class: 'small' }, U('作った鍵で開く扉は、建物の図（開いた扉）と、その下の結果の行と、「鍵と扉」のます目の表にも出ます。', 'The doors your key opens are shown in the building picture (open doors), in the result line below it, and in the table of cells in “Keys and doors.”'))),
         h('p', { class: 'small' }, U('図の中の番号の丸を押すと、そのピンを正面（鍵を入れる側）から見た図に替わります。マスターピンが内筒と一緒に回るか、外筒の側に残るかが見えます。', 'Select a numbered circle in the diagram to see that pin from the front (the side where the key goes in). You can see whether the master pin turns with the plug or stays in the housing.'))));
   }
 
@@ -249,6 +254,7 @@
         step(3, U('配っていない鍵でも開く', 'Keys nobody was given can open doors'),
           h('p', { class: 'step-aim' }, U('マスターピンを組み込むと、錠前は配った鍵のほかに、鍵山の高さが違う鍵でも開くようになります。配っていない鍵で扉が開くのは、マスターキーの困る点です。', 'With master pins built in, a lock opens not only with the keys handed out but also with keys of other cuts. A door that opens with a key nobody was given is a weak point of master keys.')),
           h('p', null, U('101の錠前は、どのピンにもマスターピンがあり、切れ目が2つ（マスターピンの上と下）あります。', 'In the lock of room 101, every pin has a master pin, so it has two breaks (above and below the master pin).')),
+          liftLine('pins101'),
           h('div', { class: 'stack-frame pins-frame' }, svgEl('pins101', 'stack-svg')),
           liftBar('pins101'),
           h('p', { class: 'small pins-legend' }, U('右の短い線は切れ目の印です（1番のピンに「上」「下」）。上の切れ目はマスターピンと上ピンの間、下の切れ目は下ピンとマスターピンの間です。', 'The short lines on the right mark the breaks (U and L on pin 1). The upper break is between the master pin and the driver pin; the lower break is between the key pin and the master pin. '), h('span', { id: 'pins-key-note' }, U('黄は差した鍵、緑の線はシアラインにそろった切れ目です。', 'Yellow is the key in the lock; green lines mark the breaks at the shear line.'))),
@@ -265,7 +271,7 @@
             h('p', { id: 'step3-why', class: 'small' }),
             h('div', { class: 'step-buttons' }, btn('send-to-key', U('この鍵を「鍵で開ける」（タブの「鍵」）で差して、ピンを見る', 'Put this key in under “Open with a key” (the “Key” tab) and watch the pins'), 'link-button')))),
         step(4, U('1本で何枚も開く鍵は、|いくつある？', 'How many keys open several doors?'),
-          h('p', { class: 'step-aim' }, U('手順3の33115のように、1本で2枚以上の部屋を開けてしまう鍵が、全部で何通りあるかを数えます。', 'Count how many keys, like 33115 in step 3, open two or more rooms on their own.')),
+          h('p', { class: 'step-aim' }, U('たとえば鍵山の高さ' + EXAMPLE4 + 'の鍵は、' + listJa(EXAMPLE4_ROOMS) + 'の' + EXAMPLE4_ROOMS.length + '枚の部屋を開けます。このように、1本で2枚以上の部屋を開けてしまう鍵が、全部で何通りあるかを数えます。', 'For example, the key with cut heights ' + EXAMPLE4 + ' opens ' + EXAMPLE4_ROOMS.length + ' rooms, ' + listEn(EXAMPLE4_ROOMS) + '. Count how many keys like it open two or more rooms on their own.')),
           h('p', null, U('鍵山の高さの組み合わせは、全部で' + fmt(CENSUS.total) + '通りあります。そのうち、2か4が1か所でも入った鍵は、どの扉も開けません。この建物の錠前は、どのピンも、鍵山の高さが1・3・5のどれかの鍵でしか切れ目がシアラインにそろわないからです。', 'There are ' + fmt(CENSUS.total) + ' keys in all. A key with a 2 or a 4 anywhere opens no door, because every pin of every lock in this building lines up only with 1, 3, or 5.')),
           h('p', null, U('残りは、1・3・5だけでできた' + C.mapCells().flat().length + '通りです。この中に、2枚以上の部屋を開けられる鍵がいくつあるかを予想してください。', 'That leaves the ' + C.mapCells().flat().length + ' keys made only of 1, 3, and 5. Guess how many of them open two or more rooms.')),
           h('div', { class: 'answer-row', role: 'group', 'aria-labelledby': 'step4-q' }, h('span', { id: 'step4-q' }, U('部屋の扉を2枚以上|開けられる鍵は、|' + C.mapCells().flat().length + '通りのうち|いくつ？', 'Of the ' + C.mapCells().flat().length + ', how many open two or more room doors?')),
@@ -274,25 +280,27 @@
           h('div', { id: 'step4-after', class: 'step2-after' },
             // Two ways to show the 243 keys; the chosen key is the same in both.
             h('div', { class: 'view-switch', role: 'group', 'aria-label': U('表し方', 'How to show the keys') },
-              btn('view4-bars', U('枚数で分ける', 'By number of doors'), 'view-button'), btn('view4-map', U('地図で見る', 'See the map'), 'view-button')),
+              btn('view4-bars', U('枚数で分ける', 'By number of doors'), 'view-button'), btn('view4-map', U('表で見る', 'See the table'), 'view-button')),
             h('div', { class: 'view4-stack' },
               h('div', { id: 'view4-bars-panel', class: 'view4-panel' },
                 h('p', { class: 'small' }, U('1・3・5だけでできる' + FLAT_COUNT + '通りの鍵を、開けられる部屋の枚数で分けました。', 'The ' + FLAT_COUNT + ' keys made only of 1, 3, and 5, sorted by how many room doors they open.')),
                 h('div', { class: 'stack-frame bars-frame rooms-bars-frame' }, svgEl('rooms-bars', 'stack-svg')),
-                h('p', { class: 'small' }, U('下は、部屋の扉を2枚以上開ける' + CENSUS.twoOrMore + '本の鍵です（数字は鍵山の高さ）。札を押すと、その鍵で開く扉が建物の図に出ます。', 'Below are the ' + CENSUS.twoOrMore + ' keys that open two or more room doors (the numbers are cut heights). Press one to see the doors it opens in the building picture.')),
+                h('p', { class: 'small' }, U('下は、部屋の扉を2枚以上開ける' + CENSUS.twoOrMore + '通りの鍵です（数字は鍵山の高さ）。札を押すと、その鍵で開く扉が建物の図に出ます。', 'Below are the ' + CENSUS.twoOrMore + ' keys that open two or more room doors (the numbers are cut heights). Press one to see the doors it opens in the building picture.')),
                 h('div', { class: 'multi-view' }, building('multi-building'), h('p', { id: 'multi-line', class: 'map-line', role: 'status' })),
                 h('div', { id: 'multi-keys', class: 'multi-keys' }),
                 h('p', { class: 'small legend multi-legend' }, h('span', { class: 'mk' }, U('白い点：配った鍵', 'White dot: a key handed out')))),
               h('div', { id: 'view4-map-panel', class: 'view4-panel' },
-                h('p', { class: 'small' }, U('1ますが1本の鍵で、色が濃いほどたくさんの部屋を開けます。表は3番の鍵山の高さで3つに分け、行が1・2番、列が4・5番の鍵山の高さです（「3番が1」の表の行「33」・列「15」が33115）。ますを押すと、その行と列の見出しが色付きになり、その鍵で開く扉が出ます（ますに合わせるだけでも出ます）。', 'One cell is one key; the darker the color, the more rooms it opens. The three tables are split by the cut at pin 3; rows are cuts 1 and 2, columns cuts 4 and 5 (row 33, column 15 in “Pin 3: 1” is 33115). Press a cell: its row and column headings are colored, and the doors that key opens are shown (pointing at it is enough).')),
+                h('p', { class: 'small' }, U('1ますが1本の鍵です。鍵の1けた目は1番のピン、2けた目は2番のピンに当たる鍵山の高さです（3〜5けた目も同じ）。表は3けた目で3つに分け、行が1・2けた目、列が4・5けた目です。色が濃いほど、たくさんの部屋を開けます。ますを押すと、その行と列の見出しが色付きになり、その鍵で開く扉が出ます（ますに合わせるだけでも出ます）。', 'One cell is one key. The first digit of a key is the cut height for pin 1, the second for pin 2 (and so on to the fifth). The three tables are split by the third digit; rows are the first two digits, columns the last two. The darker the color, the more rooms it opens. Press a cell: its row and column headings are colored, and the doors that key opens are shown (pointing at it is enough).')),
+                h('p', { id: 'map-example', class: 'map-example', 'aria-live': 'off' }),
+                h('p', { class: 'small' }, GRAY_NOTE()),
                 h('div', { class: 'legend map-legend' },
                   h('span', { class: 'm0' }, U('灰：部屋の扉を開けない', 'Gray: opens no room door')),
                   h('span', { class: 'm1' }, U('薄い緑：1枚', 'Light green: 1 door')),
                   h('span', { class: 'm2' }, U('橙：2枚', 'Orange: 2 doors')),
                   h('span', { class: 'm3' }, U('赤茶：3枚以上', 'Red-brown: 3 or more')),
                   h('span', { class: 'mk' }, U('白い点：配った9本', 'White dot: the nine keys handed out'))),
-                h('div', { class: 'map-wrap' }, h('div', { id: 'key-map', class: 'key-map', role: 'grid', 'aria-label': U('全部の鍵の地図', 'Map of every key') })),
-                h('div', { class: 'map-nav' }, btn('map-prev', '◀', 'icon-button', { 'aria-label': U('前のます', 'Previous cell') }), h('p', { id: 'map-line', class: 'map-line', role: 'status' }), btn('map-next', '▶', 'icon-button', { 'aria-label': U('次のます', 'Next cell') })))))),
+                h('div', { class: 'map-wrap' }, h('div', { id: 'key-map', class: 'key-map', role: 'grid', 'aria-label': U('全部の鍵のます目の表', 'Table of every key') })),
+                h('div', { class: 'map-nav' }, btn('map-prev', U('◀ 前のます', '◀ Previous'), 'map-step'), h('p', { id: 'map-line', class: 'map-line', role: 'status' }), btn('map-next', U('次のます ▶', 'Next ▶'), 'map-step')))))),
         details('doors-table', 'table', U('全部の鍵と扉の表（9本×7枚）', 'Table of every key and door (9 × 7)'),
           h('p', { class: 'small' }, U('鍵の名前を押すと、その鍵で開く扉がわかります。扉の名前を押すと、その扉を開ける鍵が光ります。', 'Press a key’s name to see which doors it opens. Press a door’s name to light up the keys that open it.')),
           h('div', { class: 'table-scroll', tabindex: 0, role: 'region', 'aria-label': U('鍵と扉の表', 'Table of keys and doors') }, h('table', { id: 'key-table', class: 'key-table' })),
@@ -308,7 +316,7 @@
   function countPanel() {
     const pros = id => h('div', { class: 'pros-cons' }, h('p', { class: 'pro' }, h('b', null, U('よい点', 'Good')), h('span', { id: id + '-pro' })), h('p', { class: 'con' }, h('b', null, U('困る点', 'Bad')), h('span', { id: id + '-con' })));
     const result = id => h('div', { id: id + '-result', class: 'count-result', role: 'status' }, h('p', { id: id + '-formula', class: 'count-formula' }), h('p', { id: id + '-sentence', class: 'count-sentence' }), pros(id));
-    const lockBox = (id, title, value, formula, pro, con) => h('div', { class: 'lock-count', id }, h('p', { class: 'small' }, title), h('div', { class: 'stack-frame pins-frame' }, svgEl(id + '-fig', 'stack-svg')), liftBar(id + '-fig'), h('p', { class: 'lock-count-value' }, value), h('p', { class: 'small' }, formula),
+    const lockBox = (id, title, value, formula, pro, con) => h('div', { class: 'lock-count', id }, h('p', { class: 'small' }, title), liftLine(id + '-fig'), h('div', { class: 'stack-frame pins-frame' }, svgEl(id + '-fig', 'stack-svg')), liftBar(id + '-fig'), h('p', { class: 'lock-count-value' }, value), h('p', { class: 'small' }, formula),
       h('div', { class: 'pros-cons' }, h('p', { class: 'pro' }, h('b', null, U('よい点', 'Good')), h('span', null, pro)), h('p', { class: 'con' }, h('b', null, U('困る点', 'Bad')), h('span', null, con))));
     const room = C.openingCount('101'), given = C.keysOpening('101').length;
     return h('section', { id: 'panel-count', class: 'panel', role: 'tabpanel', 'aria-labelledby': 'tab-count' },
@@ -320,12 +328,14 @@
         step(2, U('支配人の鍵を設ける', 'Set up the manager’s key'),
           h('p', null, U('全館の鍵（33333）で全部の部屋を開けるには、どの錠前のどのピンにも、鍵山の高さが3の鍵でそろう切れ目を設けます。だから部屋の鍵のある場所に3を使うと、その場所は支配人の鍵と同じく、どの錠前でもそろってしまいます。', 'For the building key (33333) to open every room, every pin of every lock gets a break that lines up with cut 3. So if a room key used 3 at some place, that place would line up in every lock, just as the manager’s key does.')),
           h('p', null, U('たとえば、ある部屋の鍵を' + C.cutsText(THREE_KEY) + 'にしたとします。1番の3は、どの錠前でもそろいます。残りの4か所（' + C.cutsText(THREE_KEY).slice(1) + '）が101の鍵（' + C.cutsText(C.keyById('101').cuts) + '）と同じなので、この鍵で101も開いてしまいます。', 'Say some room’s key were ' + C.cutsText(THREE_KEY) + '. The 3 at pin 1 lines up in every lock. The other four places (' + C.cutsText(THREE_KEY).slice(1) + ') match the room 101 key (' + C.cutsText(C.keyById('101').cuts) + '), so this key would open 101 too.')),
+          liftLine('three-figure'),
           h('div', { class: 'stack-frame pair-frame' }, svgEl('three-figure', 'stack-svg')),
           liftBar('three-figure'),
           h('p', { class: 'small' }, U('左：101の錠前の1番（鍵山の高さが1の鍵でも3の鍵でもそろう）　右：その部屋の錠前の1番（3の鍵でだけそろう）。鍵山の高さが3の鍵は、どちらでもそろいます。', 'Left: pin 1 of lock 101 (a key with cut height 1 or 3 lines it up). Right: pin 1 of that room’s lock (only cut height 3). A key with cut height 3 lines up both.')),
           h('div', { class: 'step-buttons' }, btn('count-1', U('3を除いて数える', 'Count without 3'))), result('count1')),
         step(3, U('薄すぎるマスターピンを避ける', 'Avoid master pins that are too thin'),
           h('p', null, U('マスターピンの長さは、2つの切れ目をそろえる鍵山の高さの差です。差が1のマスターピンはとても薄く、内筒と外筒のすき間にずれ込んで鍵が抜けなくなるおそれがあり、鍵山の高さが少し違う鍵でも開きやすくなります。そこで、3と差が1の2と4も、部屋の鍵には使いません。', 'A master pin is as long as the gap between the two cuts it serves. A master pin only 1 long is very thin: it can slip into the gap between the plug and the housing and jam the key, and a key whose cuts differ a little opens the lock more easily. So 2 and 4, which are 1 away from 3, are not used for room keys either.')),
+          liftLine('gap-figure'),
           h('div', { class: 'stack-frame pair-frame' }, svgEl('gap-figure', 'stack-svg')),
           liftBar('gap-figure'),
           h('p', { class: 'small' }, U('左：差が2（鍵山の高さ1と3）　右：差が1（鍵山の高さ2と3）。マスターピン（赤紫）の長さはこの差なので、右は薄くなります。', 'Left: a gap of 2 (cut heights 1 and 3). Right: a gap of 1 (cut heights 2 and 3). A master pin (magenta) is as long as the gap, so the right one is thin.')),
@@ -490,7 +500,8 @@
   // ---------- Behavior ----------
   // A picture of pins drawn by the side view of "Open with a key": a still
   // picture with a short line at each break.
-  const PAIR_VIEW = '478 40 224 370';
+  // Two pins, cut so that nothing of a third pin shows.
+  const PAIR_VIEW = '478 40 194 370';
   function pinPicture(id, opts) {
     // Whole locks: on a wide screen the picture is larger, so its labels are drawn
     // smaller and keep about the size of the text. Cut-out pins keep their size.
@@ -498,13 +509,15 @@
     LAST[id] = opts;
     // On the narrowest screens a whole lock that can be lifted is cut a little
     // closer, so each pin keeps 44px or more to take hold of.
-    const close = !opts.view && LIFTABLE[id] && small.matches ? { view: '488 40 392 370' } : {};
+    const close = !opts.view && LIFTABLE[id] && narrowFig.matches ? { view: '488 40 392 370' } : {};
+    const names = PIN_NAMES[id] ? { pinNames: PIN_NAMES[id]().map(p => p.lines) } : {};
     const lifts = LIFT[id] ? LIFT[id].lifts : null;
-    D.renderSide($(id), Object.assign({ lang: state.lang, lock: '101', angle: 0, selected: 2, crop: true, static: true, splitMarks: true, markSelected: false, labelScale: big ? 0.55 : 1 }, opts, close, lifts ? { lifts, insertion: 0 } : {}));
+    D.renderSide($(id), Object.assign({ lang: state.lang, lock: '101', angle: 0, selected: 2, crop: true, static: true, splitMarks: true, markSelected: false, labelScale: big ? 0.55 : 1 }, opts, close, names, lifts ? { lifts, insertion: 0 } : {}));
     $(id).setAttribute('role', LIFTABLE[id] ? 'group' : 'img');
     if (LIFTABLE[id]) {
       addLiftTargets(id);
-      if ($(id + '-lift-line')) setText(id + '-lift-line', LIFT[id] ? liftSentence(setsOf(id)[LIFT[id].moved], LIFT[id].moved, LIFT[id].lifts[LIFT[id].moved]) : '');
+      if ($(id + '-lift-line')) setText(id + '-lift-line', liftLineText(id));
+      if (id === 'pins101') markCutsTable();
     }
   }
 
@@ -512,9 +525,15 @@
   // In the pictures of "Keys and doors" and "Count the keys", a pin can be
   // picked up and pushed up, the way a key would lift it. Where a break
   // reaches the shear line it stops lightly. The value is the height in cut
-  // heights (0 is where it rests with no key).
+  // heights (C.REST_LIFT is where it rests with no key: lower than any cut).
   const LIFTABLE = { pins101: [0, 1, 2, 3, 4], 'three-figure': [0, 1], 'gap-figure': [0, 1], 'count-room-fig': [0, 1, 2, 3, 4], 'count-entrance-fig': [0, 1, 2, 3, 4] };
   const LIFT = {}, LAST = {};
+  // The two-pin pictures name their pins under them, and the sentences use the same names.
+  const PIN_NAMES = {
+    'three-figure': () => [{ lines: [U('101の', 'Lock 101'), U('1番', 'pin 1')], name: U('101の1番', 'Lock 101, pin 1') }, { lines: [U('その部屋の', 'Room lock'), U('1番', 'pin 1')], name: U('その部屋の1番', 'The room lock, pin 1') }],
+    'gap-figure': () => [{ lines: [U('差2', 'Gap 2'), U('（1と3）', '(1 and 3)')], name: U('差2（1と3）のピン', 'The gap-2 pin (1 and 3)') }, { lines: [U('差1', 'Gap 1'), U('（2と3）', '(2 and 3)')], name: U('差1（2と3）のピン', 'The gap-1 pin (2 and 3)') }]
+  };
+  const pinLabel = (id, i) => PIN_NAMES[id] ? PIN_NAMES[id]()[i].name : U((i + 1) + '番', 'Pin ' + (i + 1));
   let lifting = null;
   const SVGNS = 'http://www.w3.org/2000/svg';
   const setsOf = id => LAST[id].sets || C.lockCuts(LAST[id].lock || '101');
@@ -524,18 +543,43 @@
     const o = LAST[id];
     return C.sampleSets(setsOf(id), o.cuts || C.GMK, o.insertion || 0).pins.map(p => p.lift);
   }
-  const breakName = (fromTop, breaks) => breaks === 3
+  const breakName = (fromTop, breaks) => breaks === 1 ? U('切れ目', 'the break') : breaks === 3
     ? [U('上の切れ目', 'the upper break'), U('真ん中の切れ目', 'the middle break'), U('下の切れ目', 'the lower break')][fromTop]
     : [U('上の切れ目', 'the upper break'), U('下の切れ目', 'the lower break')][fromTop];
   const heightText = v => String(Math.round(v * 10) / 10);
   // The sentence for a pin at a lift: which break lined up, and the cut height that holds it there.
-  function liftSentence(set, i, lift) {
-    const b = C.liftedBreak(set, lift), n = i + 1;
-    if (!b) return lift > 0 ? U(n + '番：持ち上げています。どの切れ目もシアラインにそろっていません。', 'Pin ' + n + ': lifted, but no break is at the shear line.') : '';
-    const sorted = set.slice().sort((x, y) => x - y);
-    const others = sorted.filter(c => c !== b.cut).map(c => ({ cut: c, name: breakName(C.liftedBreak(set, c).fromTop, b.breaks) }));
-    return U(n + '番：' + breakName(b.fromTop, b.breaks) + 'がシアラインにそろいました。鍵山の高さ' + b.cut + 'の鍵を差したときと同じ位置です。' + others.map(o => o.name + 'は鍵山の高さ' + o.cut).join('、') + 'の位置でもそろいます。',
-      'Pin ' + n + ': ' + breakName(b.fromTop, b.breaks) + ' is at the shear line, where a key with cut height ' + b.cut + ' would hold it. ' + cap(others.map(o => o.name + ' lines up at cut height ' + o.cut).join(', and ')) + '.');
+  function liftSentence(id, i, lift) {
+    const set = setsOf(id)[i], b = C.liftedBreak(set, lift), who = pinLabel(id, i);
+    if (!b) return lift > C.REST_LIFT ? U(who + '：持ち上げています。どの切れ目もシアラインにそろっていません。', who + ': lifted, but no break is at the shear line.') : '';
+    const others = set.slice().sort((x, y) => x - y).filter(c => c !== b.cut).map(c => ({ cut: c, name: breakName(C.liftedBreak(set, c).fromTop, b.breaks) }));
+    const head = U(who + '：' + breakName(b.fromTop, b.breaks) + 'がシアラインにそろいました。鍵山の高さ' + b.cut + 'の鍵を差したときと同じ位置です。',
+      who + ': ' + breakName(b.fromTop, b.breaks) + ' is at the shear line, where a key with cut height ' + b.cut + ' would hold it. ');
+    // A pin with one break lines up with one cut height only.
+    if (!others.length) return head + U('このピンは切れ目が1つなので、鍵山の高さ' + b.cut + 'の鍵でだけそろいます。', 'This pin has one break, so only cut height ' + b.cut + ' lines it up.');
+    return head + U(others.map(o => o.name + 'は高さ' + o.cut).join('、') + 'でそろいます。', cap(others.map(o => o.name + ' lines up at cut height ' + o.cut).join(', and ')) + '.');
+  }
+  // The line above a picture that can be lifted: how to, what the last pin did, or all five lined up.
+  function liftLineText(id) {
+    if (!LIFT[id]) return U('ピンをつまんで上下に動かせます（矢印キーでも）。', 'Pick up a pin and move it up or down (or use the arrow keys).');
+    const lifts = LIFT[id].lifts, sets = setsOf(id);
+    if (LIFTABLE[id].length === 5 && lifts.every((v, k) => C.liftedBreak(sets[k], v))) {
+      const lock = LAST[id].lock || '101', text = lifts.map(v => String(v)).join('');
+      return U('5本とも切れ目がシアラインにそろいました。鍵山の高さ' + text + 'の鍵を差したときと同じで、内筒が回ります（' + lockName(lock) + 'が開きます）。',
+        'The breaks of all five pins are at the shear line, as with a key of cut heights ' + text + ': the plug turns (' + (lock === C.ENTRANCE ? 'the entrance' : lock) + ' opens).');
+    }
+    return liftSentence(id, LIFT[id].moved, lifts[LIFT[id].moved]);
+  }
+  // The table of step 3 follows the pins of 101: the row of the pin moved, and the cell of each break at the shear line.
+  function markCutsTable() {
+    const lifts = LIFT.pins101 ? LIFT.pins101.lifts : null, sets = C.lockCuts('101');
+    for (let i = 0; i < 5; i += 1) {
+      const row = $('cuts101-row-' + i);
+      if (!row) return;
+      const b = lifts ? C.liftedBreak(sets[i], lifts[i]) : null;
+      row.dataset.hl = String(Boolean(lifts) && LIFT.pins101.moved === i);
+      $('cuts101-up-' + i).dataset.hl = String(Boolean(b) && b.fromTop === 0);
+      $('cuts101-low-' + i).dataset.hl = String(Boolean(b) && b.fromTop === 1);
+    }
   }
   function addLiftTargets(id) {
     const svg = $(id), lifts = liftsOf(id), sets = setsOf(id);
@@ -543,8 +587,8 @@
       const x = 492 + C.POSITIONS[i] * 3, b = C.liftedBreak(sets[i], lifts[i]);
       const r = document.createElementNS(SVGNS, 'rect');
       const attrs = { x: x - 36, y: 98, width: 72, height: 240, class: 'lift-target', 'data-lift-pin': i, tabindex: 0, role: 'slider', 'aria-orientation': 'vertical',
-        'aria-label': U((i + 1) + '番のピンを持ち上げる', 'Lift pin ' + (i + 1)), 'aria-valuemin': 0, 'aria-valuemax': C.LIFT_MAX, 'aria-valuenow': heightText(lifts[i]),
-        'aria-valuetext': (lifts[i] === 0 ? U('元の位置', 'resting') : U('鍵山の高さ' + heightText(lifts[i]) + 'の位置', 'at cut height ' + heightText(lifts[i]))) + (b ? U('。' + breakName(b.fromTop, b.breaks) + 'がシアラインにそろっている', '; ' + breakName(b.fromTop, b.breaks) + ' is at the shear line') : '') };
+        'aria-label': U(pinLabel(id, i) + 'のピンを持ち上げる', 'Lift ' + pinLabel(id, i).charAt(0).toLowerCase() + pinLabel(id, i).slice(1)), 'aria-valuemin': C.REST_LIFT, 'aria-valuemax': C.LIFT_MAX, 'aria-valuenow': heightText(lifts[i]),
+        'aria-valuetext': (lifts[i] === C.REST_LIFT ? U('元の位置', 'resting') : U('鍵山の高さ' + heightText(lifts[i]) + 'の位置', 'at cut height ' + heightText(lifts[i]))) + (b ? U('。' + breakName(b.fromTop, b.breaks) + 'がシアラインにそろっている', '; ' + breakName(b.fromTop, b.breaks) + ' is at the shear line') : '') };
       for (const [k, v] of Object.entries(attrs)) r.setAttribute(k, String(v));
       if (lifting && lifting.id === id && lifting.i === i) r.setAttribute('data-dragging', 'true');
       svg.append(r);
@@ -556,7 +600,7 @@
       // With a key in the picture, taking hold of a pin takes the key out:
       // the other pins drop, and this one stays where the key held it.
       const now = liftsOf(id);
-      LIFT[id] = { lifts: now.map((v, k) => k === i ? v : 0), moved: i };
+      LIFT[id] = { lifts: now.map((v, k) => k === i ? v : C.REST_LIFT), moved: i };
     }
     LIFT[id].lifts = LIFT[id].lifts.slice();
     LIFT[id].lifts[i] = C.snapLift(sets[i], value);
@@ -570,15 +614,15 @@
   function resetLift(id) { delete LIFT[id]; if (LAST[id]) drawLift(id, null); }
   // Let go: where a break lines up, the pin stays; anywhere else the spring takes it back down.
   function release(id, i) {
-    const set = setsOf(id)[i], from = LIFT[id] ? LIFT[id].lifts[i] : 0;
-    if (!LIFT[id] || set.includes(from) || from === 0) { drawLift(id, null); return; }
-    if (reduced.matches) { setLift(id, i, 0, false); return; }
-    const t0 = performance.now(), span = 60 * from;
+    const set = setsOf(id)[i], from = LIFT[id] ? LIFT[id].lifts[i] : C.REST_LIFT;
+    if (!LIFT[id] || set.includes(from) || from === C.REST_LIFT) { drawLift(id, null); return; }
+    if (reduced.matches) { setLift(id, i, C.REST_LIFT, false); return; }
+    const t0 = performance.now(), span = 60 * (from - C.REST_LIFT);
     const fall = now => {
       if (lifting && lifting.id === id) return;
       const k = Math.min(1, (now - t0) / span);
       if (!LIFT[id]) return;
-      LIFT[id].lifts = LIFT[id].lifts.slice(); LIFT[id].lifts[i] = from * (1 - k); LIFT[id].moved = i;
+      LIFT[id].lifts = LIFT[id].lifts.slice(); LIFT[id].lifts[i] = C.REST_LIFT + (from - C.REST_LIFT) * (1 - k); LIFT[id].moved = i;
       drawLift(id, null);
       if (k < 1) requestAnimationFrame(fall);
     };
@@ -615,17 +659,16 @@
       const t = e.target.closest && e.target.closest('[data-lift-pin]');
       if (!t) return;
       const i = Number(t.getAttribute('data-lift-pin')), now = liftsOf(id)[i];
-      const next = { ArrowUp: Math.floor(now + 1e-9) + 1, ArrowRight: Math.floor(now + 1e-9) + 1, ArrowDown: Math.ceil(now - 1e-9) - 1, ArrowLeft: Math.ceil(now - 1e-9) - 1, Home: 0, End: C.LIFT_MAX, PageUp: C.LIFT_MAX, PageDown: 0 }[e.key];
+      const next = { ArrowUp: Math.floor(now + 1e-9) + 1, ArrowRight: Math.floor(now + 1e-9) + 1, ArrowDown: Math.ceil(now - 1e-9) - 1, ArrowLeft: Math.ceil(now - 1e-9) - 1, Home: C.REST_LIFT, End: C.LIFT_MAX, PageUp: C.LIFT_MAX, PageDown: C.REST_LIFT }[e.key];
       if (next === undefined) return;
       e.preventDefault();
-      setLift(id, i, clamp(next, 0, C.LIFT_MAX), true);
+      setLift(id, i, clamp(next, C.REST_LIFT, C.LIFT_MAX), true);
     });
     $(id + '-lift-reset').addEventListener('click', () => resetLift(id));
   }
   // The line under a picture that can be lifted: how to, a reset button, and what lined up.
-  const liftBar = id => h('div', { class: 'lift-bar' },
-    h('div', { class: 'lift-row' }, h('p', { class: 'small' }, U('ピンをつまんで上下に動かせます（矢印キーでも）。', 'Pick up a pin and move it up or down (or use the arrow keys).')), btn(id + '-lift-reset', U('元に戻す', 'Put back'), 'lift-reset')),
-    h('p', { id: id + '-lift-line', class: 'lift-line small', role: 'status' }));
+  const liftLine = id => h('p', { id: id + '-lift-line', class: 'lift-line', role: 'status' });
+  const liftBar = id => h('div', { class: 'lift-bar' }, btn(id + '-lift-reset', U('元に戻す', 'Put back'), 'lift-reset'));
   function bind() {
     $('language').addEventListener('click', () => { stop(); state.lang = state.lang === 'ja' ? 'en' : 'ja'; save('lang'); const f = document.activeElement && document.activeElement.id; shell(); if (f && $(f)) $(f).focus(); });
     $('theme').addEventListener('click', () => { state.theme = state.theme === 'dark' ? 'light' : 'dark'; save('theme'); shell(); $('theme').focus(); });
@@ -732,14 +775,20 @@
   // stay large enough to read and press on a narrow screen.
   const PAIRS = [];
   for (const x of C.MAP_CUTS) for (const y of C.MAP_CUTS) PAIRS.push('' + x + y);
+  // Rows (first two digits) and columns (last two) where no key opens any room.
+  const GRAY_ROWS = PAIRS.filter(p => FLAT.filter(c => c.text.slice(0, 2) === p).every(c => c.rooms === 0));
+  const GRAY_COLS = PAIRS.filter(p => FLAT.filter(c => c.text.slice(3) === p).every(c => c.rooms === 0));
+  const GRAY_NOTE = () => U('灰色の行・列：1・2けた目が' + GRAY_ROWS.join('・') + 'の鍵は、1階の錠前（1・2番は' + C.lockCuts('101')[0].join('か') + '）にも2階の錠前（' + C.lockCuts('201')[0].join('か') + '）にもそろわないので、どの部屋も開けません。4・5けた目が' + GRAY_COLS.join('・') + 'の鍵も、どの部屋の錠前にもそろいません。',
+    'Gray rows and columns: keys whose first two digits are ' + listEn(GRAY_ROWS) + ' fit neither the floor 1 locks (pins 1-2 take ' + C.lockCuts('101')[0].join(' or ') + ') nor the floor 2 locks (' + C.lockCuts('201')[0].join(' or ') + '), so they open no room. Keys whose last two digits are ' + listEn(GRAY_COLS) + ' fit no room lock either.');
   const cellAt = (b, r, c) => PAIRS[r] + C.MAP_CUTS[b] + PAIRS[c];
   const whereIs = text => ({ b: C.MAP_CUTS.indexOf(Number(text[2])), r: PAIRS.indexOf(text.slice(0, 2)), c: PAIRS.indexOf(text.slice(3)) });
   function buildMap() {
     const grid = $('key-map');
     const byText = Object.fromEntries(FLAT.map(c => [c.text, c]));
-    C.MAP_CUTS.forEach((cut3, b) => grid.append(h('div', { class: 'map-block', role: 'grid', 'aria-label': U('3番の鍵山の高さが' + cut3 + 'の鍵', 'Keys with cut height ' + cut3 + ' at pin 3') },
-      h('p', { class: 'map-block-title' }, U('3番が' + cut3, 'Pin 3: ' + cut3)),
-      h('div', { class: 'map-row map-head', role: 'row' }, h('span', { class: 'map-corner', role: 'columnheader' }, U('1・2番＼4・5番', '1-2＼4-5')), PAIRS.map((p, c) => h('span', { class: 'map-col-label', role: 'columnheader', id: 'mapcol-' + b + '-' + c }, p))),
+    C.MAP_CUTS.forEach((cut3, b) => grid.append(h('div', { class: 'map-block', role: 'grid', 'aria-label': U('3けた目が' + cut3 + 'の鍵', 'Keys whose third digit is ' + cut3) },
+      h('p', { class: 'map-block-title' }, U('3けた目が' + cut3, 'Third digit ' + cut3)),
+      h('p', { class: 'map-block-axes' }, U('行：1・2けた目　列：4・5けた目', 'Rows: digits 1-2, columns: digits 4-5')),
+      h('div', { class: 'map-row map-head', role: 'row' }, h('span', { class: 'map-corner', role: 'columnheader' }, h('span', { class: 'sr-only' }, U('1・2けた目＼4・5けた目', 'Digits 1-2 \\ digits 4-5'))), PAIRS.map((p, c) => h('span', { class: 'map-col-label', role: 'columnheader', id: 'mapcol-' + b + '-' + c }, p))),
       PAIRS.map((row, r) => h('div', { class: 'map-row', role: 'row' },
         h('span', { class: 'map-row-label', role: 'rowheader', id: 'maprow-' + b + '-' + r }, row),
         PAIRS.map((col, c) => {
@@ -778,10 +827,16 @@
   const ROOM_ROWS = [...new Set(FLAT.map(c => c.rooms))].sort((x, y) => x - y).map(rooms => ({ rooms, count: FLAT.filter(c => c.rooms === rooms).length }));
   function buildMulti() {
     fill('multi-keys', MULTI.map(g => h('div', { class: 'multi-group', role: 'group', 'aria-labelledby': 'multi-head-' + g.rooms },
-      h('p', { class: 'multi-head', id: 'multi-head-' + g.rooms }, U('部屋' + g.rooms + '枚（' + g.cells.length + '本）', g.rooms + ' room doors (' + g.cells.length + ')')),
+      h('p', { class: 'multi-head', id: 'multi-head-' + g.rooms }, U('部屋' + g.rooms + '枚（' + g.cells.length + '通り）', g.rooms + ' room doors (' + g.cells.length + ')')),
       h('div', { class: 'multi-tags' }, g.cells.map(c => btn('tag-' + c.text, [c.text, c.key ? h('span', { class: 'tag-handed' }, U('配った鍵', 'handed out')) : null], 'key-tag',
         { 'data-handed': c.key ? 'true' : 'false', 'aria-pressed': 'false', 'aria-label': c.text + (c.key ? U('（配った鍵：' + keyName(c.key) + '）', ' (handed out: ' + keyName(c.key) + ')') : '') }))))));
-    $('multi-keys').addEventListener('click', e => { const t = e.target.closest('.key-tag'); if (!t) return; state.door = null; setCuts(C.parseCuts(t.id.slice(4))); render(); });
+    $('multi-keys').addEventListener('click', e => {
+      const t = e.target.closest('.key-tag'); if (!t) return;
+      state.door = null; setCuts(C.parseCuts(t.id.slice(4))); render();
+      // The building picture comes into view (at once with less motion); the tag keeps the focus.
+      const view = $('multi-building').closest('.multi-view');
+      if (view.scrollIntoView) view.scrollIntoView({ block: 'nearest', behavior: reduced.matches ? 'auto' : 'smooth' });
+    });
   }
   // One line for a key: the doors it opens and how many of them are rooms.
   function keyLine(cuts) {
@@ -1110,6 +1165,7 @@
           h('li', null, h('b', null, U('組み直す錠前：' + n + 'つ', 'Locks to rekey: ' + n)), U('（' + listJa(lost.locks.map(lockName)) + '）', ' (' + listEn(lost.locks.map(lockName)) + ')')),
           h('li', null, h('b', null, U('作り直す鍵：' + keys.length + '本', 'Keys to make again: ' + keys.length)), keys.length === C.KEYS.length ? U('（全部）', ' (all of them)') : U('（' + listJa(keys) + '）', ' (' + listEn(keys) + ')'))),
         C.keyById(state.step1).kind === 'mk' ? h('p', { class: 'small' }, U('客の鍵にも階を表す鍵山の高さ（前の2けたの' + C.keyById(state.step1).cuts.slice(0, 2).join('') + '）が入っているので、階の鍵山の高さを替えると、客の鍵も合わなくなります。', 'The guests’ keys also carry the floor cuts (the first two digits, ' + C.keyById(state.step1).cuts.slice(0, 2).join('') + '), so when the floor cuts change, the guests’ keys no longer fit either.')) : null,
+        C.keyById(state.step1).kind === 'gmk' ? h('p', { class: 'small' }, U('全館の鍵の鍵山の高さ' + GMK_HEIGHT + 'は、どの錠前のどのピンにも使われています。これを替えると、どの錠前のマスターピンも替わります。差を2以上にする決まりでは1〜5のうち' + GMK_HEIGHT + 'しか全館の鍵に使えないので、客や清掃係の鍵の鍵山の高さも替えることになり、9本とも作り直します。', 'The building key’s cut height ' + GMK_HEIGHT + ' is used in every pin of every lock. Changing it changes the master pins of every lock. With gaps of 2 or more, only ' + GMK_HEIGHT + ' of 1 to 5 can serve the building key, so the guests’ and cleaners’ cut heights must change too, and all nine keys are made again.')) : null,
         lost.keep.includes('gmk') && C.keyById(state.step1).kind === 'mk' ? h('p', { class: 'small' }, U('全館の鍵は、鍵山の高さを替えないので作り直しません。', 'The building key keeps its cuts, so it is not made again.')) : null,
         h('p', { class: 'small' }, U('客の鍵なら' + roomsOf('101') + 'つ、清掃係の鍵なら' + roomsOf('mk1') + 'つ、支配人の鍵なら' + roomsOf('gmk') + 'つです。', 'The guest’s key means ' + roomsOf('101') + ', the cleaner’s key ' + roomsOf('mk1') + ', and the manager’s key ' + roomsOf('gmk') + '.')));
       const tags = Object.fromEntries(lost.locks.map(l => [l, { text: U('組み直す', 'Rekey'), kind: 'rekey' }]));
@@ -1130,7 +1186,8 @@
     $('pins101').setAttribute('aria-label', U('101の錠前の5本のピン。どのピンにもマスターピンがあり、切れ目が2つある', 'The five pins of the lock of 101. Every pin has a master pin and two breaks') + (exampleCuts ? U('。いまは鍵山の高さ' + C.cutsText(exampleCuts) + 'の鍵を差し、5本とも切れ目がシアラインにそろっている', '. The key ' + C.cutsText(exampleCuts) + ' is in, and all five breaks line up at the shear line') : '') + U('。', '.'));
     // The table: for each pin, the cut height that brings each split to the shear line.
     fill('cuts101', h('thead', null, h('tr', null, h('th', { scope: 'col' }, U('ピン', 'Pin')), h('th', { scope: 'col' }, U('上の切れ目を|シアラインに|そろえる|鍵山の高さ', 'Cut height that brings the upper break to the shear line')), h('th', { scope: 'col' }, U('下の切れ目を|そろえる|鍵山の高さ', 'Cut height that brings the lower break there')))),
-      h('tbody', null, C.lockCuts('101').map((set, i) => h('tr', null, h('th', { scope: 'row' }, String(i + 1)), h('td', null, String(set[0])), h('td', null, String(set[set.length - 1]))))));
+      h('tbody', null, C.lockCuts('101').map((set, i) => h('tr', { id: 'cuts101-row-' + i }, h('th', { scope: 'row' }, String(i + 1)), h('td', { id: 'cuts101-up-' + i }, String(set[0])), h('td', { id: 'cuts101-low-' + i }, String(set[set.length - 1]))))));
+    markCutsTable();
     const n101 = C.openingCount('101'), given = C.keysOpening('101');
     // Which keys give the cut other than 3 at each pin of 101.
     const roleOf = k => k.kind === 'gmk' ? U('支配人', 'manager') : k.kind === 'mk' ? U('清掃係', 'cleaner') : U('客', 'guest');
@@ -1171,11 +1228,11 @@
         h('b', { class: 'result-head' }, state.answer4 === 'skip' ? U('答え：' + CENSUS.twoOrMore + '通り', 'Answer: ' + CENSUS.twoOrMore) : right ? U('○ 正解：' + CENSUS.twoOrMore + '通り', '○ Right: ' + CENSUS.twoOrMore) : U('× ちがいます。正解は' + CENSUS.twoOrMore + '通りです。', '× Not quite. The answer is ' + CENSUS.twoOrMore + '.')),
         h('ul', { class: 'lost-list' },
           h('li', null, U('部屋の扉を1枚でも開けられるのは' + CENSUS.someRoom + '通り', CENSUS.someRoom + ' open at least one room door')),
-          h('li', null, U('2枚以上開けられるのは' + CENSUS.twoOrMore + '通り。そのうち配った鍵は' + handedMulti + '本（支配人の鍵と、1階・2階の鍵）', CENSUS.twoOrMore + ' open two or more. ' + handedMulti + ' of them were handed out (the manager’s key and the floor 1 and floor 2 keys)')),
+          h('li', null, U('2枚以上開けられるのは' + CENSUS.twoOrMore + '通り。そのうち' + handedMulti + '通りは配った鍵（支配人の鍵と、1階・2階の鍵）', CENSUS.twoOrMore + ' open two or more. ' + handedMulti + ' of them were handed out (the manager’s key and the floor 1 and floor 2 keys)')),
           h('li', null, h('b', null, U('残りの' + unintended + '通りは、だれにも配っていないのに2枚以上の扉を開けてしまう', 'The other ' + unintended + ', never handed out, still open two or more doors')))),
         h('div', { class: 'pros-cons' }, h('p', { class: 'pro' }, h('b', null, U('よい点', 'Good')), h('span', null, U('1本で何枚も開く鍵を作れるので、清掃係や支配人の鍵が成り立つ', 'One key can open many doors, which is what the cleaners’ and the manager’s keys need'))),
           h('p', { class: 'con' }, h('b', null, U('困る点', 'Bad')), h('span', null, U('配っていない' + unintended + '通りの鍵でも、2枚以上の扉が開いてしまう', 'Even the ' + unintended + ' keys nobody was given open two or more doors')))));
-    } else { $('step4-result').dataset.mark = 'none'; fill('step4-result', h('span', { class: 'small' }, U('数を選ぶと、答えと地図が出ます。', 'Choose a number, and the answer and the map appear.'))); }
+    } else { $('step4-result').dataset.mark = 'none'; fill('step4-result', h('span', { class: 'small' }, U('数を選ぶと、答えと鍵の一覧が出ます。', 'Choose a number, and the answer and the keys appear.'))); }
     // Step 4: two ways to show the keys; the chosen key is shared.
     ['bars', 'map'].forEach(v => { $('view4-' + v).setAttribute('aria-pressed', String(state.view4 === v)); $('view4-' + v + '-panel').setAttribute('data-off', String(state.view4 !== v)); });
     if (state.answer4 !== null) {
@@ -1206,6 +1263,8 @@
     }
     // Map.
     const text = C.cutsText(state.cuts);
+    const ex = FLAT.some(c => c.text === text) ? text : EXAMPLE4;
+    fill('map-example', U('例：', 'Example: '), h('span', { class: 'ex-part ex-row' }, U('行', 'row') + ' ' + ex.slice(0, 2)), ' ＋ ', h('span', { class: 'ex-part ex-table' }, U('表の3けた目', 'table') + ' ' + ex[2]), ' ＋ ', h('span', { class: 'ex-part ex-col' }, U('列', 'column') + ' ' + ex.slice(3)), ' ＝ ', h('b', { class: 'ex-part ex-key' }, ex));
     const onMap = FLAT.find(c => c.text === text);
     document.querySelectorAll('.map-cell').forEach(b => { const sel = b.id === 'cell-' + text; b.setAttribute('aria-selected', String(sel)); b.tabIndex = sel ? 0 : -1; });
     document.querySelectorAll('.map-row-label, .map-col-label').forEach(l => l.removeAttribute('data-hl'));
@@ -1214,7 +1273,7 @@
     if (onMap) {
       const rooms = C.doorsOpenedBy(state.cuts).filter(l => l !== C.ENTRANCE);
       setText('map-line', text + U('：', ': ') + (rooms.length ? U(listJa(rooms) + '・入口', listEn(rooms.concat('entrance'))) : U('入口だけ', 'entrance only')) + (onMap.key ? U('（' + keyName(onMap.key) + '）', ' (' + keyName(onMap.key) + ')') : ''));
-    } else setText('map-line', U(text + 'は地図の外です（2か4を含む）。どの扉も開けません。', text + ' is not on the map (it has a 2 or a 4). It opens no door.'));
+    } else setText('map-line', U(text + 'はます目の表の外です（2か4を含む）。どの扉も開けません。', text + ' is not in the table of cells (it has a 2 or a 4). It opens no door.'));
   }
 
   const COUNT_TEXT = () => [
@@ -1252,6 +1311,6 @@
 
   addEventListener('keydown', e => { if (e.key === 'Escape' && drag) { drag = null; render(); } });
   document.addEventListener('visibilitychange', () => { if (document.hidden) { stop(); render(); } });
-  [wide, small, tightFront, figWide].forEach(q => q.addEventListener('change', () => { if (wide.matches && state.view === 'front' && state.angle === 0) state.view = 'side'; render(); }));
+  [wide, small, tightFront, figWide, narrowFig].forEach(q => q.addEventListener('change', () => { if (wide.matches && state.view === 'front' && state.angle === 0) state.view = 'side'; render(); }));
   shell();
 }());

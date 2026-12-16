@@ -105,7 +105,7 @@ test('The numbers on the cards and in the questions match the model', () => {
   assert.equal(parseInt(ans(/全館の鍵をなくしたら/), 10), C.lostKey('gmk').locks.length);
   assert.equal(ans(/33115で開くのは/), '101と201');
   assert.equal(parseInt(ans(/高さ33331の鍵は部屋の扉を何枚/), 10), C.doorsOpenedBy(C.parseCuts('33331')).filter(l => l !== 'entrance').length);
-  assert.match(ans(/101の客の鍵まで作り直す/), /階を表す鍵山の高さ11/);
+  assert.match(ans(/101の客の鍵まで作り直す/), /階の\|?鍵山の\|?高さ11/);
   assert.deepEqual(C.keyById('101').cuts.slice(0, 2), C.keyById('mk1').cuts.slice(0, 2));
   // Tab 3, step 2: every room lock lines up with 3 at every place, so a 3 in a room key would line up in every room there.
   for (const lock of C.ROOM_LOCKS) assert.ok(C.lockCuts(lock).every(set => set.includes(3)));
@@ -160,7 +160,7 @@ test('What a first-time reader needs: numbers, plug and housing, the entrance la
   for (const re of [/33333のような数字は、5か所の鍵山の高さです（1が低く、5が高い）/, /ピンが乗る所を「鍵山（かぎやま）」と呼びます/, /内筒は鍵を差して回す筒、外筒はそのまわりの動かない筒です/, /境の線（シアライン）にそろうと内筒が回り、扉が開きます/,
     /鍵を替えるには、先に「元に戻す」を押してください/, /押すたびに替わる/, /最後に入口の扉も押してみてください/, /入口は配った9本（客6・清掃係2・支配人1）のどれでも開く作りで、どのピンにもマスターピンが2つあります/, /図の緑の線の所が、そろった切れ目です/, /差しているのは' \+ keyName\(state\.cardNote\.key\) \+ 'のままです/, /そろうのは/,
     /鍵を少しずつ動かすと、下ピンが鍵のギザギザの山と谷をたどって/, /「鍵で開ける」（タブの「鍵」）/, /錠前の中のピンを入れ替えて、なくした鍵では開かないようにすること/,
-    /客の鍵にも階を表す鍵山の高さ（前の2けたの/, /この建物には、鍵が9本あります（客/, /1本で何枚も開く鍵は、\|いくつある？/, /鍵山の高さが1・3・5のどれかの鍵でしか切れ目がシアラインにそろわないからです/, /行が1・2番、列が4・5番の鍵山の高さです/,
+    /客の鍵にも階を表す鍵山の高さ（前の2けたの/, /この建物には、鍵が9本あります（客/, /1本で何枚も開く鍵は、\|いくつある？/, /鍵山の高さが1・3・5のどれかの鍵でしか切れ目がシアラインにそろわないからです/, /行が1・2けた目、列が4・5けた目です/,
     /段は、鍵山の高さが何通りあるかの数です/, /前の2けた「11」が階、後ろの3けた「115」が部屋/, /このホテルはそのうち2階×3部屋を使っています/]) assert.match(app, re);
   // The fourth card and the result line use the same name for the key.
   assert.match(app, /which === 'other' \? keyRole\(id\) : owner\(k\)/);

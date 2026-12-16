@@ -5,8 +5,8 @@ slug: master-keying-explorer
 title: "Master Keying Explorer"
 subtitle_ja: "マスターキーシステムのシミュレーター"
 subtitle_en: "A master key system simulator"
-description_ja: "1つの錠前が何本の鍵で開くか、1本の鍵がどの扉まで開けるかがわかる、マスターキーシステムのシミュレーターです。架空の2階建てのホテル（6部屋と共用の入口）で、支配人の鍵・清掃係の鍵・客の鍵を錠前に差し、マスターピンのどの切れ目がシアラインにそろうかを横と正面からの図で確かめられます。鍵をなくしたときに組み直す錠前と作り直す鍵の数を3本で比べたり、配っていない鍵でも扉が開くことを鍵山の高さの全部の組み合わせの地図で見たり、マスターキーを設けると鍵違いがなぜ減るのかを順に数えたりできます。24枚の座学カードと23問の確認問題があります。"
-description_en: "A master key system simulator: see how many keys open one lock, and how many doors one key opens. In a fictional two-story hotel with six rooms and a shared entrance, put the manager’s, a cleaner’s, or a guest’s key into a lock and watch which break of the master pins lines up with the shear line, from the side and from the front. Compare how many locks must be rekeyed and keys made again when each key is lost, see on a map of every key that keys nobody was given still open doors, and count step by step why master keys leave fewer key differs. It has 24 learning cards and 23 quiz questions."
+description_ja: "1つの錠前が何本の鍵で開くか、1本の鍵がどの扉まで開けるかがわかる、マスターキーシステムのシミュレーターです。架空の2階建てのホテル（6部屋と共用の入口）で、支配人の鍵・清掃係の鍵・客の鍵を錠前に差し、マスターピンのどの切れ目がシアラインにそろうかを横と正面からの図で確かめられます。鍵をなくしたときに組み直す錠前と作り直す鍵の数を3本で比べたり、配っていない鍵でも扉が開くことを鍵山の高さの全部の組み合わせのます目の表で見たり、マスターキーを設けると鍵違いがなぜ減るのかを順に数えたりできます。24枚の座学カードと23問の確認問題があります。"
+description_en: "A master key system simulator: see how many keys open one lock, and how many doors one key opens. In a fictional two-story hotel with six rooms and a shared entrance, put the manager’s, a cleaner’s, or a guest’s key into a lock and watch which break of the master pins lines up with the shear line, from the side and from the front. Compare how many locks must be rekeyed and keys made again when each key is lost, see in a table of every key that keys nobody was given still open doors, and count step by step why master keys leave fewer key differs. It has 24 learning cards and 23 quiz questions."
 category_ja:
   - 物理的セキュリティ
 category_en:
@@ -69,9 +69,9 @@ hub: true
 
 *手順3。だれにも配っていない鍵33115でも、101と201の扉が開きます。錠前のピンの切れ目から、合う鍵山の高さへと順に確かめます。*
 
-![「鍵と扉」タブの手順4。243通りの鍵の地図](assets/screenshot6.png)
+![「鍵と扉」タブの手順4。243通りの鍵のます目の表](assets/screenshot6.png)
 
-*手順4。鍵山の高さが1・3・5だけでできる243通りの鍵を、開ける部屋の扉の数で色分けした地図です。*
+*手順4。鍵山の高さが1・3・5だけでできる243通りの鍵を、開ける部屋の扉の数で色分けしたます目の表です。ますに合わせると、その鍵で開く扉が吹き出しに出ます。*
 
 ![「鍵違いを数える」タブ](assets/screenshot7.png)
 
@@ -90,7 +90,7 @@ hub: true
 | タブ | できることと学べること |
 |---|---|
 | 鍵で開ける | 差す鍵（全館の鍵・階の鍵・部屋の鍵・ほかの人の鍵）を選び、建物の図で扉を押して、その錠前に差す。開く扉は建物の図で開いた扉になる。横からの図と正面からの図で、どの切れ目がシアラインにそろうか、マスターピンが内筒と外筒のどちらの側に残るかを見る。自分で鍵山の高さを選んだ鍵も試せる |
-| 鍵と扉 | 手順1〜4で、鍵ごとに開く扉の数、鍵をなくしたときに組み直す錠前と作り直す鍵の数（3本の比べ）、配っていない鍵でも開く例、全部の鍵の地図を順に見る。全部の鍵と扉の表もある |
+| 鍵と扉 | 手順1〜4で、鍵ごとに開く扉の数、鍵をなくしたときに組み直す錠前と作り直す鍵の数（3本の比べ）、配っていない鍵でも開く例、全部の鍵のます目の表を順に見る。全部の鍵と扉の表もある |
 | 鍵違いを数える | 手順1〜5で、鍵違い（3,125通り）、支配人の鍵を設けたとき（1,024通り）、薄すぎるマスターピンを避けたとき（32通り）、階と部屋の分け方、1つの錠前を開けられる鍵の数（部屋32通り・入口243通り）を確かめる |
 | 座学 | 作りと階層、鍵と扉と紛失、弱点と対策、情報セキュリティとの対応、使われる場面の24枚のカード |
 | 確認問題 | 23問の3択。予測の問いを含む。まちがえたら答えのあるカードへ移れる |
@@ -119,7 +119,7 @@ hub: true
 「鍵と扉」と「鍵違いを数える」は、手順のカードを上から順に押していけば、ひと通りわかるようにしてあります。
 手順によっては、先に数を予想して答えてから、答えを見ます。
 鍵を抜いた錠前の図では、ピンをつまんで上下に動かせます（矢印キーでも）。どの切れ目でもシアラインにそろうことを、手で確かめられます。
-「鍵と扉」の手順4では、243通りの鍵を「枚数で分ける」（棒グラフと鍵の札）と「地図で見る」で切り替えられます。地図のますに合わせると、その鍵で開く扉が吹き出しに出ます。
+「鍵と扉」の手順4では、243通りの鍵を「枚数で分ける」（棒グラフと鍵の札）と「表で見る」で切り替えられます。表のますに合わせると、その鍵で開く扉が吹き出しに出ます。
 
 ### 表示とキーボード操作
 
@@ -133,7 +133,7 @@ hub: true
 
 - 1本の鍵が開ける範囲を数で見せる：建物の管理や防犯を学ぶ人が、全館の鍵は7枚、1階の鍵は4枚、101の鍵は2枚の扉を開けることを確かめ、便利な鍵ほど開ける範囲が広いことを説明する。
 - 鍵をなくしたときの手間を比べる：客の鍵なら錠前1つ・鍵1本、清掃係の鍵なら錠前3つ・鍵4本、支配人の鍵なら錠前6つ・鍵9本を組み直したり作り直したりすることを、3本の横棒で見比べる。マスターキーの管理がなぜ大事かの例になる。
-- 意図しない鍵が出ることを見せる：配っていない鍵33115が101と201の両方を開けることや、配っていないのに2枚以上の部屋を開ける鍵が40通りあることを、地図と表で確かめる。仕組みを足すと思わぬ抜け道が生まれる例になる。
+- 意図しない鍵が出ることを見せる：配っていない鍵33115が101と201の両方を開けることや、配っていないのに2枚以上の部屋を開ける鍵が40通りあることを、ます目の表と一覧で確かめる。仕組みを足すと思わぬ抜け道が生まれる例になる。
 - 情報システムの権限と結びつける：全館の鍵を管理者のパスワード、意図しない鍵を権限の広がりすぎにたとえ、たとえの限界（錠前では1本だけを止められない）も含めて考える。
 - 組み合わせの数を数える：数学を学ぶ人が、5×5×5×5×5＝3,125、4×4×4×4×4＝1,024、2×2×2×2×2＝32、3×3×3×3×3＝243を、条件を足すと数がどう変わるかの例として確かめる。
 
@@ -237,7 +237,7 @@ master-keying-explorer/          # プロジェクトルート
     ├── screenshot3.png          # 鍵で開ける：入口の錠前
     ├── screenshot4.png          # 鍵と扉：手順2（清掃係の鍵をなくしたとき）
     ├── screenshot5.png          # 鍵と扉：手順3（配っていない鍵33115）
-    ├── screenshot6.png          # 鍵と扉：手順4（243通りの地図）
+    ├── screenshot6.png          # 鍵と扉：手順4（243通りのます目の表）
     ├── screenshot7.png          # 鍵違いを数える：全部の手順
     ├── screenshot8.png          # 座学：作りと階層のカード
     ├── screenshot9.png          # 確認問題：問1に答えた状態

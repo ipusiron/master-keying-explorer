@@ -210,6 +210,11 @@
   // The sides of a cut slope at 45 degrees as drawn (3 units across, 8 up).
   const SLOPE = 3 / 8;
   const BEVEL_START = 126; // the tip bevel runs from here (at the top) to TIP
+  // With no key under it, a key pin hangs down into the keyway to here, so
+  // every pin stack is well away from lining up (the driver pin crosses the
+  // shear line). The tip of the blade comes down to the same height, so a
+  // key going in lifts the pins smoothly from it.
+  const REST_LIFT = -2;
 
   // The top edge of the blade: V-shaped cuts with a flat bottom, and a peak
   // where the sides of two neighboring cuts meet (or a flat top, if they
@@ -235,7 +240,7 @@
     });
     // After the last cut, the side rises until it meets the top or the bevel.
     const lx = POSITIONS[PINS - 1] + CUT_FLAT, ly = h[PINS - 1];
-    const bevel = BLADE_TOP / (TIP - BEVEL_START);
+    const bevel = (BLADE_TOP - REST_LIFT) / (TIP - BEVEL_START);
     // Rising line y = ly + (x - lx) * SLOPE; bevel y = BLADE_TOP - (x - BEVEL_START) * bevel.
     const ix = (BLADE_TOP + BEVEL_START * bevel - ly + lx * SLOPE) / (SLOPE + bevel);
     if (ix <= BEVEL_START) {
@@ -243,11 +248,11 @@
     } else {
       pts.push({ x: ix, y: ly + (ix - lx) * SLOPE });
     }
-    pts.push({ x: TIP, y: 0 });
+    pts.push({ x: TIP, y: REST_LIFT });
     return pts;
   }
   function heightOnProfile(points, x) {
-    if (x < points[0].x || x > points[points.length - 1].x) return 0;
+    if (x < points[0].x || x > points[points.length - 1].x) return REST_LIFT;
     for (let i = 1; i < points.length; i += 1) {
       const r = points[i];
       if (x <= r.x) {
@@ -301,12 +306,13 @@
     return { pins, allAligned, canTurn: p === 1 && allAligned };
   }
   // Pins lifted by hand with no key in the lock: lifts[i] is where the
-  // bottom of key pin i rests, in the units of a cut height (0 is the resting
-  // place; lifting to cut c is where a key with cut c would hold it).
+  // bottom of key pin i rests, in the units of a cut height (REST_LIFT is the
+  // resting place; lifting to cut c is where a key with cut c would hold it).
   const LIFT_MAX = 5;
   function sampleLifts(sets, lifts) {
     const pins = POSITIONS.map((x, i) => {
-      const lift = Math.max(0, Math.min(LIFT_MAX, Number(lifts[i]) || 0));
+      const v = Number(lifts[i]);
+      const lift = Math.max(REST_LIFT, Math.min(LIFT_MAX, Number.isFinite(v) ? v : REST_LIFT));
       const s = stack(sets[i], lift);
       return { index: i + 1, x, lift, cuts: sets[i], parts: s.parts, masters: s.masters, alignedBreak: s.alignedBreak, aligned: s.alignedBreak !== null };
     });
@@ -314,7 +320,7 @@
   }
   // Lifting by hand stops lightly where a break reaches the shear line.
   function snapLift(set, lift, reach) {
-    const v = Math.max(0, Math.min(LIFT_MAX, lift));
+    const v = Math.max(REST_LIFT, Math.min(LIFT_MAX, lift));
     const near = set.find(c => Math.abs(c - v) <= (reach === undefined ? 0.3 : reach));
     return near === undefined ? v : near;
   }
@@ -341,6 +347,6 @@
     POSITIONS, H, TOP_LENGTH, CEILING, TIP, BLADE_TOP, CUT_FLAT,
     validateCuts, cutsText, parseCuts, sameCuts, keyById, keyOfCuts, roomById, intendedKeys, lockCuts, masterRuleHolds,
     opens, doorsOpenedBy, keysOpening, openingCount, allCuts, census, mapCells, unintendedKeys, lostKey, countFor, floorSplit,
-    profile, heightOnProfile, stack, sample, sampleSets, breakNames, LIFT_MAX, sampleLifts, snapLift, liftedBreak
+    profile, heightOnProfile, stack, sample, sampleSets, breakNames, REST_LIFT, LIFT_MAX, sampleLifts, snapLift, liftedBreak
   });
 }));

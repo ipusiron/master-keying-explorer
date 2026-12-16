@@ -109,7 +109,7 @@
     const bowTop = n(bowCenterY - 25 * sx), bowBottom = n(bowCenterY + 25 * sx);
     const corner = 10 * sx;
     const outline = top +
-      ' L ' + xAt(tip) + ' ' + yAt(-1.2) +
+      ' L ' + xAt(tip) + ' ' + yAt(Math.min(-1.2, core.REST_LIFT)) +
       ' L ' + xAt(tip - 2.5) + ' ' + yAt(-2.5) +
       ' L ' + xAt(-7) + ' ' + yAt(-2.5) +
       ' Q ' + xAt(-10) + ' ' + yAt(-2.5) + ' ' + bowRight + ' ' + n(yAt(-2.5) + 4 * sx) +
@@ -238,7 +238,10 @@
       });
       if (!still) el(target, 'rect', { x: x - 36, y: NUMBER_STRIP_TOP, width: 72, height: (tall ? 420 : 400) - NUMBER_STRIP_TOP, fill: 'transparent', 'pointer-events': 'all', 'aria-hidden': 'true' });
       const ok = pin.aligned && insertion === 1;
-      el(target, 'circle', { cx: x, cy: 367, r: 17 * LS, fill: ok ? C.good : C.bg, stroke: blocked ? C.blocked : ok ? C.good : C.selected, 'stroke-width': blocked ? 3.5 : i === selected && !still ? 3 : 1.4, 'data-part': 'pin-number' });
+      // pinNames: a name of two short lines under each pin, in place of its number.
+      const named = Array.isArray(state.pinNames) && state.pinNames[i];
+      if (named) state.pinNames[i].forEach(function (words, k) { text(target, x, 362 + k * 20, words, { 'text-anchor': 'middle', 'font-size': en ? 14 : 15, 'font-weight': 700, 'data-part': 'pin-name' }); });
+      if (!Array.isArray(state.pinNames)) el(target, 'circle', { cx: x, cy: 367, r: 17 * LS, fill: ok ? C.good : C.bg, stroke: blocked ? C.blocked : ok ? C.good : C.selected, 'stroke-width': blocked ? 3.5 : i === selected && !still ? 3 : 1.4, 'data-part': 'pin-number' });
       if (state.splitMarks) {
         // A short line at each split, right of the chamber. On pin 1 the
         // splits are named (upper and lower) when there are two of them.
@@ -281,7 +284,7 @@
           name(pair[1], splits[0], en ? 'L' : '下');
         }
       }
-      text(target, x, 367 + 8 * LS, String(i + 1), { 'text-anchor': 'middle', 'font-size': LABEL * LS, 'font-weight': 700, fill: ok ? '#ffffff' : blocked ? C.blocked : C.text });
+      if (!Array.isArray(state.pinNames)) text(target, x, 367 + 8 * LS, String(i + 1), { 'text-anchor': 'middle', 'font-size': LABEL * LS, 'font-weight': 700, fill: ok ? '#ffffff' : blocked ? C.blocked : C.text });
     });
     // The names of the three parts, led out to the right of pin 5 (shown in
     // the wide window only).
@@ -551,7 +554,7 @@
       el(svg, 'path', { d: 'M' + (bx - 14) + ' ' + first + 'H' + bx + 'V' + lastY + 'H' + (bx - 14), fill: 'none', stroke: ROOM_COLORS[3][0], 'stroke-width': 4, 'data-part': 'multi-bracket' });
       const y = TOP + ROW * rows.length + 34;
       text(svg, 16, y, en ? '2 or more doors: ' + multi.count : '2枚以上：' + multi.count + '通り', { 'font-size': F, 'font-weight': 700, 'data-part': 'multi-total' });
-      text(svg, 16, y + 40, en ? '(' + multi.handed + ' handed out + ' + (multi.count - multi.handed) + ' never handed out)' : '（配った' + multi.handed + '本＋配っていない' + (multi.count - multi.handed) + '本）', { 'font-size': F, 'data-part': 'multi-split' });
+      text(svg, 16, y + 40, en ? '(' + multi.handed + ' handed out + ' + (multi.count - multi.handed) + ' never handed out)' : '（配った鍵' + multi.handed + '通り＋配っていない' + (multi.count - multi.handed) + '通り）', { 'font-size': F, 'data-part': 'multi-split' });
     }
   }
   // items: [{ cuts: [low, high], lift, title }]. parts: name the parts and the
@@ -620,8 +623,11 @@
       el(g, 'rect', { x: x1, y: 204, width: x2 - x1, height: 34, rx: 8, fill: BAND[b[0]] });
       text(g, (x1 + x2) / 2, 228, b[0] === 'floor' ? (en ? 'Floor' : '階') : (en ? 'Room' : '部屋'), { 'font-size': FS, 'font-weight': 700, 'text-anchor': 'middle', fill: '#ffffff' });
     });
-    text(svg, 12, 276, en ? 'Floor: 1 or 5, 2 ways × ' + n + ' = ' + split.floors : '階：1か5の2通り×' + n + 'か所＝' + split.floors + '通り', { 'font-size': FS, fill: BAND.floor, 'font-weight': 700, 'data-part': 'split-floors' });
-    text(svg, 12, 308, en ? 'Room: 2 ways × ' + (5 - n) + ' = ' + split.rooms : '部屋：2通り×' + (5 - n) + 'か所＝' + split.rooms + '通り', { 'font-size': FS, fill: BAND.room, 'font-weight': 700, 'data-part': 'split-rooms' });
+    // Each place has 2 ways (1 or 5): 2×2 = 4 for two places, written as it is multiplied.
+    const times = function (k, total) { return k === 1 ? (en ? String(total) : total + '通り') : (en ? Array(k).fill(2).join('×') + ' = ' + total : Array(k).fill(2).join('×') + '＝' + total + '通り'); };
+    const places = function (k) { return en ? ' (' + k + (k === 1 ? ' place)' : ' places)') : '（' + k + 'か所）'; };
+    text(svg, 12, 276, en ? 'Floor: ' + times(n, split.floors) + places(n) : '階：' + times(n, split.floors) + places(n), { 'font-size': FS, fill: BAND.floor, 'font-weight': 700, 'data-part': 'split-floors' });
+    text(svg, 12, 308, en ? 'Room: ' + times(5 - n, split.rooms) + places(5 - n) : '部屋：' + times(5 - n, split.rooms) + places(5 - n), { 'font-size': FS, fill: BAND.room, 'font-weight': 700, 'data-part': 'split-rooms' });
     // The grid: one row for each floor (the top floor on top), one square for each room.
     const F = split.floors, R = split.rooms, top = 330, maxW = W - 24, maxH = 220;
     const cell = Math.min(maxW / R, maxH / F, 44), gap = Math.max(2, cell * 0.12);

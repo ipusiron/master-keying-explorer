@@ -12,7 +12,7 @@
         '全館の鍵（支配人）1本で全部の扉が開く仕組みと、1つの錠前が全館の鍵・階の鍵・部屋の鍵の3本で開く仕組みを、ピンの動きで見られます。',
         '共用の入口は、配った9本の鍵のどれでも開くように組んであります。この使い方は、最後に入口の錠前で確かめられます。',
         '1本の鍵がどの扉まで開けるか、鍵を1本なくしたら部屋の錠前をいくつ組み直し、鍵を何本作り直すかを、数で確かめられます。入口は全員の鍵で開く作りなので、別に考えます。',
-        '配っていない鍵でも開く扉があることを、全部の鍵の地図で見られます。'
+        '配っていない鍵でも開く扉があることを、全部の鍵のます目の表で見られます。'
       ] },
       { title: '言葉', items: [
         'チェンジキー：1つの部屋だけを開ける鍵。このツールでは「部屋の鍵（客）」と呼びます。',
@@ -25,7 +25,7 @@
       ] },
       { title: 'タブの使い方', items: [
         '鍵で開ける（狭い画面のタブでは「鍵」）：最初は、101の錠前に全館の鍵を差した所から始まります。1で差す鍵をカードで選び、2で中を見る扉を建物の図で押すと、鍵がその錠前に入ります。鍵は全館の鍵・階の鍵・部屋の鍵・ほかの人の鍵の順に試し、最後に入口の扉を押してください。扉はTabキーで選び、EnterキーかSpaceキーで押せます。図の番号の丸を押すと、そのピンを正面から見た図になります。',
-        '鍵と扉（タブの「扉」）：手順1から順に押します。手順2では、鍵をなくしたときに組み直す部屋の錠前の数を先に答え、そのあとで作り直す鍵の数と、客・清掃係・支配人の3本の比べを見ます。手順4の答えのあとは、「枚数で分ける」（棒グラフと鍵の札）と「地図で見る」を切り替えられます。地図のますに合わせるか押すと、その鍵で開く扉が吹き出しに出ます。',
+        '鍵と扉（タブの「扉」）：手順1から順に押します。手順2では、鍵をなくしたときに組み直す部屋の錠前の数を先に答え、そのあとで作り直す鍵の数と、客・清掃係・支配人の3本の比べを見ます。手順4の答えのあとは、「枚数で分ける」（棒グラフと鍵の札）と「表で見る」を切り替えられます。表のますに合わせるか押すと、その鍵で開く扉が吹き出しに出ます。',
         'ピンを手で動かす：「鍵と扉」と「鍵違いを数える」のピンの図では、ピンをつまんで上下に動かせます（矢印キーでも）。切れ目がシアラインに来た所で止まり、どの切れ目でもそろうことを確かめられます。「元に戻す」で元の図に戻ります。',
         '鍵違いを数える（タブの「数える」）：手順1から5のボタンを順に押すと、マスターキーを設けたときに部屋の鍵に使える鍵山の高さの組み合わせが減る理由と、よい点・困る点が出ます。',
         '座学と確認問題（タブの「座学」「問題」）：座学のカードで仕組みと弱点を読み、確認問題で確かめます。まちがえた問題からは、答えが書いてあるカードへ移れます。'
@@ -40,7 +40,7 @@
         'How the manager’s one building key opens every door, and how one lock opens with three keys (the building key, a floor key, and a room key), shown by the moving pins.',
         'The shared entrance is built so that any of the nine keys handed out opens it. You can try this last, with the entrance lock.',
         'Which doors one key opens, and how many room locks must be rekeyed and how many keys made again when one key is lost, as numbers you can check. The entrance opens with everyone’s key, so it is looked at apart.',
-        'On a map of every key, that some keys never handed out still open doors.'
+        'In a table of every key, that some keys never handed out still open doors.'
       ] },
       { title: 'Words', items: [
         'Change key: a key that opens one room only. This tool calls it the room key (guest).',
@@ -53,7 +53,7 @@
       ] },
       { title: 'How to use the tabs', items: [
         '“Open with a key” (the “Key” tab on a narrow screen): it starts with the building key in the lock of room 101. Choose a key card in step 1, then press a door in the building picture in step 2, and the key goes into that lock. Try the keys in order (building key, floor key, room key, someone else’s key), and press the entrance door last. You can reach a door with the Tab key and press it with Enter or Space. Select a numbered circle to see that pin from the front.',
-        '“Keys and doors” (the “Doors” tab): press the steps in order from step 1. In step 2, first answer how many room locks to rekey when the key is lost; then see how many keys must be made again, and the guest’s, cleaner’s, and manager’s keys compared. After answering step 4, switch between “By number of doors” (bars and key tags) and “See the map.” Point at or press a cell of the map, and a bubble shows the doors that key opens.',
+        '“Keys and doors” (the “Doors” tab): press the steps in order from step 1. In step 2, first answer how many room locks to rekey when the key is lost; then see how many keys must be made again, and the guest’s, cleaner’s, and manager’s keys compared. After answering step 4, switch between “By number of doors” (bars and key tags) and “See the table.” Point at or press a cell of the table, and a bubble shows the doors that key opens.',
         'Moving pins by hand: in the pin pictures of “Keys and doors” and “Count the keys,” pick up a pin and move it up or down (or use the arrow keys). It stops where a break reaches the shear line, so you can see that any of its breaks can line up. “Put back” returns the picture.',
         '“Count the keys” (the “Count” tab): press the buttons of steps 1 to 5 in order to see why setting up master keys leaves fewer cuts for room keys, and what is good and bad about it.',
         '“Learn” and “Quiz” (the “Learn” and “Quiz” tabs): read how the system works and where it is weak on the cards, then check it with the questions. From a question you got wrong, you can go to the card with the answer.'
@@ -323,16 +323,16 @@
       ['入口の|錠前を|開けられる|鍵は|何通りですか。', ['9通り', '32通り', '243通り'], 2, '入口はどのピンも1・3・5の3通りでそろうので、3×3×3×3×3＝243通りです。', 7],
       ['1階の|鍵で|開く|扉は|何枚ですか。', ['7枚', '4枚', '2枚'], 1, '1階の鍵は、101〜103と入口の4枚を開けます。', 9],
       ['1階の|鍵を|なくしたら、|作り直す|鍵は|何本ですか。（予測）', ['1本', '9本', '4本'], 2, '1階を表す鍵山の高さを替えるので、1階の鍵と101〜103の鍵の4本を作り直します。全館の鍵は替えません。', 10],
-      ['1階の|鍵を|なくしたとき、|101の|客の|鍵まで|作り直すのは|なぜですか。', ['客の|鍵にも|階を|表す|鍵山の|高さ11が|入っていて、|それを|替えるから', '客の|鍵も|全館の|鍵と|同じ|鍵山の|高さだから', '客の|鍵で|入口が|開くから'], 0, '階を表す鍵山の高さを替えるので、同じ高さ（前の2けたの11）を持つ客の鍵も合わなくなります。', 10],
+      ['1階の|鍵を|なくしたとき、|101の|客の|鍵まで|作り直すのは|なぜですか。', ['客の|鍵にも、|替える|階の|鍵山の|高さ11が|入っているから', '客の|鍵も、|全館の|鍵と|同じ|鍵山の|高さで|できているから', '客の|鍵でも|入口が|開くので、|入口の|錠前を|組み直すことに|なるから'], 0, '階を表す鍵山の高さを替えるので、同じ高さ（前の2けたの11）を持つ客の鍵も合わなくなります。', 10],
       ['101の|鍵を|なくしたとき、|入口は|どうなりますか。', ['入口を|組み直せば|締め出せる', 'なくした|鍵で|開いたまま', '入口は|開かなくなる'], 1, '入口は配った9本のどれでも開く作りなので、なくした1本だけを締め出すことはできません。', 11],
       ['配っていない|33115で|開くのは|どれですか。（予測）', ['101と201', '101だけ', 'どの|扉も|開かない'], 0, '1・2番は全館の鍵と同じ鍵山の高さ、3〜5番は101と201の客の鍵と同じなので、両方開きます。', 12],
       ['この模型で、|鍵山の|高さ33331の|鍵は|部屋の|扉を|何枚|開けますか。（予測）', ['1枚', '4枚', '6枚'], 1, '5番の1でそろうのは、5番が1か3の錠前（102・103・202・203）です。ほかの場所の3はどの錠前でもそろうので、4枚開きます。', 4],
       ['全館の|鍵を|なくしたら、|組み直す|部屋の|錠前は|いくつですか。', ['6つ', '7つ', '3つ'], 0, '全館の鍵は全部の部屋を開けるので、6つ全部を組み直します。', 10],
       ['マスターピンで|ピンが|そろう|位置が|増えると、|何が|起きやすくなりますか。', ['錠前を|組み直しにくくなる', '意図しない|鍵で|開く', '部屋の|鍵が|抜けにくくなる'], 1, 'そろう位置が増えると、組んだ人が考えていない鍵でも開きやすくなります。', 13],
       ['マスターピンを|組み込んだ|錠前は、|ピッキングに|対して|どうなると|書く|資料が|ありますか。', ['ピンが|長くなるので|強くなる', 'ピンの|組の|数は|同じなので|変わらない', 'そろう|位置が|増えるので|弱くなる'], 2, 'そろう位置が増えるので、ピッキングでもそろえやすくなります。', 14],
-      ['Blaze（2003）の|考え方で、|ピンを|1組ずつ|確かめられて|しまう|理由は|どれですか。', ['ピンの|組が|別々に|そろい、|錠前は|回るか|回らないかだけを|答えるから', '鍵山が|5か所しか|ないから', 'マスターピンが|薄いから'], 0, '錠前は「回る」か「回らない」かだけを答えるので、ピンを1組ずつ確かめられてしまいます。', 15],
+      ['Blaze（2003）の|考え方で、|ピンを|1組ずつ|確かめられて|しまう|理由は|どれですか。', ['ピンが|1本ずつ|別々に|そろい、|錠前は|回るかどうかだけを|答えるから', '鍵山が|5か所しか|ないので、|どの|鍵を|差しても|錠前には|同じように|見えるから', 'マスターピンが|薄く、|どの|切れ目でも|内筒が|回ってしまうから'], 0, '錠前は「回る」か「回らない」かだけを答えるので、ピンを1組ずつ確かめられてしまいます。', 15],
       ['偽の切れ目を|足す|対策で、|代わりに|困ることは|どれですか。', ['ピッキングに|弱くなる', '鍵違いの|数が|減る', '鍵が|抜けなくなる'], 1, '使わない切れ目を足すと、部屋の鍵に使える鍵山の高さの組み合わせが減ります。', 17],
-      ['この模型で、|1本の|ピンの|切れ目を|そろえる|鍵山の|高さの|差を|2以上に|したのは|なぜですか。', ['差が1だと|全館の|鍵で|開かなくなるから', '差が1だと|部屋の|鍵を|作れなくなるから', '薄い|マスターピンは|すき間に|ずれ込みやすいから'], 2, '差が1だとマスターピンがとても薄くなり、内筒と外筒のすき間にずれ込むおそれがあるからです。鍵山の高さが少し違う鍵でも開きやすくなります。', 18],
+      ['この模型で、|1本の|ピンの|切れ目を|そろえる|鍵山の|高さの|差を|2以上に|したのは|なぜですか。', ['差が1だと|全館の|鍵で|錠前が|開かなくなって|しまうから', '差が1だと|部屋の|鍵を|作れなくなるから', '薄い|マスターピンは|すき間に|ずれ込みやすいから'], 2, '差が1だとマスターピンがとても薄くなり、内筒と外筒のすき間にずれ込むおそれがあるからです。鍵山の高さが少し違う鍵でも開きやすくなります。', 18],
       ['全館の|鍵に|似ている|ものは|どれですか。', ['管理者の|パスワード', '部署で|共有する|パスワード', '1回だけ|使える|パスワード'], 0, '1本で全部を開けられる点が、管理者のパスワードに似ています。', 20],
       ['錠前と|情報システムで|違う|点は|どれですか。', ['錠前も|カードも、|なくした|1本だけを|止められる', '錠前は、|なくした|1本だけを|止められない', '錠前は、|だれが|いつ|開けたかの|記録が|残る'], 1, '錠前では、なくした1本だけを使えなくできず、錠前を組み直します。', 21],
       ['なくしたときの|影響を|小さくするには、|どう|鍵を|配るとよいですか。', ['清掃係にも|全館の|鍵を|配る', '鍵の|本数を|減らすため、|階の|鍵だけを|配る', '必要な|扉だけを|開けられる|鍵を|配る'], 2, '必要な扉だけを開けられる鍵なら、なくしても影響の範囲が小さくなります。', 22],
@@ -348,14 +348,14 @@
       ['How many keys open the entrance lock?', ['9', '32', '243'], 2, 'Every pin of the entrance lines up with 1, 3, or 5: 3×3×3×3×3 = 243.', 7],
       ['How many doors does the floor 1 key open?', ['7', '4', '2'], 1, 'The floor 1 key opens 101 to 103 and the entrance: 4 doors.', 9],
       ['If the floor 1 key is lost, how many keys are made again? (predict)', ['1', '9', '4'], 2, 'The floor 1 cuts change, so the floor 1 key and the keys of 101 to 103 are made again: 4 keys. The building key stays.', 10],
-      ['When the floor 1 key is lost, why is the guest key of 101 made again too?', ['It also has the floor cuts 11, which change', 'It has the same cuts as the building key', 'It opens the entrance'], 0, 'The floor cuts change, so the guests’ keys with the same first two digits (11) no longer fit.', 10],
-      ['When the room 101 key is lost, what about the entrance?', ['Rekeying it shuts the key out', 'It still opens with the lost key', 'It no longer opens'], 1, 'The entrance opens with any of the nine keys, so it cannot shut out just the one lost key.', 11],
+      ['When the floor 1 key is lost, why is the guest key of 101 made again too?', ['It has the floor cuts 11, which change', 'It has the same cuts as the building key', 'It opens the entrance, whose lock is rekeyed too'], 0, 'The floor cuts change, so the guests’ keys with the same first two digits (11) no longer fit.', 10],
+      ['When the room 101 key is lost, what about the entrance?', ['Rekeying it alone shuts the key out', 'It still opens with the lost key', 'It no longer opens'], 1, 'The entrance opens with any of the nine keys, so it cannot shut out just the one lost key.', 11],
       ['Which doors does 33115, a key nobody was given, open? (predict)', ['101 and 201', 'Only 101', 'No door'], 0, 'Pins 1 and 2 have the building cuts, and pins 3 to 5 match the guest keys of 101 and 201, so both open.', 12],
       ['In this model, how many room doors does 33331 open? (predict)', ['1', '4', '6'], 1, 'Cut 1 at pin 5 lines up where pin 5 takes 1 or 3 (102, 103, 202, 203). The 3s line up in every lock, so 4 doors open.', 4],
       ['If the building key is lost, how many room locks are rekeyed?', ['6', '7', '3'], 0, 'The building key opens every room, so all 6 are rekeyed.', 10],
       ['With more places for a pin to line up, what happens more easily?', ['Locks are harder to rekey', 'Unintended keys open the lock', 'Room keys get stuck'], 1, 'With more places to line up, keys the builder did not plan for open the lock more easily.', 13],
       ['What do sources say master pins do to picking?', ['Harder, since the pins get longer', 'No change, since the number of stacks is the same', 'Easier, since there are more places to line up'], 2, 'With more places to line up, the pins are easier to line up by picking too.', 14],
-      ['In Blaze (2003), why can the pin stacks be checked one at a time?', ['Each stack lines up on its own, and the lock only answers whether it turns', 'A key has only five cuts', 'The master pins are thin'], 0, 'A lock answers only “turns” or “does not turn,” so the pin stacks can be checked one at a time.', 15],
+      ['In Blaze (2003), why can the pin stacks be checked one at a time?', ['Each pin lines up on its own; the lock only says whether it turns', 'A key has only five cuts, so every key looks almost the same to the lock', 'The master pins are thin, so the plug turns at any break'], 0, 'A lock answers only “turns” or “does not turn,” so the pin stacks can be checked one at a time.', 15],
       ['What does adding false cuts cost?', ['Easier to pick', 'Fewer key differs', 'The key gets stuck'], 1, 'Extra breaks that are not used leave fewer cuts for room keys.', 17],
       ['Why does this model keep the cuts that line up 2 or more apart?', ['A gap of 1 would stop the building key from opening', 'A gap of 1 would leave no room keys', 'Thin master pins slip into gaps'], 2, 'Only 1 apart, the master pin is very thin and can slip into the gap between the plug and the housing. A key whose cuts differ a little also opens the lock more easily.', 18],
       ['What is the building key like?', ['The administrator’s password', 'A password shared by one department', 'A password that works only once'], 0, 'Like the administrator’s password, one key opens everything.', 20],

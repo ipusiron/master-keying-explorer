@@ -41,7 +41,7 @@ It runs in the browser only. Nothing you enter is sent anywhere.
 
 *Step 3. 33115, a key nobody was given, still opens the doors of 101 and 201. It goes from the breaks of the pins in the lock to the cut heights that fit them.*
 
-![Step 4 of “Keys and doors”: the map of 243 keys](assets/en/screenshot6.png)
+![Step 4 of “Keys and doors”: the table of 243 keys](assets/en/screenshot6.png)
 
 *Step 4. The 243 keys made only of 1, 3, and 5, colored by how many room doors each opens.*
 
@@ -62,7 +62,7 @@ It runs in the browser only. Nothing you enter is sent anywhere.
 | Tab | What you can do and learn |
 |---|---|
 | Open with a key | Choose a key (building, floor, room, or someone else’s), press a door in the building picture, and the key goes into that lock. Doors the key opens swing open in the picture. The side and front views show which break lines up with the shear line, and whether a master pin stays in the plug or the housing. You can also try a key with cuts you choose |
-| Keys and doors | Steps 1 to 4: how many doors each key opens; how many locks are rekeyed and keys made again when a key is lost (three keys compared); a key nobody was given that still opens doors; and a map of every key. There is also a table of every key and door |
+| Keys and doors | Steps 1 to 4: how many doors each key opens; how many locks are rekeyed and keys made again when a key is lost (three keys compared); a key nobody was given that still opens doors; and a table of every key. There is also a table of every key and door |
 | Count the keys | Steps 1 to 5: key differs (3,125); with the manager’s key (1,024); without master pins that are too thin (32); floors and rooms; keys that open one lock (32 for a room, 243 for the entrance) |
 | Learn | 24 cards on how it is built, keys and doors and losses, weak points and measures, information security, and where master keys are used |
 | Quiz | 23 questions with three choices each, including questions that ask you to predict. After a wrong answer, you can go to the card with the answer |
@@ -90,7 +90,7 @@ Switch between Japanese and English, and light and dark. Only the language, the 
 In “Keys and doors” and “Count the keys,” press the step cards from the top, and you will see the whole idea.
 Some steps ask you to guess a number first, before you see the answer.
 In the pictures of locks with no key in them, you can pick up a pin and move it up or down (or use the arrow keys), and see that any of its breaks can line up with the shear line.
-In step 4 of “Keys and doors,” switch between “By number of doors” (bars and key tags) and “See the map” to look at the 243 keys. Point at a cell of the map, and a bubble shows the doors that key opens.
+In step 4 of “Keys and doors,” switch between “By number of doors” (bars and key tags) and “See the table” to look at the 243 keys. Point at a cell of the table, and a bubble shows the doors that key opens.
 
 ### Display and keyboard
 
@@ -208,7 +208,7 @@ master-keying-explorer/          # Project root
     ├── screenshot3.png          # Open with a key: the entrance lock
     ├── screenshot4.png          # Keys and doors: step 2 (a cleaner’s key lost)
     ├── screenshot5.png          # Keys and doors: step 3 (33115)
-    ├── screenshot6.png          # Keys and doors: step 4 (the map of 243 keys)
+    ├── screenshot6.png          # Keys and doors: step 4 (the table of 243 keys)
     ├── screenshot7.png          # Count the keys: every step
     ├── screenshot8.png          # Learn: cards on how it is built
     ├── screenshot9.png          # Quiz: question 1 answered

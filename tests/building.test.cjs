@@ -224,8 +224,8 @@ test('Count tab pictures: the floor and room bands follow the split, the numbers
     assert.deepEqual(bands.map(b => [b.attrs['data-band'], b.attrs['data-from'], b.attrs['data-to']]), [['floor', '1', String(n)], ['room', String(n + 1), '5']]);
     const split = C.floorSplit(n);
     assert.equal(svg.all().filter(x => x.attrs['data-part'] === 'split-room').length, split.floors * split.rooms);
-    assert.match(svg.all().find(x => x.attrs['data-part'] === 'split-floors').textContent, new RegExp('＝' + split.floors + '通り'));
-    assert.match(svg.all().find(x => x.attrs['data-part'] === 'split-rooms').textContent, new RegExp('＝' + split.rooms + '通り'));
+    assert.match(svg.all().find(x => x.attrs['data-part'] === 'split-floors').textContent, new RegExp('[＝：]' + split.floors + '通り（' + n + 'か所）'));
+    assert.match(svg.all().find(x => x.attrs['data-part'] === 'split-rooms').textContent, new RegExp('[＝：]' + split.rooms + '通り（' + (5 - n) + 'か所）'));
     assert.equal(svg.all().filter(x => x.attrs['data-used'] === 'true').length, n === C.FLOOR_POSITIONS ? 6 : 0);
     assert.deepEqual(svg.all().filter(x => x.attrs['data-part'] === 'split-digit').map(x => Number(x.textContent)), C.keyById('101').cuts);
   }
@@ -327,7 +327,7 @@ test('Step 3 of "Keys and doors" goes from the pins (the lock) to the keys, with
   at.forEach((p, i) => assert.ok(p > 0 && (i === 0 || p > at[i - 1]), order[i]));
   assert.match(app, /'上の切れ目を\|シアラインに\|そろえる\|鍵山の高さ'/);
   assert.match(app, /'下の切れ目を\|そろえる\|鍵山の高さ'/);
-  assert.match(app, /String\(set\[0\]\)\), h\('td', null, String\(set\[set\.length - 1\]\)\)/);
+  assert.match(app, /h\('td', \{ id: 'cuts101-up-' \+ i \}, String\(set\[0\]\)\), h\('td', \{ id: 'cuts101-low-' \+ i \}, String\(set\[set\.length - 1\]\)\)/);
   assert.match(app, /3は支配人の鍵の鍵山の高さです。もう1つは/);
   assert.match(app, /通りの鍵山の高さの鍵で開きます。101を開けられる配った鍵は/);
   assert.match(app, /'を\|開けられる\|鍵山の高さ'/);
