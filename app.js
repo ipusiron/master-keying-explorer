@@ -284,7 +284,7 @@
           h('p', null, U('全館の鍵（33333）で全部の部屋を開けるには、どの錠前のどのピンにも、刻み3でそろう切れ目を設けます。すると、3は部屋の鍵には使えなくなります。', 'For the building key (33333) to open every room, every pin of every lock gets a break that lines up with cut 3. Then 3 can no longer be used for room keys.')),
           h('div', { class: 'step-buttons' }, btn('count-1', U('3を除いて数える', 'Count without 3'))), result('count1')),
         step(3, U('薄すぎるマスターピンを避ける', 'Avoid master pins that are too thin'),
-          h('p', null, U('マスターピンの長さは、そろう2つの刻みの差です。差が1のマスターピンは薄くて壊れやすいので、3と差が1の2と4も、部屋の鍵には使いません。', 'A master pin is as long as the gap between the two cuts it serves. A master pin only 1 long is thin and breaks easily, so 2 and 4, which are 1 away from 3, are not used for room keys either.')),
+          h('p', null, U('マスターピンの長さは、そろう2つの刻みの差です。差が1のマスターピンはとても薄く、内筒と外筒のすき間にずれ込んで鍵が抜けなくなるおそれがあり、刻みが少し違う鍵でも開きやすくなります。そこで、3と差が1の2と4も、部屋の鍵には使いません。', 'A master pin is as long as the gap between the two cuts it serves. A master pin only 1 long is very thin: it can slip into the gap between the plug and the housing and jam the key, and a key whose cuts differ a little opens the lock more easily. So 2 and 4, which are 1 away from 3, are not used for room keys either.')),
           h('div', { class: 'step-buttons' }, btn('count-2', U('2と4も除いて数える', 'Count without 2 and 4 too'))), result('count2')),
         step(4, U('階と部屋に分ける', 'Split into floors and rooms'),
           h('p', null, U('手順3の32通りを、階と部屋に割り振ります。5か所のうち何か所を階に使うかを選んでください（この建物は2か所）。', 'Share the 32 keys of step 3 between floors and rooms. Choose how many of the five places tell the floor (this building uses 2).')),
@@ -880,7 +880,7 @@
   const COUNT_TEXT = () => [
     { formula: U('5×5×5×5×5＝' + fmt(C.countFor(5)) + '通り', '5×5×5×5×5 = ' + fmt(C.countFor(5))), sentence: U('5か所それぞれに5段あるので、5を5回かけます。マスターキーがなければ、この全部を別々の部屋に配れます。', 'Each of the five places has five steps, so multiply 5 five times. With no master key, every one of them can go to a different room.'), pro: U('部屋の鍵をいちばん多く作れる', 'The most room keys can be made'), con: U('1本で全部を開ける鍵は作れない', 'No single key can open everything') },
     { formula: U('4×4×4×4×4＝' + fmt(C.countFor(4)) + '通り', '4×4×4×4×4 = ' + fmt(C.countFor(4))), sentence: U('どの位置も、3を除いた4通りから選びます。', 'Each place now has four choices, without 3.'), pro: U('支配人の鍵1本で全部開く', 'The manager’s one key opens everything'), con: U('部屋の鍵が' + fmt(C.countFor(5)) + '通りから' + fmt(C.countFor(4)) + '通りに減る', 'Room keys drop from ' + fmt(C.countFor(5)) + ' to ' + fmt(C.countFor(4))) },
-    { formula: U('2×2×2×2×2＝' + C.countFor(2) + '通り', '2×2×2×2×2 = ' + C.countFor(2)), sentence: U('残るのは1と5だけで、どの位置も2通りです。', 'Only 1 and 5 are left, two choices at each place.'), pro: U('ピンが壊れにくい', 'The pins do not break easily'), con: U(C.countFor(2) + '通りしか作れず、大きな建物には足りない', 'Only ' + C.countFor(2) + ' can be made, too few for a large building') }
+    { formula: U('2×2×2×2×2＝' + C.countFor(2) + '通り', '2×2×2×2×2 = ' + C.countFor(2)), sentence: U('残るのは1と5だけで、どの位置も2通りです。', 'Only 1 and 5 are left, two choices at each place.'), pro: U('ピンがずれ込みにくく、刻みが少し違う鍵では開きにくい', 'The pins do not slip into gaps, and keys that differ a little do not open the lock'), con: U(C.countFor(2) + '通りしか作れず、大きな建物には足りない', 'Only ' + C.countFor(2) + ' can be made, too few for a large building') }
   ];
   function renderCount() {
     const show = (id, on, t) => {

@@ -81,7 +81,8 @@
   }
 
   // Two breaks that can line up in one pin must be at least 2 apart: a
-  // master pin 1 high would be too thin and break easily.
+  // master pin 1 high would be very thin: it could slip into the gap between
+  // the plug and the housing, and keys that differ a little would open the lock.
   const MIN_MASTER = 2;
   function masterRuleHolds(lock) {
     return lockCuts(lock).every(cuts => cuts.every((c, j) => j === 0 || c - cuts[j - 1] >= MIN_MASTER));

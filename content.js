@@ -86,15 +86,16 @@
         'チェンジキーは1つの錠前だけ、マスターキーは錠前の1群を開ける鍵です。',
         'グランドマスターキーは、別々のマスターキーで開く2つ以上の群を開けます。さらに上に、グレートグランドマスターキーを置く仕組みもあります。'], '',
         ['この模型での名前', ['名前', '開ける範囲', 'この模型'], [['チェンジキー', '1つの錠前', '部屋の鍵（客）'], ['マスターキー', '錠前の1群', '階の鍵（清掃係）'], ['グランドマスターキー', '2つ以上の群', '全館の鍵（支配人）']]],
-        '名前の定義は、錠前の業界の辞書（LIST Council）によります。'],
+        '名前の定義は、錠前の業界の辞書（LIST Council）によります。このホテルの例では、階の鍵をサブマスターキー、全館の鍵をグランドマスターキーとも呼びます（『ハッカーの学校 鍵開けの教科書』）。'],
       ['段を重ねる|2つの作り方', '', [
         '1つは、ピンの組に切れ目を3か所以上作り、上の段の鍵でもそろうようにする方法です。',
         'もう1つは、群ごとに鍵穴の形（キーウェイ）を変え、いちばん上の鍵だけを、どの鍵穴にも入る形にする方法です。'], '',
         ['作り方', ['方法', '仕組み'], [['切れ目を増やす', '1組のピンに切れ目を3か所以上作る'], ['鍵穴の形で分ける', '群ごとに鍵穴の形を変える']]],
         '2つの方法は、Blaze（2003）が挙げています。この模型の入口は、切れ目を増やす方法です。'],
-      ['全部の鍵で開く入口|（逆マスターキー）', 'building:55115', [
-        '全部の鍵で開く錠前を、逆マスターキーの仕組み（メゾンキーシステム）と呼びます。集合住宅の共用の入口などで使われます。',
-        'この模型の入口は、どのピンにもマスターピンが2つあり、3×3×3×3×3＝243通りの刻みで開きます。'], '201の鍵で、201と入口が開いている建物の図', null, ''],
+      ['全部の鍵で開く入口|（逆マスターキーシステム）', 'building:55115', [
+        '全部の鍵で開く入口の仕組みを、逆マスターキーシステム（共通入口鍵システム、海外ではメゾンキーシステム）と呼びます。名前にマスターキーと入りますが、本来はマスターキーシステムではなく、同一キーシステム（1本の鍵で複数の錠前を開ける仕組み）の仲間です。',
+        'この模型の入口は、どのピンにもマスターピンが2つあり、3×3×3×3×3＝243通りの刻みで開きます。'], '201の鍵で、201と入口が開いている建物の図', null,
+        '資料：IPUSIRON『ハッカーの学校 鍵開けの教科書』、Wikipedia（Master keying）。'],
       ['クロスキーイング', '', [
         '本来一緒に使わない2本以上の鍵で開くよう、わざと錠前を組むことをクロスキーイングと呼びます。',
         '意図せず別の鍵で開いてしまうことも、「意図しないクロスキーイング」と呼ばれます。'], '',
@@ -111,8 +112,8 @@
         'マスターキーが見つかったら、マスターキー付きの錠前を全部組み直し、鍵を配り直す必要があると、Blaze（2003）も書いています。'],
       ['入口は、なくした1本を|締め出せない', '', [
         '入口は、配った9本のどれでも開く作りです。入口を組み直しても、なくした1本だけを締め出すことはできません。',
-        '締め出すには、全員の鍵を替えることになります。'], '',
-        ['入口となくした鍵', ['なくした鍵', '入口'], [['101の鍵・1階の鍵', '開いたまま'], ['全館の鍵', '9本とも作り直せば締め出せる']]], ''],
+        '締め出すには、全員の鍵を替えることになります。安全性に問題があるので、この仕組みを禁止している集合住宅もあり、そうした所ではエリアごとに細かく設定できる、カードリーダーやキーパッドの電子錠を使います。'], '',
+        ['入口となくした鍵', ['なくした鍵', '入口'], [['101の鍵・1階の鍵', '開いたまま'], ['全館の鍵', '9本とも作り直せば締め出せる']]], '資料：IPUSIRON『ハッカーの学校 鍵開けの教科書』。'],
       ['配っていない刻みでも|開く', 'building:33115', [
         '33115は、だれにも配っていない刻みですが、101と201の両方を開けます。',
         '1・2番の3は全館の鍵の刻みで、3〜5番の115は101と201の客の鍵と同じだからです（{04}）。'], '33115で、101・201・入口が開いている建物の図',
@@ -142,8 +143,8 @@
         ['対策と代わりに困ること', ['対策', '仕組み', '代わりに困ること'], [['マスターリング', 'マスター用と部屋用のシアラインを分ける', '限られた条件でだけ一部効果がある'], ['偽の切れ目', '使わない切れ目を足し、候補を増やす', '鍵違いの数が減る'], ['手に入りにくい鍵の素材', '合鍵を作りにくくする', '効果は限られる'], ['鍵の管理', '配った鍵を記録し、回収する', '人の手間がかかる']]],
         '資料：Blaze（2003）、ASSA ABLOY（登録制の鍵の素材）。'],
       ['薄すぎる|マスターピンは避ける', '', [
-        'そろう刻みどうしの差が1だと、マスターピンは薄くなり、壊れやすくなります。',
-        'この模型では差を2以上にする決まりにしたので、部屋の鍵に使える刻みは1と5だけになりました。'], '',
+        'そろう刻みどうしの差が1だと、マスターピンはとても薄くなります。薄いマスターピンは内筒と外筒のすき間にずれ込み、鍵が抜けなくなったり差せなくなったりするおそれがあります。',
+        'また、刻みが少しだけ違う鍵でも開きやすくなります。この模型では差を2以上にする決まりにしたので、部屋の鍵に使える刻みは1と5だけになりました。'], '',
         ['この模型の数え方', ['決まり', '部屋の鍵の数'], [['マスターなし', '5×5×5×5×5＝3,125'], ['全館の刻み3を使わない', '4×4×4×4×4＝1,024'], ['差が1の2と4も使わない', '2×2×2×2×2＝32']]],
         '資料：IPUSIRON『ハッカーの学校 鍵開けの教科書』。'],
       ['実際の鍵違いは|さらに減る', '', [
@@ -194,15 +195,16 @@
         'A change key opens one lock; a master key opens a group of locks.',
         'A grand master key opens two or more groups, each opened by its own master key. Some systems add a great grand master key above that.'], '',
         ['Names in this model', ['Name', 'What it opens', 'In this model'], [['Change key', 'One lock', 'Room key (guest)'], ['Master key', 'One group of locks', 'Floor key (cleaner)'], ['Grand master key', 'Two or more groups', 'Building key (manager)']]],
-        'The names are defined as in a locksmith dictionary (LIST Council).'],
+        'The names are defined as in a locksmith dictionary (LIST Council). In this hotel, the floor key is also called a sub-master key, and the building key a grand master key (Hacker no Gakko: Kagiake no Kyokasho).'],
       ['Two ways to add levels', '', [
         'One way is to give a pin stack three or more breaks, so that the key of the level above also lines it up.',
         'The other is to give each group its own keyway shape, and make only the top key in a shape that fits every keyway.'], '',
         ['Ways to build levels', ['Way', 'How'], [['More breaks', 'Three or more breaks in one pin stack'], ['Keyway shapes', 'A different keyway shape for each group']]],
         'Blaze (2003) names both ways. The entrance of this model uses more breaks.'],
-      ['An entrance every key opens (maison key system)', 'building:55115', [
-        'A lock that every key opens is called a maison key system. It is used, for example, at the shared entrance of an apartment building.',
-        'Every pin of this model’s entrance has two master pins, so 3×3×3×3×3 = 243 keys open it.'], 'The building with the room 201 key: room 201 and the entrance are open', null, ''],
+      ['An entrance every key opens (reverse master key system)', 'building:55115', [
+        'An entrance that every key opens is called a reverse master key system (a shared entrance key system, or abroad a maison key system). Despite its name, it is not really a master key system but a kind of keyed-alike system, where one key opens several locks.',
+        'Every pin of this model’s entrance has two master pins, so 3×3×3×3×3 = 243 keys open it.'], 'The building with the room 201 key: room 201 and the entrance are open', null,
+        'Sources: IPUSIRON, Hacker no Gakko: Kagiake no Kyokasho; Wikipedia (Master keying).'],
       ['Cross keying', '', [
         'Building a lock on purpose so that two or more keys that are not normally used together open it is called cross keying.',
         'A lock opening by accident with another key is also called unintended cross keying.'], '',
@@ -218,8 +220,8 @@
         'Blaze (2003) also writes that once a master key is found, every master-keyed lock must be rekeyed and the keys handed out again.'],
       ['The entrance cannot shut out one lost key', '', [
         'The entrance is built to open with any of the nine keys. Rekeying it cannot shut out just the one lost key.',
-        'Shutting it out would mean changing everyone’s key.'], '',
-        ['The entrance and a lost key', ['Lost key', 'Entrance'], [['Room 101 key or floor 1 key', 'Still opens'], ['Building key', 'Shut out once all nine keys are made again']]], ''],
+        'Shutting it out would mean changing everyone’s key. Because of this weakness, some apartment buildings do not allow the system and use electronic locks with card readers or keypads instead, which can be set area by area.'], '',
+        ['The entrance and a lost key', ['Lost key', 'Entrance'], [['Room 101 key or floor 1 key', 'Still opens'], ['Building key', 'Shut out once all nine keys are made again']]], 'Source: IPUSIRON, Hacker no Gakko: Kagiake no Kyokasho.'],
       ['Keys nobody was given can open doors', 'building:33115', [
         'Nobody was given 33115, but it opens both 101 and 201.',
         'The 3s at pins 1 and 2 are the building key’s cuts, and the 115 at pins 3 to 5 matches the guest keys of both 101 and 201 (see {04}).'], 'The building with 33115: rooms 101 and 201 and the entrance are open',
@@ -248,8 +250,8 @@
         ['Measures and what they cost', ['Measure', 'How', 'What it costs'], [['Master ring', 'Separate shear lines for master keys and room keys', 'Helps only under limited conditions'], ['False cuts', 'Extra breaks that are not used', 'Fewer key differs'], ['Hard-to-get blanks', 'Copies are harder to make', 'Limited effect'], ['Key control', 'Record the keys handed out and get them back', 'Takes people’s time']]],
         'Sources: Blaze (2003), ASSA ABLOY (registered key blanks).'],
       ['Avoid master pins that are too thin', '', [
-        'When two cuts that line up are only 1 apart, the master pin is thin and breaks easily.',
-        'This model keeps them 2 or more apart, so only 1 and 5 are left for room keys.'], '',
+        'When two cuts that line up are only 1 apart, the master pin is very thin. A thin master pin can slip into the gap between the plug and the housing, so the key may get stuck or no longer go in.',
+        'It also lets a key whose cuts differ only a little open the lock more easily. This model keeps them 2 or more apart, so only 1 and 5 are left for room keys.'], '',
         ['How this model counts', ['Rule', 'Room keys'], [['No master', '5×5×5×5×5 = 3,125'], ['Without the building cut 3', '4×4×4×4×4 = 1,024'], ['Without 2 and 4, 1 away from 3', '2×2×2×2×2 = 32']]],
         'Source: IPUSIRON, Hacker no Gakko: Kagiake no Kyokasho.'],
       ['Real key differs drop further', '', [
@@ -297,7 +299,7 @@
     ['https://www.listcouncil.org/wp-content/uploads/2022/12/LIST-Dictionary-UPDATED_12-25-22.html', 'LIST Council: The Professional Locksmith Dictionary（英語）', 'LIST Council: The Professional Locksmith Dictionary'],
     ['https://www.locksmithledger.com/home/article/21095739/masterkeying-by-the-numbers', 'Locksmith Ledger: Masterkeying by the Numbers（英語）', 'Locksmith Ledger: Masterkeying by the Numbers'],
     ['https://www.assaabloy.com/id/en/solutions/topics/master-key-systems', 'ASSA ABLOY: Master Key Systems（英語）', 'ASSA ABLOY: Master Key Systems'],
-    ['', 'IPUSIRON『ハッカーの学校 鍵開けの教科書』データハウス、2016年', 'IPUSIRON: Hacker no Gakko: Kagiake no Kyokasho (a book on lock picking, Data House, 2016, in Japanese)']
+    ['', 'IPUSIRON『ハッカーの学校 鍵開けの教科書』', 'IPUSIRON: Hacker no Gakko: Kagiake no Kyokasho (a book on lock picking, in Japanese)']
   ];
 
   // Each question: text, three choices, index of the right one, the reason
@@ -311,7 +313,7 @@
       ['この模型の|101の|1番に、|刻み2の|鍵が|来たら|どうなりますか。（予測）', ['上の|切れ目が|そろう', '下の|切れ目が|そろう', 'どの|切れ目も|そろわない'], 2, '101の1番は、刻み1か3でだけそろいます。2ではどの切れ目もシアラインに来ません。', 3],
       ['101の|錠前を|開ける|刻みは、|全部で|何通りですか。', ['3通り', '32通り', '243通り'], 1, '5組のピンがそれぞれ2通りでそろうので、2×2×2×2×2＝32通りです。', 4],
       ['グランドマスターキーが|開けるのは|どれですか。', ['1つの|錠前だけ', '1つの|群だけ', '2つ以上の|群'], 2, 'グランドマスターキーは、別々のマスターキーで開く2つ以上の群を開けます。', 5],
-      ['全部の|鍵で|開く|入口の|仕組みを|何と|呼びますか。', ['逆マスターキー（メゾンキーシステム）', 'クロスキーイング', 'マスターリング'], 0, '全部の鍵で開く錠前を、逆マスターキーの仕組み（メゾンキーシステム）と呼びます。', 7],
+      ['全部の|鍵で|開く|入口の|仕組みを|何と|呼びますか。', ['逆マスターキーシステム', 'クロスキーイング', 'マスターリング'], 0, '全部の鍵で開く入口の仕組みを、逆マスターキーシステム（海外ではメゾンキーシステム）と呼びます。', 7],
       ['1階の|鍵で|開く|扉は|何枚ですか。', ['7枚', '4枚', '2枚'], 1, '1階の鍵は、101〜103と入口の4枚を開けます。', 9],
       ['1階の|鍵を|なくしたら、|作り直す|鍵は|何本ですか。（予測）', ['1本', '9本', '4本'], 2, '1階の刻みを替えるので、1階の鍵と101〜103の鍵の4本を作り直します。全館の鍵は替えません。', 10],
       ['101の|鍵を|なくしたとき、|入口は|どうなりますか。', ['入口を|組み直せば|締め出せる', 'なくした|鍵で|開いたまま', '入口は|開かなくなる'], 1, '入口は配った9本のどれでも開く作りなので、なくした1本だけを締め出すことはできません。', 11],
@@ -321,7 +323,7 @@
       ['マスターキーの|仕組みは、|ピッキングに|対して|どうなりますか。', ['強くなる', '変わらない', '弱くなる'], 2, 'そろう位置が増えるので、ピッキングでもそろえやすくなります。', 14],
       ['Blaze（2003）の|考え方で、|ピンを|1組ずつ|確かめられて|しまう|理由は|どれですか。', ['錠前が|回るか|回らないかだけを|答えるから', '鍵が|透明だから', 'バネが|ないから'], 0, '錠前は「回る」か「回らない」かだけを答えるので、ピンを1組ずつ確かめられてしまいます。', 15],
       ['偽の切れ目を|足す|対策で、|代わりに|困ることは|どれですか。', ['鍵が|重くなる', '鍵違いの|数が|減る', '入口が|開かなくなる'], 1, '使わない切れ目を足すと、部屋の鍵に使える刻みが減ります。', 17],
-      ['この模型で、|そろう刻みの|差を|2以上に|したのは|なぜですか。', ['鍵を|安くするため', '入口を|作るため', 'マスターピンが|薄いと|壊れやすいから'], 2, '差が1だとマスターピンが薄くなり、壊れやすくなるからです。', 18],
+      ['この模型で、|そろう刻みの|差を|2以上に|したのは|なぜですか。', ['鍵を|安くするため', '入口を|作るため', '薄い|マスターピンは|すき間に|ずれ込みやすいから'], 2, '差が1だとマスターピンがとても薄くなり、内筒と外筒のすき間にずれ込むおそれがあるからです。刻みが少し違う鍵でも開きやすくなります。', 18],
       ['全館の|鍵に|似ている|ものは|どれですか。', ['管理者の|パスワード', '1人の|利用者の|パスワード', 'ファイルの|名前'], 0, '1本で全部を開けられる点が、管理者のパスワードに似ています。', 20],
       ['錠前と|情報システムで|違う|点は|どれですか。', ['どちらも|1本だけ|止められる', '錠前は|なくした|1本だけを|止められない', 'どちらも|記録が|残る'], 1, '錠前では、なくした1本だけを使えなくできず、錠前を組み直します。', 21],
       ['なくしたときの|影響を|小さくするには、|どう|鍵を|配るとよいですか。', ['全員に|全館の|鍵を|配る', '鍵を|配らない', '必要な|扉だけを|開けられる|鍵を|配る'], 2, '必要な扉だけを開けられる鍵なら、なくしても影響の範囲が小さくなります。', 22],
@@ -333,7 +335,7 @@
       ['In this model, what happens at pin 1 of room 101 with a cut of 2? (predict)', ['The upper break lines up', 'The lower break lines up', 'No break lines up'], 2, 'Pin 1 of room 101 lines up only with cut 1 or 3. With 2, no break comes to the shear line.', 3],
       ['How many keys open the lock of room 101?', ['3', '32', '243'], 1, 'Each of the five stacks lines up with two cuts: 2×2×2×2×2 = 32.', 4],
       ['What does a grand master key open?', ['Just one lock', 'Just one group', 'Two or more groups'], 2, 'A grand master key opens two or more groups, each opened by its own master key.', 5],
-      ['What is an entrance that every key opens called?', ['A maison key system', 'Cross keying', 'A master ring'], 0, 'A lock every key opens is called a maison key system.', 7],
+      ['What is an entrance that every key opens called?', ['A reverse master key system', 'Cross keying', 'A master ring'], 0, 'An entrance every key opens is called a reverse master key system (abroad, a maison key system).', 7],
       ['How many doors does the floor 1 key open?', ['7', '4', '2'], 1, 'The floor 1 key opens 101 to 103 and the entrance: 4 doors.', 9],
       ['If the floor 1 key is lost, how many keys are made again? (predict)', ['1', '9', '4'], 2, 'The floor 1 cuts change, so the floor 1 key and the keys of 101 to 103 are made again: 4 keys. The building key stays.', 10],
       ['When the room 101 key is lost, what about the entrance?', ['Rekeying it shuts the key out', 'It still opens with the lost key', 'It no longer opens'], 1, 'The entrance opens with any of the nine keys, so it cannot shut out just the one lost key.', 11],
@@ -343,7 +345,7 @@
       ['How does master keying affect picking?', ['Harder to pick', 'No change', 'Easier to pick'], 2, 'With more places to line up, the pins are easier to line up by picking too.', 14],
       ['In Blaze (2003), why can the pin stacks be checked one at a time?', ['The lock only answers whether it turns', 'The key is clear', 'There are no springs'], 0, 'A lock answers only “turns” or “does not turn,” so the pin stacks can be checked one at a time.', 15],
       ['What does adding false cuts cost?', ['The key gets heavier', 'Fewer key differs', 'The entrance stops opening'], 1, 'Extra breaks that are not used leave fewer cuts for room keys.', 17],
-      ['Why does this model keep the cuts that line up 2 or more apart?', ['To make keys cheaper', 'To build the entrance', 'Thin master pins break easily'], 2, 'Only 1 apart, the master pin is thin and breaks easily.', 18],
+      ['Why does this model keep the cuts that line up 2 or more apart?', ['To make keys cheaper', 'To build the entrance', 'Thin master pins slip into gaps'], 2, 'Only 1 apart, the master pin is very thin and can slip into the gap between the plug and the housing. A key whose cuts differ a little also opens the lock more easily.', 18],
       ['What is the building key like?', ['The administrator’s password', 'One user’s password', 'A file name'], 0, 'Like the administrator’s password, one key opens everything.', 20],
       ['Which is a difference between locks and computer systems?', ['Both can stop just one', 'A lock cannot stop just the one lost key', 'Both keep a record'], 1, 'With locks, one lost key cannot be turned off by itself; the locks are rekeyed.', 21],
       ['How should keys be handed out so that a loss does less harm?', ['Give everyone the building key', 'Hand out no keys', 'Keys that open only the doors needed'], 2, 'A key that opens only the doors needed does less harm when it is lost.', 22],

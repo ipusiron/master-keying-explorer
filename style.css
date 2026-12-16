@@ -267,7 +267,8 @@ button[aria-pressed=true],button[aria-selected=true],button[role=radio][aria-che
 .quiz-back{display:inline-flex;align-items:center;justify-self:start;min-height:44px;padding:0 .8rem;border:1px solid var(--accent);border-radius:9px;font-weight:700;text-decoration:none}
 .quiz{display:grid;gap:1rem}
 .quiz fieldset{border:1px solid var(--border);border-radius:8px;padding:.8rem;min-width:0}
-.quiz legend{padding:0 .3rem;word-break:keep-all;overflow-wrap:anywhere}
+.quiz legend{float:left;width:100%;padding:0;margin-bottom:.4rem;word-break:keep-all;overflow-wrap:anywhere}
+.quiz-item>:not(legend){clear:both}
 .quiz-options{display:grid;gap:.4rem;margin:.4rem 0}
 .quiz-option{display:flex;align-items:center;gap:.5rem;width:100%;text-align:left}
 .quiz-choice{word-break:keep-all;overflow-wrap:anywhere}

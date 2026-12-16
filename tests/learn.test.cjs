@@ -131,3 +131,19 @@ test('Learn and Quiz: the writing rules', () => {
   assert.doesNotMatch(en, /[ぁ-んァ-ヶ一-龠]/);
   assert.doesNotMatch(en, /colour|centre|behaviour|organis|recognis|grey\b/i);
 });
+
+test('What the book says: thin master pins slip into gaps (not "break"), the hotel names, and the entrance system', () => {
+  const ja = allText('ja'), en = allText('en');
+  const files = ['app.js', 'content.js', 'core.js'].map(read).join('\n');
+  assert.doesNotMatch(files, /壊れ|break(s)? easily/);
+  assert.match(ja, /薄いマスターピンは内筒と外筒のすき間にずれ込み/);
+  assert.match(ja, /刻みが少しだけ違う鍵でも開きやすくなります/);
+  assert.match(read('app.js'), /ピンがずれ込みにくく/);
+  assert.match(ja, /階の鍵をサブマスターキー、全館の鍵をグランドマスターキーとも呼びます/);
+  assert.match(ja, /逆マスターキーシステム（共通入口鍵システム、海外ではメゾンキーシステム）/);
+  assert.match(ja, /同一キーシステム（1本の鍵で複数の錠前を開ける仕組み）の仲間です/);
+  assert.match(ja, /禁止している集合住宅もあり[^。]*カードリーダーやキーパッドの電子錠/);
+  assert.match(en, /slip into the gap between the plug and the housing/);
+  // The book is named by its title only.
+  assert.doesNotMatch(JSON.stringify(T.sources('ja')) + JSON.stringify(T.sources('en')), /データハウス|Data House|2016/);
+});
