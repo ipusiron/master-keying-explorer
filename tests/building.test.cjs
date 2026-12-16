@@ -203,7 +203,7 @@ test('the count tab goes step by step: key differs, the manager key, thin master
   const app = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');
   const panel = app.slice(app.indexOf('function countPanel()'), app.indexOf('// ---------- Behavior'));
   const titles = [...panel.matchAll(/step\((\d), U\('([^']+)'/g)].map(m => m[1] + ':' + m[2]);
-  assert.deepEqual(titles, ['1:鍵違いとは', '2:支配人の鍵を設ける', '3:薄すぎるマスターピンを避ける', '4:階と部屋に分ける', '5:1つの錠前が開く刻みの数']);
+  assert.deepEqual(titles, ['1:鍵違いとは', '2:支配人の鍵を設ける', '3:薄すぎるマスターピンを避ける', '4:階と部屋に分ける', '5:1つの錠前を開けられる鍵の数']);
   // Step 5 says plainly that its 32 is not the 32 of step 3.
   assert.match(panel, /同じ32でも意味が違います/);
   assert.match(panel, /class: 'count-summary'/);
@@ -235,9 +235,10 @@ test('Count tab pictures: the floor and room bands follow the split, the numbers
 });
 
 // The pictures of pins in "Keys and doors" and "Count the keys" are drawn by
-// the side view of "Open with a key", as a still picture with badges.
-const picture = (opts) => { const svg = new Node('svg'); D.renderSide(svg, Object.assign({ lang: 'ja', lock: '101', cuts: C.GMK, insertion: 0, angle: 0, selected: 2, crop: true, static: true, badges: true, markSelected: false }, opts)); return svg; };
-const badgesOf = svg => svg.all().filter(n => n.attrs['data-part'] === 'break-tag');
+// the side view of "Open with a key", as a still picture with marks at the breaks.
+const picture = (opts) => { const svg = new Node('svg'); D.renderSide(svg, Object.assign({ lang: 'ja', lock: '101', cuts: C.GMK, insertion: 0, angle: 0, selected: 2, crop: true, static: true, splitMarks: true, markSelected: false }, opts)); return svg; };
+const marksOf = svg => svg.all().filter(n => n.attrs['data-part'] === 'split-mark');
+const namesOf = svg => svg.all().filter(n => n.attrs['data-part'] === 'split-name');
 
 test('Pin pictures use the side view of "Open with a key", with nothing to press', () => {
   const app = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');
@@ -256,43 +257,80 @@ test('Pin pictures use the side view of "Open with a key", with nothing to press
   assert.ok(!svg.all().some(n => n.attrs.role === 'button' || n.attrs.tabindex !== undefined || n.attrs.role === 'slider'));
 });
 
-test('Pin pictures: the badges at the breaks are the cuts of each lock in the core, and with a key the lined-up badges are its cuts', () => {
-  for (const lock of ['101', '201', 'entrance']) {
-    const svg = picture({ lock });
+test('Pin pictures: a short line at every break and no number badges; "upper" and "lower" on pin 1 only', () => {
+  for (const lock of ['101', '201', 'entrance']) for (const [cuts, insertion] of [[C.GMK, 0], [C.parseCuts('33115'), 1]]) {
+    const svg = picture({ lock, cuts, insertion });
     const sets = C.lockCuts(lock);
-    for (let i = 0; i < 5; i += 1) assert.deepEqual(badgesOf(svg).filter(b => b.attrs['data-pin'] === String(i + 1)).map(b => Number(b.attrs['data-cut'])).sort(), sets[i], lock + ' pin ' + (i + 1));
+    // One mark for each break: a pin lined up by n cut heights has n breaks.
+    for (let i = 0; i < 5; i += 1) assert.equal(marksOf(svg).filter(m => m.attrs['data-pin'] === String(i + 1)).length, sets[i].length, lock + ' pin ' + (i + 1));
+    assert.ok(!svg.all().some(n => n.attrs['data-part'] === 'break-tag'));
+    const names = namesOf(svg).map(n => n.textContent);
+    assert.deepEqual(names, sets[0].length === 2 ? ['上', '下'] : [], lock);
   }
-  for (const lock of ['101', '201']) {
-    const lined = badgesOf(picture({ lock, cuts: C.parseCuts('33115'), insertion: 1 })).filter(b => b.attrs['data-lined'] === 'true');
-    assert.deepEqual(lined.map(b => Number(b.attrs['data-cut'])), [3, 3, 1, 1, 5]);
+  assert.deepEqual(namesOf(picture({ lang: 'en' })).map(n => n.textContent), ['U', 'L']);
+  // "Upper" sits above the upper mark and "lower" below the lower mark of pin 1, clear of pin 2.
+  for (const labelScale of [1, 0.55]) {
+    const svg = picture({ labelScale });
+    const [lower, upper] = marksOf(svg).filter(m => m.attrs['data-pin'] === '1').map(m => Number(m.attrs.y1));
+    const [up, low] = namesOf(svg);
+    assert.ok(upper < lower);
+    assert.ok(Number(up.attrs.y) <= upper && Number(low.attrs.y) - Number(low.attrs['font-size']) >= lower - 0.5);
+    const chambers = svg.all().filter(n => n.attrs['data-part'] === 'pins-chamber').map(r => Number(r.attrs.x)).sort((a, b) => a - b);
+    assert.ok(Number(up.attrs.x) + Number(up.attrs['font-size']) <= chambers[1], 'clear of pin 2');
   }
-  const color = Object.fromEntries(badgesOf(picture({})).map(b => [b.attrs['data-cut'], b.childNodes[0].attrs.fill]));
-  assert.notEqual(color['3'], color['1']);
-  assert.equal(color['1'], color['5']);
-  // Pins taken from different locks: the sets given are drawn.
-  const pair = picture({ sets: [[1, 3], [3]].concat(C.lockCuts('101').slice(2)), cuts: [3, 3, 1, 1, 5], insertion: 1 });
-  assert.deepEqual(badgesOf(pair).filter(b => b.attrs['data-pin'] === '2').map(b => b.attrs['data-cut']), ['3']);
-  assert.ok(badgesOf(pair).filter(b => ['1', '2'].includes(b.attrs['data-pin']) && b.attrs['data-lined'] === 'true').length === 2);
+  // No picture in the app asks for badges any more.
+  const app = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');
+  assert.doesNotMatch(app + fs.readFileSync(path.join(__dirname, '..', 'diagrams.js'), 'utf8'), /badges|break-tag|丸の数字/);
 });
-
-test('Pin pictures: every badge stays inside the window, and no badge touches another badge or a pin chamber', () => {
-  const [vx, vy, vw, vh] = '478 40 448 370'.split(' ').map(Number);
-  for (const badgeFont of [21, 11]) for (const lock of ['101', '201', 'entrance']) for (const [cuts, insertion] of [[C.GMK, 0], [C.parseCuts('33115'), 1], [C.parseCuts('55511'), 1]]) {
-    const svg = picture({ lock, cuts, insertion, badgeFont });
-    assert.equal(svg.attrs.viewBox, '478 40 448 370');
-    const bs = badgesOf(svg).map(g => { const c = g.childNodes[0].attrs; return [Number(c.cx), Number(c.cy), Number(c.r)]; });
-    const chambers = svg.all().filter(n => n.attrs['data-part'] === 'pins-chamber').map(r => [Number(r.attrs.x), Number(r.attrs.x) + Number(r.attrs.width)]);
-    bs.forEach(([x, y, r], i) => {
-      assert.ok(x - r >= vx && x + r <= vx + vw && y - r >= vy && y + r <= vy + vh, lock + ' badge ' + i + ' outside');
-      bs.forEach(([x2, y2, r2], j) => { if (j > i) assert.ok(Math.hypot(x - x2, y - y2) >= r + r2, lock + ' badges ' + i + '/' + j); });
-      chambers.forEach(([a, b]) => assert.ok(x + r <= a + 0.5 || x - r >= b - 0.5, lock + ' badge ' + i + ' on a chamber'));
-    });
-  }
-  // The two-pin window holds the badges of pins 1 and 2.
-  const pair = picture({ sets: [[1, 3], [2, 3]].concat(C.lockCuts('101').slice(2)), cuts: [1, 2, 1, 1, 5], insertion: 1, view: '478 40 224 370' });
-  for (const b of badgesOf(pair).filter(b => ['1', '2'].includes(b.attrs['data-pin']))) { const c = b.childNodes[0].attrs; assert.ok(Number(c.cx) + Number(c.r) <= 478 + 224); }
+test('Step 3 of "Keys and doors" goes from the pins (the lock) to the keys, with a table of the cut heights from the core', () => {
+  const app = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');
+  const order = ['101の錠前は、どのピンにもマスターピンがあり、切れ目が2つ（マスターピンの上と下）あります。', "svgEl('pins101'", 'そのため、ピンごとに、合う鍵山の高さが2つあります。', "id: 'cuts101'", "id: 'cuts101-why'", "id: 'step3-count'", "btn('try-unintended'"];
+  const at = order.map(t => app.indexOf(t));
+  at.forEach((p, i) => assert.ok(p > 0 && (i === 0 || p > at[i - 1]), order[i]));
+  assert.match(app, /'上の切れ目を\|シアラインに\|そろえる\|鍵山の高さ'/);
+  assert.match(app, /'下の切れ目を\|そろえる\|鍵山の高さ'/);
+  assert.match(app, /String\(set\[0\]\)\), h\('td', null, String\(set\[set\.length - 1\]\)\)/);
+  assert.match(app, /3は支配人の鍵の鍵山の高さです。もう1つは/);
+  assert.match(app, /通りの鍵山の高さの鍵で開きます。101を開けられる配った鍵は/);
+  assert.match(app, /'を\|開けられる\|鍵山の高さ'/);
+  // The table from the core: the upper break lines up with the lower cut height, the lower break with the higher.
+  assert.deepEqual(C.lockCuts('101').map(s => [s[0], s[s.length - 1]]), [[1, 3], [1, 3], [1, 3], [1, 3], [3, 5]]);
+  const lined = svg => svg.all().filter(n => n.attrs['data-part'] === 'aligned-break').length;
+  assert.equal(lined(picture({ cuts: C.parseCuts('33115'), insertion: 1 })), 5);
+  assert.equal(lined(picture({ lock: '201', cuts: C.parseCuts('33115'), insertion: 1 })), 5);
+  // The same idea in step 5 of the count tab: the counts per pin in words.
+  assert.match(app, /U\('どのピンも2通り：2×2×2×2×2'/);
+  assert.match(app, /U\('どのピンも3通り：3×3×3×3×3'/);
+  // "All five" means the breaks of the five pins at the shear line.
+  for (const name of ['app.js', 'content.js', 'README.md']) assert.doesNotMatch(fs.readFileSync(path.join(__dirname, '..', name), 'utf8'), /5組とも/);
+  assert.match(app, /5本とも、切れ目がシアラインにそろいました/);
 });
-
+test('Words: the key side is the height of a cut (鍵山の高さ); the lock side is breaks and pins', () => {
+  for (const name of ['app.js', 'content.js', 'diagrams.js', 'README.md', 'CLAUDE.md']) assert.doesNotMatch(fs.readFileSync(path.join(__dirname, '..', name), 'utf8'), /刻み/, name);
+  const content = fs.readFileSync(path.join(__dirname, '..', 'content.js'), 'utf8');
+  assert.match(content, /ピンが乗る所を「鍵山（かぎやま）」と呼/);
+  // The lock side is never called a cut.
+  for (const name of ['app.js', 'content.js']) assert.doesNotMatch(fs.readFileSync(path.join(__dirname, '..', name), 'utf8'), /錠前の鍵山|切れ目の鍵山|ピンの鍵山/);
+});
+test('Learning cards: no outer frame around the pictures and tables; the caption sits above the table without a frame', () => {
+  const app = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');
+  const css = fs.readFileSync(path.join(__dirname, '..', 'style.css'), 'utf8');
+  assert.match(app, /h\('div', \{ class: 'table-scroll card-table-wrap' \}, h\('table', \{ class: 'card-table' \}, t\[0\] \? h\('caption'/);
+  assert.match(css, /\.theory-card \.card-figure\{border:0;border-radius:0;padding:0;background:transparent\}/);
+  assert.match(css, /\.card-table-wrap\{border:0;border-radius:0\}/);
+  assert.match(css, /\.card-table caption\{[^}]*font-size:\.75rem[^}]*padding:0 0 \.4rem/);
+  // The rules of the table stay.
+  assert.match(css, /\.card-table th,\.card-table td\{border:1px solid var\(--border\)[^}]*word-break:keep-all;overflow-wrap:normal\}/);
+  // Long Japanese cells have break points, so a word is never cut in two.
+  const T = (globalThis.MasterContent = undefined, require('../content.js'));
+  for (const card of T.cards('ja')) if (card.table) for (const cell of [card.table[0], ...card.table[1], ...card.table[2].flat()]) {
+    const plain = cell.replace(/\|/g, '');
+    // A single word, such as the name of a lock, is kept whole.
+    if (['\u30c7\u30a3\u30b9\u30af\u30c7\u30a3\u30c6\u30a4\u30ca\u30fc\u9320'].includes(plain)) continue;
+    if (/[\u3040-\u30ff\u4e00-\u9fff]/.test(plain) && plain.length > 10 && !/[、。・（\s]/.test(plain)) assert.ok(cell.includes('|'), card.number + ': ' + plain);
+  }
+  assert.ok(T.cards('ja')[7].table[2][1][0] === '意図しない|クロスキーイング');
+});
 test('After an answer, right, wrong, and "just show me" look different: ○ or × and the kind of box, not only the color', () => {
   const app = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');
   const css = fs.readFileSync(path.join(__dirname, '..', 'style.css'), 'utf8');
@@ -331,5 +369,5 @@ test('The frame of the current key in the bars keeps room around the bars, the w
 test('Wording: master pins add breaks to the lock; they do not make cuts', () => {
   const files = ['app.js', 'content.js', 'README.md', 'README.en.md'].map(n => fs.readFileSync(path.join(__dirname, '..', n), 'utf8')).join('\n');
   assert.doesNotMatch(files, /刻みができ|刻みが生まれ|開けてしまう刻みが増え/);
-  assert.match(files, /錠前は配った鍵のほかに、別の刻みの鍵でも開くようになります/);
+  assert.match(files, /錠前は配った鍵のほかに、鍵山の高さが違う鍵でも開くようになります/);
 });

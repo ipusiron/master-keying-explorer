@@ -74,7 +74,7 @@ test('The numbers on the cards and in the questions match the model', () => {
   const census = C.census();
   const f = n => n.toLocaleString('en-US');
   // 32 keys per room lock, 243 for the entrance, 3 handed out.
-  assert.match(ja, new RegExp('2×2×2×2×2＝' + C.openingCount('101') + '通りの刻みで開きます。配ったのは、そのうち' + C.keysOpening('101').length + '本'));
+  assert.match(ja, new RegExp('2×2×2×2×2＝' + C.openingCount('101') + '通りの鍵で開きます。配ったのは、そのうち' + C.keysOpening('101').length + '本'));
   assert.match(ja, new RegExp('3×3×3×3×3＝' + C.openingCount('entrance') + '通り'));
   // The cuts that line up in 101.
   const row = T.cards('ja')[3].table[2][0].slice(1);
@@ -98,14 +98,14 @@ test('The numbers on the cards and in the questions match the model', () => {
   // Answers in the quiz: 32 keys, 4 doors, 4 keys made again, 6 rooms rekeyed.
   const q = T.quiz('ja');
   const ans = re => { const x = q.find(y => re.test(plain(y.question))); assert.ok(x, String(re)); return plain(x.choices[x.correct]); };
-  assert.equal(ans(/101の錠前を開ける刻みは/), C.openingCount('101') + '通り');
-  assert.equal(ans(/入口の錠前を開ける刻みは/), C.openingCount('entrance') + '通り');
+  assert.equal(ans(/101の錠前を開けられる鍵は/), C.openingCount('101') + '通り');
+  assert.equal(ans(/入口の錠前を開けられる鍵は/), C.openingCount('entrance') + '通り');
   assert.equal(parseInt(ans(/1階の鍵で開く扉は/), 10), C.doorsOpenedBy(C.keyById('mk1').cuts).length);
   assert.equal(parseInt(ans(/作り直す鍵は何本/), 10), C.lostKey('mk1').reissue.length);
   assert.equal(parseInt(ans(/全館の鍵をなくしたら/), 10), C.lostKey('gmk').locks.length);
   assert.equal(ans(/33115で開くのは/), '101と201');
-  assert.equal(parseInt(ans(/刻み33331は部屋の扉を何枚/), 10), C.doorsOpenedBy(C.parseCuts('33331')).filter(l => l !== 'entrance').length);
-  assert.match(ans(/101の客の鍵まで作り直す/), /階の刻み11/);
+  assert.equal(parseInt(ans(/高さ33331の鍵は部屋の扉を何枚/), 10), C.doorsOpenedBy(C.parseCuts('33331')).filter(l => l !== 'entrance').length);
+  assert.match(ans(/101の客の鍵まで作り直す/), /階を表す鍵山の高さ11/);
   assert.deepEqual(C.keyById('101').cuts.slice(0, 2), C.keyById('mk1').cuts.slice(0, 2));
   // Tab 3, step 2: every room lock lines up with 3 at every place, so a 3 in a room key would line up in every room there.
   for (const lock of C.ROOM_LOCKS) assert.ok(C.lockCuts(lock).every(set => set.includes(3)));
@@ -145,7 +145,7 @@ test('What the book says: thin master pins slip into gaps (not "break"), the hot
   const files = ['app.js', 'content.js', 'core.js'].map(read).join('\n');
   assert.doesNotMatch(files, /壊れ|break(s)? easily/);
   assert.match(ja, /薄いマスターピンは内筒と外筒のすき間にずれ込み/);
-  assert.match(ja, /刻みが少しだけ違う鍵でも開きやすくなります/);
+  assert.match(ja, /鍵山の高さが少しだけ違う鍵でも開きやすくなります/);
   assert.match(read('app.js'), /ピンがずれ込みにくく/);
   assert.match(ja, /階の鍵をサブマスターキー、全館の鍵をグランドマスターキーとも呼びます/);
   assert.match(ja, /逆マスターキーシステム（共通入口鍵システム、海外ではメゾンキーシステム）/);
@@ -157,18 +157,18 @@ test('What the book says: thin master pins slip into gaps (not "break"), the hot
 });
 test('What a first-time reader needs: numbers, plug and housing, the entrance last, rekeying, the nine keys, a clue, and short tab names', () => {
   const app = read('app.js');
-  for (const re of [/33333のような数字は、鍵の5か所の刻みの高さです（1が低く、5が高い）/, /内筒は鍵を差して回す筒、外筒はそのまわりの動かない筒です/, /境の線（シアライン）にそろうと内筒が回り、扉が開きます/,
+  for (const re of [/33333のような数字は、5か所の鍵山の高さです（1が低く、5が高い）/, /ピンが乗る所を「鍵山（かぎやま）」と呼びます/, /内筒は鍵を差して回す筒、外筒はそのまわりの動かない筒です/, /境の線（シアライン）にそろうと内筒が回り、扉が開きます/,
     /鍵を替えるには、先に「元に戻す」を押してください/, /押すたびに替わる/, /最後に入口の扉も押してみてください/, /入口は配った9本（客6・清掃係2・支配人1）のどれでも開く作りで、どのピンにもマスターピンが2つあります/, /図の緑の線の所が、そろった切れ目です/, /差しているのは' \+ keyName\(state\.cardNote\.key\) \+ 'のままです/, /そろうのは/,
-    /鍵を少しずつ動かすと、下ピンが刻みの山と谷をたどって/, /「鍵で開ける」（タブの「鍵」）/, /錠前の中のピンを入れ替えて、なくした鍵では開かないようにすること/,
-    /客の鍵にも階の刻み（前の2けたの/, /この建物には、鍵が9本あります（客/, /1本で何枚も開く刻みは、\|いくつある？/, /どのピンも1・3・5でしかそろわないからです/, /行が1・2番、列が4・5番の刻みです/,
-    /段は、刻みの高さが何通りあるかの数です/, /前の2けた「11」が階、後ろの3けた「115」が部屋/, /このホテルはそのうち2階×3部屋を使っています/]) assert.match(app, re);
+    /鍵を少しずつ動かすと、下ピンが鍵のギザギザの山と谷をたどって/, /「鍵で開ける」（タブの「鍵」）/, /錠前の中のピンを入れ替えて、なくした鍵では開かないようにすること/,
+    /客の鍵にも階を表す鍵山の高さ（前の2けたの/, /この建物には、鍵が9本あります（客/, /1本で何枚も開く鍵は、\|いくつある？/, /鍵山の高さが1・3・5のどれかの鍵でしか切れ目がシアラインにそろわないからです/, /行が1・2番、列が4・5番の鍵山の高さです/,
+    /段は、鍵山の高さが何通りあるかの数です/, /前の2けた「11」が階、後ろの3けた「115」が部屋/, /このホテルはそのうち2階×3部屋を使っています/]) assert.match(app, re);
   // The fourth card and the result line use the same name for the key.
   assert.match(app, /which === 'other' \? keyRole\(id\) : owner\(k\)/);
   assert.match(app, /const kname = current \? keyRole\(current\.id\)/);
   // The tab names in the help come with the short names.
   for (const re of [/鍵で開ける（狭い画面のタブでは「鍵」）/, /鍵と扉（タブの「扉」）/, /鍵違いを数える（タブの「数える」）/]) assert.match(T.help('ja').map(s => s.items.join('')).join(''), re);
   // Card 03 says the other cuts line up nothing; cards 02 and 03 draw the pins.
-  assert.match(T.cards('ja')[2].paragraphs.join(''), /1と3以外（2・4・5）では、どの切れ目もそろいません/);
+  assert.match(T.cards('ja')[2].paragraphs.join(''), /鍵山の高さが1と3以外（2・4・5）の鍵では、どの切れ目もそろいません/);
   assert.deepEqual([T.cards('ja')[1].figure, T.cards('ja')[2].figure], ['stacks:one', 'stacks:pair']);
   // Short explanations of new words.
   const ja = allText('ja');
@@ -193,7 +193,7 @@ test('The map is three 9 × 9 tables (by the cut at pin 3), so it fits a narrow 
 
 test('A second reader: the key in the lock by name, all pins that fail, a notice by the cards, plain comparisons, and a map that marks its row and column', () => {
   const app = read('app.js'), ja = allText('ja');
-  for (const re of [/を差しました。', 'You put/, /bad\.map\(p => p\.index \+ '番は刻み'/, /id: 'key-cards-why', class: 'notice'/, /鍵や扉を替えるには、先に「元に戻す」を押してください/,
+  for (const re of [/を差しました。', 'You put/, /bad\.map\(p => p\.index \+ '番は鍵山の高さ'/, /id: 'key-cards-why', class: 'notice'/, /鍵や扉を替えるには、先に「元に戻す」を押してください/,
     /101を開けられる配った鍵は/, /state\.answer4 !== null \? '／' \+ list\.length/, /がいくつあるかを予想してください/, /function markAnswer/,
     /その行と列の見出しが色付きになり/, /この鍵で101も開いてしまいます/, /3を使うと、ほかの部屋の錠前も開けてしまうからです/, /階分×1階あたり/, /ピッキング（鍵を使わず、細い道具でピンをそろえて開けること）で開きやすい/]) assert.match(app, re);
   assert.doesNotMatch(app, /quiz-feedback/);

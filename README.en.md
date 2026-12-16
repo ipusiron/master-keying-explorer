@@ -23,7 +23,7 @@ It runs in the browser only. Nothing you enter is sent anywhere.
 
 ![“Open with a key”: the building key in the lock of room 101](assets/en/screenshot1.png)
 
-*The first screen of “Open with a key.” With the building key (33333) in the lock of room 101, all seven doors in the building picture are open and all five stacks line up.*
+*The first screen of “Open with a key.” With the building key (33333) in the lock of room 101, all seven doors in the building picture are open and the breaks of all five pins line up at the shear line.*
 
 ![The plug turned with the floor 1 key](assets/en/screenshot2.png)
 
@@ -39,7 +39,7 @@ It runs in the browser only. Nothing you enter is sent anywhere.
 
 ![Step 3 of “Keys and doors”: 33115 opens 101 and 201](assets/en/screenshot5.png)
 
-*Step 3. 33115, a key nobody was given, still opens the doors of 101 and 201. A table shows why, pin by pin.*
+*Step 3. 33115, a key nobody was given, still opens the doors of 101 and 201. It goes from the breaks of the pins in the lock to the cut heights that fit them.*
 
 ![Step 4 of “Keys and doors”: the map of 243 keys](assets/en/screenshot6.png)
 
@@ -47,7 +47,7 @@ It runs in the browser only. Nothing you enter is sent anywhere.
 
 ![“Count the keys”](assets/en/screenshot7.png)
 
-*“Count the keys.” Step by step, see why master keys leave 3,125, then 1,024, then 32 cuts for room keys.*
+*“Count the keys.” Step by step, see why master keys leave 3,125, then 1,024, then 32 combinations of cut heights for room keys.*
 
 ![“Learn”: the cards on how it is built](assets/en/screenshot8.png)
 
@@ -76,7 +76,7 @@ Switch between Japanese and English, and light and dark. Only the language, the 
 1. “Open with a key” starts with the manager’s building key in the lock of room 101.
 2. Press a key card under “1 Choose the key to put in,” and the key goes into the lock shown.
 3. Press a door under “2 Press the door whose lock you want to see,” and the same key goes into that lock. You can reach a door with the Tab key and press it with Enter or Space.
-4. When all five stacks line up, press “Turn the plug.” To change the key, press “Turn it back” first.
+4. When the breaks of all five pins line up at the shear line, press “Turn the plug.” To change the key, press “Turn it back” first.
 5. Press the entrance door last, to see how it opens with every key.
 
 ### Reading the diagrams
@@ -111,9 +111,9 @@ Next to [Pin Tumbler Explorer](https://ipusiron.github.io/pin-tumbler-explorer/)
 
 ## 🔬 Teaching model and limits
 
-- The lock is a fictional model with five pin stacks and five steps of cuts, 1 to 5. Its sizes and cuts are teaching values, not those of any real product.
+- The lock is a fictional model with five pins and cut heights in five steps, 1 to 5. Its sizes and cut heights are teaching values, not those of any real product.
 - The building key is 33333, the floor 1 key 11333, the floor 2 key 55333. In a room key, the first two digits tell the floor and the last three the room (the room 101 key is 11115).
-- Two cuts that line up in one stack are at least 2 apart. A master pin only 1 long is thin: it can slip into the gap between the plug and the housing, and keys whose cuts differ a little open the lock more easily.
+- The two cut heights that line up one pin are at least 2 apart. A master pin only 1 long is thin: it can slip into the gap between the plug and the housing, and keys whose cuts differ a little open the lock more easily.
 - Every pin of the entrance has two master pins, so cut 1, 3, or 5 lines up.
 - Real limits such as the maximum difference in depth between neighboring cuts (MACS) are not included.
 - Key differs and other numbers belong to the model; they do not measure how secure any real lock or building is.
@@ -135,7 +135,7 @@ Next to [Pin Tumbler Explorer](https://ipusiron.github.io/pin-tumbler-explorer/)
 
 ## 🔒 Data handling and security
 
-- The cuts you enter and your answers are not sent anywhere. No external libraries or CDNs are used.
+- The cut heights you enter and your answers are not sent anywhere. No external libraries or CDNs are used.
 - A Content Security Policy (in a meta element) limits what the page can load to its own files.
 - Only the language, the theme, and the speed are saved in the browser.
 
@@ -143,7 +143,7 @@ Next to [Pin Tumbler Explorer](https://ipusiron.github.io/pin-tumbler-explorer/)
 
 ### Why does the lock of room 101 open with 32 keys?
 
-Every pin has two breaks, so each of the five stacks lines up with two cuts (2×2×2×2×2 = 32). Only 3 of them were handed out (the guest’s, the cleaner’s, and the manager’s).
+Every pin has two breaks, so two cut heights fit each of the five pins (2×2×2×2×2 = 32). Only 3 of them were handed out (the guest’s, the cleaner’s, and the manager’s).
 
 ### Why does a low cut line up the upper break?
 

@@ -16,8 +16,6 @@
   // ones. tall: a deeper strip of numbers on the narrowest screens.
   const VIEW = Object.freeze({ crop: '478 40 448 370', tall: '478 40 448 380', full: '-110 60 1170 340' });
   const LABEL = 23;
-  // Badges of the cut that lines up a break: the building key's cut, and the others.
-  const TAG = Object.freeze({ gmk: '#075f76', other: '#8a5a12' });
   const NUMBER_STRIP_TOP = 322;
   let titleSequence = 0;
 
@@ -153,7 +151,7 @@
   // state: lang, lock, cuts, insertion (0 to 1), angle (degrees), selected
   // (0 to 4), crop, tall, showBlockers, keyInteractive.
   // For a picture only (static): no key to drag and no numbers to press.
-  // badges: a round badge at each break with the cut that lines it up.
+  // splitMarks: a short line at each break (named upper and lower on pin 1).
   // sets: the cuts of each pin, for pins taken from different locks.
   // view: a window of its own (a viewBox string).
   function renderSide(svg, state) {
@@ -171,8 +169,8 @@
     const X = function (x) { return x0 + x * sx; };
     const Y = function (y) { return base - y * sy; };
     const background = reset(svg, 1000, 430,
-      en ? 'Five pin stacks seen from the side' : '5組のピンを横から見た図',
-      en ? 'The key enters from the left. The tip of each key pin follows the cuts of the key. Each stack has a key pin, one or two master pins, and a driver pin, so each stack has two or more breaks.' : '左から鍵が入ります。下ピンの先が鍵の刻みをたどります。どの組も下ピン・マスターピン・上ピンでできていて、切れ目が2か所以上あります。', previousKey);
+      en ? 'Five pin stacks seen from the side' : '5本のピンを横から見た図',
+      en ? 'The key enters from the left. The tip of each key pin follows the cuts of the key. Each stack has a key pin, one or two master pins, and a driver pin, so each stack has two or more breaks.' : '左から鍵が入ります。下ピンの先が鍵山をたどります。どのピンも下ピン・マスターピン・上ピンでできていて、切れ目が2か所以上あります。', previousKey);
     svg.setAttribute('role', 'group');
     const cropped = state.crop !== false;
     const tall = cropped && Boolean(state.tall);
@@ -238,22 +236,16 @@
       if (!still) el(target, 'rect', { x: x - 36, y: NUMBER_STRIP_TOP, width: 72, height: (tall ? 420 : 400) - NUMBER_STRIP_TOP, fill: 'transparent', 'pointer-events': 'all', 'aria-hidden': 'true' });
       const ok = pin.aligned && insertion === 1;
       el(target, 'circle', { cx: x, cy: 367, r: 17 * LS, fill: ok ? C.good : C.bg, stroke: blocked ? C.blocked : ok ? C.good : C.selected, 'stroke-width': blocked ? 3.5 : i === selected && !still ? 3 : 1.4, 'data-part': 'pin-number' });
-      if (state.badges) {
-        // Badges to the right of the chamber, at least 2R apart, each with a
-        // leader to its break. Break t lines up with cut cuts[m - t].
-        const BF = Number(state.badgeFont) || 21, R = Math.round(BF * 0.72), cx = x + 29 + R, mm = pin.cuts.length - 1;
-        const items = pin.parts.slice(0, -1).map(function (p, t) { return { t: t, cut: pin.cuts[mm - t], y: Y(p.top) }; }).sort(function (a, b) { return a.y - b.y; });
-        const ys = items.map(function (it) { return it.y; });
-        for (let k = 1; k < ys.length; k += 1) if (ys[k] - ys[k - 1] < 2 * R + 2) ys[k] = ys[k - 1] + 2 * R + 2;
-        const shift = (items.reduce(function (s, it) { return s + it.y; }, 0) - ys.reduce(function (s, y) { return s + y; }, 0)) / ys.length;
-        items.forEach(function (it, k) {
-          const by = ys[k] + shift, lined = insertion === 1 && pin.alignedBreak === it.t;
-          const color = it.cut === 3 ? TAG.gmk : TAG.other;
-          line(svg, x + 13, it.y, cx - R, by, { stroke: color, 'stroke-width': 2, 'pointer-events': 'none' });
-          const g = el(svg, 'g', { 'data-part': 'break-tag', 'data-pin': i + 1, 'data-cut': it.cut, 'data-lined': String(lined), 'pointer-events': 'none' });
-          el(g, 'circle', { cx: cx, cy: n(by), r: R, fill: color, stroke: lined ? C.good : '#ffffff', 'stroke-width': lined ? 4 : 1.5 });
-          text(g, cx, by + BF * 0.36, String(it.cut), { 'font-size': BF, 'font-weight': 700, 'text-anchor': 'middle', fill: '#ffffff' });
-        });
+      if (state.splitMarks) {
+        // A short line at each split, right of the chamber. On pin 1 the
+        // splits are named (upper and lower) when there are two of them.
+        const splits = pin.parts.slice(0, -1).map(function (p) { return Y(p.top); });
+        splits.forEach(function (y, t) { line(svg, x + 13, y, x + 24, y, { stroke: C.text, 'stroke-width': 2.5, 'pointer-events': 'none', 'data-part': 'split-mark', 'data-pin': i + 1 }); });
+        if (i === 0 && splits.length === 2) {
+          const fs = 20 * LS;
+          text(svg, x + 27, splits[1] - 3, en ? 'U' : '上', { 'font-size': fs, 'font-weight': 700, 'pointer-events': 'none', 'data-part': 'split-name' });
+          text(svg, x + 27, splits[0] + fs, en ? 'L' : '下', { 'font-size': fs, 'font-weight': 700, 'pointer-events': 'none', 'data-part': 'split-name' });
+        }
       }
       text(target, x, 367 + 8 * LS, String(i + 1), { 'text-anchor': 'middle', 'font-size': LABEL * LS, 'font-weight': 700, fill: ok ? '#ffffff' : blocked ? C.blocked : C.text });
     });
