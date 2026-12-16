@@ -24,7 +24,7 @@ for (const lang of ['ja', 'en']) {
       assert.equal(c.number, String(i + 1).padStart(2, '0'));
       assert.ok(c.figure || c.table, c.number);
       if (c.figure) {
-        assert.match(c.figure, /^building:[1-5]{5}$/);
+        assert.match(c.figure, /^(building:[1-5]{5}|stacks:(one|pair))$/);
         assert.ok(c.figureLabel, c.number);
       }
     });
@@ -107,7 +107,7 @@ test('The numbers on the cards and in the questions match the model', () => {
 
 test('The facts with sources are written as the sources give them, and nothing unconfirmed', () => {
   const ja = allText('ja'), en = allText('en');
-  assert.match(ja, /2003年、Matt Blazeは、マスターキー付きの錠前1つとその部屋の鍵があれば/);
+  assert.match(ja, /2003年に発表された論文は、マスターキー付きの錠前1つとその部屋の鍵があれば/);
   assert.match(ja, /錠前は「回る」か「回らない」かだけを答えるので、ピンを1組ずつ確かめられてしまう/);
   assert.match(ja, /約10%が使えない/);
   assert.match(ja, /経営者と警備責任者は全部、IT担当はサーバー室、清掃員は部屋だけ/);
@@ -146,4 +146,39 @@ test('What the book says: thin master pins slip into gaps (not "break"), the hot
   assert.match(en, /slip into the gap between the plug and the housing/);
   // The book is named by its title only.
   assert.doesNotMatch(JSON.stringify(T.sources('ja')) + JSON.stringify(T.sources('en')), /データハウス|Data House|2016/);
+});
+test('What a first-time reader needs: numbers, plug and housing, the entrance last, rekeying, the nine keys, a clue, and short tab names', () => {
+  const app = read('app.js');
+  for (const re of [/33333のような数字は、鍵の5か所の刻みの高さです（1が低く、5が高い）/, /内筒は鍵を差して回す筒、外筒はそのまわりの動かない筒です/, /境の線（シアライン）にそろうと内筒が回り、扉が開きます/,
+    /鍵を替えるには、先に「元に戻す」を押してください/, /押すたびに替わる/, /最後に入口の扉も押してみてください/, /どのピンにもマスターピンが2つ（下のマスターピンと上のマスターピン）あります/,
+    /鍵を少しずつ動かすと、下ピンが刻みの山と谷をたどって/, /「鍵で開ける」（タブの「鍵」）/, /錠前の中のピンを入れ替えて、なくした鍵では開かないようにすること/,
+    /客の鍵にも階の刻み（前の2けたの/, /この建物には、鍵が9本あります（客/, /手がかり：この建物の錠前は、どのピンも刻み1・3・5のどれかでしか/, /どの表も、行が1・2番、列が4・5番の刻みです/,
+    /段は、刻みの高さが何通りあるかの数です/, /前の2けた「11」が階、後ろの3けた「115」が部屋/, /このホテルはそのうち2階×3部屋を使っています/]) assert.match(app, re);
+  // The fourth card and the result line use the same name for the key.
+  assert.match(app, /which === 'other' \? keyRole\(id\) : owner\(k\)/);
+  assert.match(app, /const kname = current \? keyRole\(current\.id\)/);
+  // The tab names in the help come with the short names.
+  for (const re of [/鍵で開ける（狭い画面のタブでは「鍵」）/, /鍵と扉（タブの「扉」）/, /鍵違いを数える（タブの「数える」）/]) assert.match(T.help('ja').map(s => s.items.join('')).join(''), re);
+  // Card 03 says the other cuts line up nothing; cards 02 and 03 draw the pins.
+  assert.match(T.cards('ja')[2].paragraphs.join(''), /1と3以外（2・4・5）では、どの切れ目もそろいません/);
+  assert.deepEqual([T.cards('ja')[1].figure, T.cards('ja')[2].figure], ['stacks:one', 'stacks:pair']);
+  // Short explanations of new words.
+  const ja = allText('ja');
+  for (const re of [/1群（ひとまとまりのグループ）/, /ピッキング（鍵を使わず、細い道具でピンをそろえて開けること）/, /管理者（システム全体を設定できる人）/, /権限（だれが何をしてよいかの決まり）/, /記録（ログ）/, /鍵穴の形（キーウェイ）/]) assert.match(ja, re);
+  // Names of people go to the source lines, not the body.
+  for (const c of T.cards('ja')) assert.doesNotMatch(c.paragraphs.join(''), /Blaze/, c.number);
+  // No choice that is plainly silly.
+  assert.doesNotMatch(T.quiz('ja').flatMap(q => q.choices).map(plain).join(','), /透明|ファイルの名前|鍵が曲がる|バネが弱く|鍵が重く|鍵を安く|配らない/);
+});
+
+test('The map is three 9 × 9 tables (by the cut at pin 3), so it fits a narrow screen', () => {
+  const app = read('app.js'), css = read('style.css');
+  assert.match(app, /C\.MAP_CUTS\.forEach\(\(cut3, b\) => grid\.append\(h\('div', \{ class: 'map-block', role: 'grid'/);
+  assert.match(css, /\.map-row\{display:grid;grid-template-columns:2\.6em repeat\(9,minmax\(0,1fr\)\)/);
+  assert.match(css, /\.map-cell\{[^}]*min-height:24px[^}]*aspect-ratio:1/);
+  // Every one of the 243 keys is in exactly one cell.
+  const pairs = []; for (const x of C.MAP_CUTS) for (const y of C.MAP_CUTS) pairs.push('' + x + y);
+  const cells = new Set(); for (const z of C.MAP_CUTS) for (const r of pairs) for (const c of pairs) cells.add(r + z + c);
+  assert.equal(cells.size, 243);
+  assert.deepEqual([...cells].sort(), C.mapCells().flat().map(c => c.text).sort());
 });

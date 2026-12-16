@@ -106,7 +106,7 @@ test('the key tab starts with the simplest use: the building key all the way in 
   assert.match(app, /\['gmk', 'mk1', '101'\]\.map\(id => btn\('step1-'/);
   assert.match(app, /h\('p', \{ class: 'guide' \}, U\('\u652f\u914d\u4eba\u306e\u93751\u672c\u3067/);
   // Choosing the entrance first says that every key handed out opens it.
-  assert.match(app, /state\.lock === C\.ENTRANCE && !state\.phase[^\n]*U\('\u5165\u53e3\u306f\u3001\u914d\u3063\u305f9\u672c\u306e\u9375\u306a\u3089\u3069\u308c\u3067\u3082\u958b\u304f/);
+  assert.match(app, /state\.lock === C\.ENTRANCE && !state\.phase[^\n]*U\('入口は配った9本のどれでも開く作りで/);
   const C = require('../core.js');
   assert.deepEqual(C.doorsOpenedBy(C.GMK).length, 7);
   assert.equal(C.sample('101', C.GMK, 1).canTurn, true);

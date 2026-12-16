@@ -369,7 +369,7 @@
     inside: 'var(--bldg-inside, #343a3c)', closed: 'var(--bldg-closed, #b4bcbf)', closedEdge: 'var(--bldg-closed-edge, #5f6b70)',
     text: 'var(--bldg-text, #172e36)', muted: 'var(--bldg-muted, #5b6866)', leaf: '#f2c14e', leafEdge: '#7d5f0e', pick: 'var(--bldg-pick, #087767)', rekey: 'var(--bldg-rekey, #a94025)', note: 'var(--bldg-note, #8a5a12)'
   });
-  const DOOR_X = Object.freeze({ entrance: 120, 101: 230, 102: 360, 103: 490, 201: 230, 202: 360, 203: 490 });
+  const DOOR_X = Object.freeze({ entrance: 122, 101: 230, 102: 365, 103: 505, 201: 230, 202: 365, 203: 505 });
   // Tags under doors: large enough to read on a 320px screen.
   const TAG_FONT = 29;
   const DOOR_W = 52, DOOR_H = 84, HIT_W = 106;
@@ -395,7 +395,7 @@
     line(svg, 30, 250, 590, 250, { stroke: B.wallEdge, 'stroke-width': 2.5 });
     text(svg, 582, 98, en ? 'F2' : '2階', { 'font-size': 24, fill: B.muted, 'text-anchor': 'end' });
     text(svg, 582, 284, en ? 'F1' : '1階', { 'font-size': 24, fill: B.muted, 'text-anchor': 'end' });
-    [[125, 2], [295, 2], [425, 2], [555, 2], [555, 1]].forEach(function (w) {
+    [[125, 2], [295, 2], [435, 2], [565, 2], [565, 1]].forEach(function (w) {
       const y = FLOOR_TOP[w[1]] + 74;
       el(svg, 'rect', { x: w[0] - 20, y: y, width: 40, height: 40, fill: B.window, stroke: B.windowEdge, 'stroke-width': 2 });
       line(svg, w[0], y, w[0], y + 40, { stroke: B.windowEdge, 'stroke-width': 1.5 });
@@ -467,6 +467,47 @@
       });
     });
   }
+  // items: [{ cuts: [low, high], lift, title }]. parts: name the parts and the
+  // breaks. gap: a bracket for the master pin's length (the gap between the cuts).
+  function renderStacks(svg, state) {
+    const core = root.MasterCore;
+    const en = state.lang === 'en';
+    const items = state.items || [];
+    const W = Math.max(460, 230 * items.length + 20), S = 11, top = 34;
+    const Y = function (h) { return top + (24 - h) * S; };
+    reset(svg, W, Y(-1) + 46, '', '');
+    svg.removeAttribute('aria-labelledby');
+    svg.querySelector(':scope > rect').setAttribute('fill', C.bg);
+    line(svg, 8, Y(core.H), W - 8, Y(core.H), { stroke: C.shear, 'stroke-width': 2, 'stroke-dasharray': '7 5', 'data-part': 'stack-shear' });
+    items.forEach(function (it, i) {
+      const x = 80 + i * 230;
+      const s = core.stack(it.cuts, it.lift);
+      el(svg, 'rect', { x: x - 16, y: Y(24), width: 32, height: (24 - it.lift + 0.5) * S, rx: 3, fill: C.chamber, stroke: '#9aaeb7', 'stroke-width': 1 });
+      el(svg, 'rect', { x: x - 30, y: Y(core.H), width: 60, height: (core.H - it.lift + 1) * S, fill: C.plug, opacity: .9 });
+      const driver = s.parts[s.parts.length - 1];
+      spring(svg, x, Y(24), Y(driver.top), 8);
+      el(svg, 'rect', { x: x - 11, y: Y(driver.top), width: 22, height: core.TOP_LENGTH * S, rx: 2, fill: C.upper, stroke: C.upperEdge, 'stroke-width': 1.6 });
+      s.parts.slice(1, -1).forEach(function (p) { masterPin(svg, x, Y(p.bottom), Y(p.top), 11); });
+      keyPin(svg, x, Y(s.parts[0].top), Y(s.parts[0].bottom), 11);
+      if (s.alignedBreak !== null) line(svg, x - 16, Y(core.H), x + 16, Y(core.H), { stroke: C.good, 'stroke-width': 4, 'data-part': 'stack-aligned' });
+      const m = s.parts[1];
+      if (state.gap && m) {
+        const bx = x + 26;
+        line(svg, bx, Y(m.top), bx, Y(m.bottom), { stroke: C.masterEdge, 'stroke-width': 2 });
+        line(svg, bx - 5, Y(m.top), bx + 5, Y(m.top), { stroke: C.masterEdge, 'stroke-width': 2 });
+        line(svg, bx - 5, Y(m.bottom), bx + 5, Y(m.bottom), { stroke: C.masterEdge, 'stroke-width': 2 });
+        text(svg, bx + 10, Y(m.bottom) + 20, (en ? 'Length ' : '長さ') + (m.top - m.bottom), { 'font-size': 20, 'font-weight': 700, fill: C.masterEdge, 'data-part': 'stack-gap' });
+      }
+      if (state.parts) {
+        const tag = function (y, words, color) { line(svg, x + 13, y, x + 30, y, { stroke: color, 'stroke-width': 1.4 }); text(svg, x + 34, y + 7, words, { 'font-size': 19, 'font-weight': 700, fill: color }); };
+        tag((Y(driver.top) + Y(driver.bottom)) / 2, en ? 'Driver pin' : '上ピン', C.upperEdge);
+        tag((Y(m.top) + Y(m.bottom)) / 2, en ? 'Master pin' : 'マスターピン', C.masterEdge);
+        tag((Y(s.parts[0].top) + Y(s.parts[0].bottom)) / 2 + 8, en ? 'Key pin' : '下ピン', C.lowerEdge);
+      }
+      text(svg, x, Y(-1) + 32, it.title, { 'font-size': 20, 'text-anchor': 'middle', 'font-weight': 700, 'data-part': 'stack-title' });
+    });
+    text(svg, 10, 22, en ? 'Shear line: purple dashes' : '紫の点線：シアライン', { 'font-size': 18, fill: C.shear });
+  }
   // A small key for the key cards.
   function renderKeyIcon(svg) {
     reset(svg, 44, 28, '', '');
@@ -478,7 +519,7 @@
     el(svg, 'circle', { cx: 9, cy: 13, r: 3, fill: 'var(--surface, #ffffff)', stroke: C.keyEdge, 'stroke-width': 1 });
   }
 
-  const api = { renderSide: renderSide, renderFront: renderFront, renderBuilding: renderBuilding, renderLostBars: renderLostBars, renderKeyIcon: renderKeyIcon, COLORS: C, VIEW: VIEW };
+  const api = { renderSide: renderSide, renderFront: renderFront, renderBuilding: renderBuilding, renderLostBars: renderLostBars, renderStacks: renderStacks, renderKeyIcon: renderKeyIcon, COLORS: C, VIEW: VIEW };
   if (typeof module === 'object' && module.exports) module.exports = api;
   root.MasterDiagrams = api;
 }(typeof globalThis === 'object' ? globalThis : this));
