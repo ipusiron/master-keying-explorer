@@ -132,3 +132,22 @@ test('part names in the diagrams stay off the shear line', () => {
   assert.match(d, /text\(svg, 362, masterY \+ 8/);
   assert.match(d, /if \(upperY > masterY - 44\) upperY = masterY - 44;/);
 });
+test('The READMEs name the tool, its pages, and the same nine screenshots in both languages', () => {
+  const ja = read('README.md'), en = read('README.en.md');
+  for (const line of ['id: day136', 'slug: master-keying-explorer', 'repo_url: "https://github.com/ipusiron/master-keying-explorer"', 'demo_url: "https://ipusiron.github.io/master-keying-explorer/"']) assert.ok(ja.includes(line), line);
+  assert.match(ja, /\*\*Day136 - 生成AIで作るセキュリティツール200\*\*/);
+  assert.match(en, /\*\*Day136 - Generative AI Security Tools 200\*\*/);
+  assert.match(ja, /page_id=44607/); assert.match(ja, /hackinglab\.online\/#day136/);
+  assert.match(en, /page_id=44607/); assert.match(en, /hackinglab\.online\/\?lang=en#day136/);
+  for (let i = 1; i <= 9; i += 1) {
+    assert.ok(ja.includes('](assets/screenshot' + i + '.png)'), 'ja ' + i);
+    assert.ok(en.includes('](assets/en/screenshot' + i + '.png)'), 'en ' + i);
+  }
+  // The headings line up in both languages.
+  assert.equal((ja.match(/^## /gm) || []).length, (en.match(/^## /gm) || []).length);
+  // The numbers in the READMEs are those of the model.
+  const census = require('../core.js').census(), T = require('../content.js');
+  assert.match(ja, new RegExp(T.cardCount + '枚の座学カードと' + T.questionCount + '問の確認問題'));
+  assert.match(en, new RegExp(T.cardCount + ' learning cards and ' + T.questionCount + ' quiz questions'));
+  assert.equal(census.twoOrMore - 3, 40);
+});
