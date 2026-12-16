@@ -300,6 +300,32 @@
     const allAligned = pins.every(pin => pin.aligned);
     return { pins, allAligned, canTurn: p === 1 && allAligned };
   }
+  // Pins lifted by hand with no key in the lock: lifts[i] is where the
+  // bottom of key pin i rests, in the units of a cut height (0 is the resting
+  // place; lifting to cut c is where a key with cut c would hold it).
+  const LIFT_MAX = 5;
+  function sampleLifts(sets, lifts) {
+    const pins = POSITIONS.map((x, i) => {
+      const lift = Math.max(0, Math.min(LIFT_MAX, Number(lifts[i]) || 0));
+      const s = stack(sets[i], lift);
+      return { index: i + 1, x, lift, cuts: sets[i], parts: s.parts, masters: s.masters, alignedBreak: s.alignedBreak, aligned: s.alignedBreak !== null };
+    });
+    return { pins, allAligned: pins.every(pin => pin.aligned), canTurn: false };
+  }
+  // Lifting by hand stops lightly where a break reaches the shear line.
+  function snapLift(set, lift, reach) {
+    const v = Math.max(0, Math.min(LIFT_MAX, lift));
+    const near = set.find(c => Math.abs(c - v) <= (reach === undefined ? 0.3 : reach));
+    return near === undefined ? v : near;
+  }
+  // The break at the shear line for a lift, counted from the top
+  // (0 upper, then down), and the cut height that holds a pin there.
+  function liftedBreak(set, lift) {
+    const s = stack(set, lift);
+    if (s.alignedBreak === null) return null;
+    const cuts = set.slice().sort((a, b) => a - b);
+    return { fromTop: s.masters - s.alignedBreak, breaks: s.masters + 1, cut: cuts[s.masters - s.alignedBreak] };
+  }
 
   // Which break lined up in each pin, named by the parts on either side.
   function breakNames(pin) {
@@ -315,6 +341,6 @@
     POSITIONS, H, TOP_LENGTH, CEILING, TIP, BLADE_TOP, CUT_FLAT,
     validateCuts, cutsText, parseCuts, sameCuts, keyById, keyOfCuts, roomById, intendedKeys, lockCuts, masterRuleHolds,
     opens, doorsOpenedBy, keysOpening, openingCount, allCuts, census, mapCells, unintendedKeys, lostKey, countFor, floorSplit,
-    profile, heightOnProfile, stack, sample, sampleSets, breakNames
+    profile, heightOnProfile, stack, sample, sampleSets, breakNames, LIFT_MAX, sampleLifts, snapLift, liftedBreak
   });
 }));

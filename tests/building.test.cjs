@@ -242,7 +242,7 @@ const namesOf = svg => svg.all().filter(n => n.attrs['data-part'] === 'split-nam
 
 test('Pin pictures use the side view of "Open with a key", with nothing to press', () => {
   const app = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');
-  assert.match(app, /function pinPicture\(id, opts\) \{[^}]*?D\.renderSide\(/);
+  assert.match(app, /function pinPicture\(id, opts\) \{[\s\S]*?D\.renderSide\(/);
   for (const id of ['pins101', 'pins-second', 'three-figure', 'gap-figure']) assert.match(app, new RegExp("pinPicture\\('" + id + "'"));
   assert.match(app, /pinPicture\(id \+ '-fig'/);
   assert.doesNotMatch(app + fs.readFileSync(path.join(__dirname, '..', 'diagrams.js'), 'utf8'), /renderLockPins/);

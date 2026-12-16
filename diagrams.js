@@ -159,7 +159,10 @@
     const en = state.lang === 'en';
     const previousKey = svg.querySelector('[data-part="key-shape"]');
     const insertion = clamp(state.insertion, 0, 1);
-    const m = state.sets ? core.sampleSets(state.sets, state.cuts, insertion) : core.sample(state.lock, state.cuts, insertion);
+    // lifts: pins lifted by hand (no key drawn).
+    const lifted = Array.isArray(state.lifts);
+    const sets = state.sets || core.lockCuts(state.lock);
+    const m = lifted ? core.sampleLifts(sets, state.lifts) : core.sampleSets(sets, state.cuts, insertion);
     const still = Boolean(state.static);
     // Labels and numbers can be drawn smaller in a picture shown large.
     const LS = Number(state.labelScale) || 1;
@@ -201,7 +204,7 @@
     const keyX = X(core.TIP * (insertion - 1));
     const interactive = state.keyInteractive !== false && !rotated;
     // A still picture with the key out shows no key at all.
-    const noKey = still && insertion === 0;
+    const noKey = still && (insertion === 0 || lifted);
     const keyGroup = noKey ? el(svg, 'g', { 'data-part': 'no-key' }) : keyShape(svg, state.cuts, keyX, base, sx, sy, { existing: previousKey, draggable: !still, interactive: interactive && !still });
     if (previousKey) Array.from(svg.childNodes).forEach(function (node) { if (node !== previousKey) svg.insertBefore(node, previousKey); });
     const percent = Math.round(insertion * 100);
@@ -513,6 +516,37 @@
       });
     });
   }
+  // The keys made only of 1, 3, and 5, sorted by how many room doors each
+  // opens. rows: [{ rooms, count }]. multi: { count, handed } for the rows of
+  // two or more, marked with a bracket and a line under the bars.
+  const ROOM_COLORS = { 0: ['#e3e8e7', '#5b6866'], 1: ['#a9d4cf', '#3f7f77'], 2: ['#f0a868', '#9a5a1c'], 3: ['#9a3412', '#6e2814'] };
+  function renderRoomBars(svg, state) {
+    const en = state.lang === 'en';
+    const rows = state.rows || [], multi = state.multi || { count: 0, handed: 0 };
+    const ROW = 52, X0 = 118, LEN = 330, W = 600, TOP = 14, F = 26;
+    const max = Math.max.apply(null, rows.map(function (r) { return r.count; }).concat(1));
+    const H = TOP + ROW * rows.length + 96;
+    reset(svg, W, H, en ? 'Keys by the number of room doors they open' : '開けられる部屋の枚数で分けた鍵の数',
+      rows.map(function (r) { return en ? r.rooms + (r.rooms === 1 ? ' door: ' : ' doors: ') + r.count : r.rooms + '枚：' + r.count + '通り'; }).join(en ? ', ' : '、'));
+    let first = null, lastY = null;
+    rows.forEach(function (r, i) {
+      const y = TOP + i * ROW, colors = ROOM_COLORS[Math.min(r.rooms, 3)];
+      const g = el(svg, 'g', { 'data-part': 'room-bar', 'data-rooms': r.rooms, 'data-count': r.count, 'data-multi': String(r.rooms >= 2) });
+      text(g, X0 - 14, y + 34, en ? r.rooms + (r.rooms === 1 ? ' door' : ' doors') : r.rooms + '枚', { 'font-size': F, 'font-weight': 700, 'text-anchor': 'end' });
+      const len = Math.max(4, LEN * r.count / max);
+      el(g, 'rect', { x: X0, y: y + 10, width: n(len), height: 32, rx: 4, fill: colors[0], stroke: colors[1], 'stroke-width': 1.5 });
+      text(g, X0 + len + 10, y + 35, en ? String(r.count) : r.count + '通り', { 'font-size': F, 'font-weight': 700, 'data-part': 'room-bar-count' });
+      if (r.rooms >= 2) { if (first === null) first = y + 8; lastY = y + 44; }
+    });
+    if (first !== null) {
+      // A bracket to the right of the rows of two or more doors.
+      const bx = W - 22;
+      el(svg, 'path', { d: 'M' + (bx - 14) + ' ' + first + 'H' + bx + 'V' + lastY + 'H' + (bx - 14), fill: 'none', stroke: ROOM_COLORS[3][0], 'stroke-width': 4, 'data-part': 'multi-bracket' });
+      const y = TOP + ROW * rows.length + 34;
+      text(svg, 16, y, en ? '2 or more doors: ' + multi.count : '2枚以上：' + multi.count + '通り', { 'font-size': F, 'font-weight': 700, 'data-part': 'multi-total' });
+      text(svg, 16, y + 40, en ? '(' + multi.handed + ' handed out + ' + (multi.count - multi.handed) + ' never handed out)' : '（配った' + multi.handed + '本＋配っていない' + (multi.count - multi.handed) + '本）', { 'font-size': F, 'data-part': 'multi-split' });
+    }
+  }
   // items: [{ cuts: [low, high], lift, title }]. parts: name the parts and the
   // breaks. gap: a bracket for the master pin's length (the gap between the cuts).
   function renderStacks(svg, state) {
@@ -608,7 +642,7 @@
     el(svg, 'circle', { cx: 9, cy: 13, r: 3, fill: 'var(--surface, #ffffff)', stroke: C.keyEdge, 'stroke-width': 1 });
   }
 
-  const api = { renderSide: renderSide, renderFront: renderFront, renderBuilding: renderBuilding, renderLostBars: renderLostBars, renderStacks: renderStacks, renderFloorSplit: renderFloorSplit, renderKeyIcon: renderKeyIcon, COLORS: C, VIEW: VIEW };
+  const api = { renderSide: renderSide, renderFront: renderFront, renderBuilding: renderBuilding, renderLostBars: renderLostBars, renderRoomBars: renderRoomBars, renderStacks: renderStacks, renderFloorSplit: renderFloorSplit, renderKeyIcon: renderKeyIcon, COLORS: C, VIEW: VIEW };
   if (typeof module === 'object' && module.exports) module.exports = api;
   root.MasterDiagrams = api;
 }(typeof globalThis === 'object' ? globalThis : this));

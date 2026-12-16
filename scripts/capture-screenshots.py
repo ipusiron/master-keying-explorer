@@ -64,6 +64,7 @@ def main():
                 shot(page, steps.nth(2), destination / 'screenshot5.png')
                 # 6: step 4 answered: the map of the 243 keys.
                 page.locator('#answer4-43').click()
+                page.locator('#view4-map').click()
                 page.locator('#cell-33115').click()
                 shot(page, steps.nth(3), destination / 'screenshot6.png')
                 # 7: Count the keys: every step pressed.

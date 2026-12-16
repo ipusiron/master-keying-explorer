@@ -89,6 +89,8 @@ Switch between Japanese and English, and light and dark. Only the language, the 
 
 In “Keys and doors” and “Count the keys,” press the step cards from the top, and you will see the whole idea.
 Some steps ask you to guess a number first, before you see the answer.
+In the pictures of locks with no key in them, you can pick up a pin and move it up or down (or use the arrow keys), and see that any of its breaks can line up with the shear line.
+In step 4 of “Keys and doors,” switch between “By number of doors” (bars and key tags) and “See the map” to look at the 243 keys. Point at a cell of the map, and a bubble shows the doors that key opens.
 
 ### Display and keyboard
 
