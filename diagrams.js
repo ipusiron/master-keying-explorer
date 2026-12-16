@@ -14,7 +14,7 @@
   // Visible windows of the side view: the lock and the end of the blade for
   // narrow layouts, and the whole key with the names of the parts for wide
   // ones. tall: a deeper strip of numbers on the narrowest screens.
-  const VIEW = Object.freeze({ crop: '362 27 562 373', tall: '362 27 562 393', full: '-110 60 1170 340' });
+  const VIEW = Object.freeze({ crop: '478 40 448 370', tall: '478 40 448 380', full: '-110 60 1170 340' });
   const LABEL = 23;
   const NUMBER_STRIP_TOP = 322;
   let titleSequence = 0;

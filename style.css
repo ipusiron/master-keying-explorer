@@ -88,8 +88,8 @@ summary{cursor:pointer;min-height:44px;padding:.5rem 0;font-weight:700}
   .key-top{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:1.5rem;align-items:start}
 }
 /* The diagrams. */
-.stage{position:relative;aspect-ratio:562/373;border:1px solid var(--border);border-radius:10px;background:#fff;overflow:hidden;--focus:#005eae}
-.stage.tall{aspect-ratio:562/393}
+.stage{position:relative;aspect-ratio:448/370;border:1px solid var(--border);border-radius:10px;background:#fff;overflow:hidden;--focus:#005eae}
+.stage.tall{aspect-ratio:448/380}
 .stage svg{position:absolute;inset:0;width:100%;height:100%}
 .stage[data-view=side] .stage-front,.stage[data-view=front] .stage-side{display:none}
 .view-toggle{position:absolute;top:0;right:2px;z-index:1;display:flex;align-items:center;height:44px;padding:0 2px;border:0;border-radius:22px;background:none;font-size:.75rem;font-weight:700;line-height:1}
@@ -111,14 +111,14 @@ summary{cursor:pointer;min-height:44px;padding:.5rem 0;font-weight:700}
 /* The doors the current key opens (one line under the diagram). */
 /* The status area keeps its height while its text changes. */
 .status{padding:.9rem 1rem;border-left:4px solid var(--accent);background:var(--soft);border-radius:0 9px 9px 0;display:grid;gap:.25rem}
-.status-fixed{--lines:11;display:block;min-height:calc(var(--lines)*1.45em + .7rem);padding:.35rem .6rem;font-size:.8125rem;line-height:1.45}
+.status-fixed{--lines:12;display:block;min-height:calc(var(--lines)*1.45em + .7rem);padding:.35rem .6rem;font-size:.8125rem;line-height:1.45}
 :lang(ja) .status-fixed{--lines:11}
 .status-fixed strong{display:block;font-size:1em}
 .status-head{display:flex;align-items:flex-start;justify-content:space-between;gap:.5rem}
 .custom-key{flex:0 0 auto;padding:0 .5em;border-radius:999px;background:var(--surface);color:var(--text);font-size:.75rem;font-weight:700;line-height:1.5;font-variant-numeric:tabular-nums}
 .aha{margin-top:.2rem}
 .aha-label{display:inline-block;margin-right:.4em;padding:0 .4em;border-radius:4px;background:var(--accent);color:var(--on-accent);font-size:.75rem;line-height:1.5}
-@media(min-width:390px){.status-fixed{--lines:9}:lang(ja) .status-fixed{--lines:9}}
+@media(min-width:390px){.status-fixed{--lines:10}:lang(ja) .status-fixed{--lines:9}}
 @media(min-width:600px){.status-fixed,:lang(ja) .status-fixed{--lines:7;font-size:.875rem}}
 @media(min-width:1024px){.status-fixed,:lang(ja) .status-fixed{--lines:5}}
 .actions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.5rem}
@@ -294,3 +294,11 @@ button[aria-pressed=true],button[aria-selected=true],button[role=radio][aria-che
 @media(hover:hover){button.quiz-option[aria-disabled=true]:not([aria-pressed=true]):hover{background:var(--surface)}}
 @media(forced-colors:active){.quiz-option[data-mark=wrong]{border-style:dashed}}
 .key-card-note{font-size:.6875rem;color:var(--muted)}.key-next{font-weight:700;color:var(--text)}.stack-frame{max-width:420px;border:1px solid var(--border);border-radius:10px;background:#fff;overflow:hidden}.stack-svg{width:100%;height:auto}
+
+.notice{padding:.45rem .7rem;border-left:4px solid var(--warn);background:var(--warn-soft);font-weight:700;font-size:.875rem}
+.card-note{display:block;margin-top:.3rem;font-weight:700}
+.answer[data-mark=wrong],.answer-row button[data-mark=wrong]{border:2px solid var(--warn);color:var(--warn);background:var(--surface)}
+.answer-row button[data-mark=wrong]::before{content:"× "}
+.answer-row button[data-mark=right]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.answer-row button[data-mark=right]::before{content:"○ "}
+.map-row-label[data-hl=true],.map-col-label[data-hl=true]{background:var(--text);color:var(--surface);border-radius:3px;font-weight:700}
