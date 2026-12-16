@@ -291,6 +291,9 @@ test('Pin pictures: the names "upper", "lower", "housing", and "plug" touch neit
     const cases = [];
     for (const lock of ['101', '102', '103', '201', '202', '203', 'entrance']) for (const [cuts, insertion] of [[C.GMK, 0], [C.parseCuts('33115'), 1], [C.parseCuts('11115'), 1], [C.parseCuts('55511'), 1], [C.GMK, 1]]) cases.push({ lock, cuts, insertion });
     for (const sets of pairSets) for (const [cuts, insertion] of [[[3, 3, 1, 1, 5], 1], [[1, 2, 1, 1, 5], 1], [C.GMK, 0]]) cases.push({ sets, cuts, insertion });
+    // Pins lifted by hand, pin 1 at every half step and at each cut height (lined up).
+    for (const lock of ['101', '201', 'entrance']) for (let v = 0; v <= 5; v += 0.5) cases.push({ lock, cuts: C.GMK, insertion: 0, lifts: [v, 0, 0, 0, 0] });
+    for (const sets of pairSets) for (let v = 0; v <= 5; v += 0.5) cases.push({ sets, cuts: C.GMK, insertion: 0, lifts: [v, v, 0, 0, 0] });
     for (const c of cases) {
       const svg = picture(Object.assign({ lang, labelScale }, c));
       const shearLine = svg.all().find(n => n.attrs['data-part'] === 'shear-line-guide');
@@ -299,7 +302,13 @@ test('Pin pictures: the names "upper", "lower", "housing", and "plug" touch neit
       const boxes = names.map(n => textBox(n, lang === 'en'));
       const marks = marksOf(svg).map(m => [Number(m.attrs.x1), Number(m.attrs.y1) - 1.25, Number(m.attrs.x2), Number(m.attrs.y1) + 1.25]);
       const chambers = svg.all().filter(n => n.attrs['data-part'] === 'pins-chamber').map(r => [Number(r.attrs.x), Number(r.attrs.y), Number(r.attrs.x) + Number(r.attrs.width), Number(r.attrs.y) + Number(r.attrs.height)]);
-      const where = lang + ' ' + labelScale + ' ' + JSON.stringify(c.lock || c.sets[1]) + ' ' + c.cuts.join('') + ' ' + c.insertion;
+      const where = lang + ' ' + labelScale + ' ' + JSON.stringify(c.lock || c.sets[1]) + ' ' + c.cuts.join('') + ' ' + c.insertion + ' ' + (c.lifts || '');
+      // The names move with their marks: each stays near the mark it names.
+      for (const nm of namesOf(svg)) {
+        const s = Number(nm.attrs['font-size']), mid = Number(nm.attrs.y) - 0.33 * s, markY = Number(nm.attrs['data-mark-y']);
+        assert.ok(marksOf(svg).some(m => m.attrs['data-pin'] === '1' && Math.abs(Number(m.attrs.y1) - markY) < 0.01), where + ' mark of ' + nm.textContent);
+        assert.ok(Math.abs(mid - markY) <= 2.2 * s, where + ' ' + nm.textContent + ' far from its mark');
+      }
       boxes.forEach((b, i) => {
         assert.ok(!hit(b, shear), where + ' ' + names[i].textContent + ' on the shear line');
         marks.forEach(m => assert.ok(!hit(b, m), where + ' ' + names[i].textContent + ' on a mark'));

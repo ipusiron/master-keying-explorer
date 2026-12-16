@@ -25,7 +25,8 @@
       ] },
       { title: 'タブの使い方', items: [
         '鍵で開ける（狭い画面のタブでは「鍵」）：最初は、101の錠前に全館の鍵を差した所から始まります。1で差す鍵をカードで選び、2で中を見る扉を建物の図で押すと、鍵がその錠前に入ります。鍵は全館の鍵・階の鍵・部屋の鍵・ほかの人の鍵の順に試し、最後に入口の扉を押してください。扉はTabキーで選び、EnterキーかSpaceキーで押せます。図の番号の丸を押すと、そのピンを正面から見た図になります。',
-        '鍵と扉（タブの「扉」）：手順1から順に押します。手順2では、鍵をなくしたときに組み直す部屋の錠前の数を先に答え、そのあとで作り直す鍵の数と、客・清掃係・支配人の3本の比べを見ます。',
+        '鍵と扉（タブの「扉」）：手順1から順に押します。手順2では、鍵をなくしたときに組み直す部屋の錠前の数を先に答え、そのあとで作り直す鍵の数と、客・清掃係・支配人の3本の比べを見ます。手順4の答えのあとは、「枚数で分ける」（棒グラフと鍵の札）と「地図で見る」を切り替えられます。地図のますに合わせるか押すと、その鍵で開く扉が吹き出しに出ます。',
+        'ピンを手で動かす：「鍵と扉」と「鍵違いを数える」のピンの図では、ピンをつまんで上下に動かせます（矢印キーでも）。切れ目がシアラインに来た所で止まり、どの切れ目でもそろうことを確かめられます。「元に戻す」で元の図に戻ります。',
         '鍵違いを数える（タブの「数える」）：手順1から5のボタンを順に押すと、マスターキーを設けたときに部屋の鍵に使える鍵山の高さの組み合わせが減る理由と、よい点・困る点が出ます。',
         '座学と確認問題（タブの「座学」「問題」）：座学のカードで仕組みと弱点を読み、確認問題で確かめます。まちがえた問題からは、答えが書いてあるカードへ移れます。'
       ] },
@@ -52,7 +53,8 @@
       ] },
       { title: 'How to use the tabs', items: [
         '“Open with a key” (the “Key” tab on a narrow screen): it starts with the building key in the lock of room 101. Choose a key card in step 1, then press a door in the building picture in step 2, and the key goes into that lock. Try the keys in order (building key, floor key, room key, someone else’s key), and press the entrance door last. You can reach a door with the Tab key and press it with Enter or Space. Select a numbered circle to see that pin from the front.',
-        '“Keys and doors” (the “Doors” tab): press the steps in order from step 1. In step 2, first answer how many room locks to rekey when the key is lost; then see how many keys must be made again, and the guest’s, cleaner’s, and manager’s keys compared.',
+        '“Keys and doors” (the “Doors” tab): press the steps in order from step 1. In step 2, first answer how many room locks to rekey when the key is lost; then see how many keys must be made again, and the guest’s, cleaner’s, and manager’s keys compared. After answering step 4, switch between “By number of doors” (bars and key tags) and “See the map.” Point at or press a cell of the map, and a bubble shows the doors that key opens.',
+        'Moving pins by hand: in the pin pictures of “Keys and doors” and “Count the keys,” pick up a pin and move it up or down (or use the arrow keys). It stops where a break reaches the shear line, so you can see that any of its breaks can line up. “Put back” returns the picture.',
         '“Count the keys” (the “Count” tab): press the buttons of steps 1 to 5 in order to see why setting up master keys leaves fewer cuts for room keys, and what is good and bad about it.',
         '“Learn” and “Quiz” (the “Learn” and “Quiz” tabs): read how the system works and where it is weak on the cards, then check it with the questions. From a question you got wrong, you can go to the card with the answer.'
       ] },

@@ -245,11 +245,13 @@
         const splits = pin.parts.slice(0, -1).map(function (p) { return Y(p.top); });
         splits.forEach(function (y, t) { line(svg, x + 13, y, x + 24, y, { stroke: C.text, 'stroke-width': 2.5, 'pointer-events': 'none', 'data-part': 'split-mark', 'data-pin': i + 1 }); });
         if (i === 0 && splits.length === 2) {
-          // Each name goes as near its mark as it can without touching the
-          // shear line or the other name. The box of a glyph reaches about
-          // 1.1 fs above its baseline and 0.45 fs below it.
-          const fs = 20 * LS, shear = Y(core.H), GAP = 4;
+          // Each name sits right of its mark and moves with it as the pin
+          // moves. Where that would touch the shear line or the other name, it
+          // steps aside, and a short leader joins it to its mark. The box of a
+          // glyph reaches about 1.1 fs above its baseline and 0.45 fs below it.
+          const fs = 20 * LS, shear = Y(core.H), GAP = 4, NX = x + 31;
           const box = function (b) { return [b - 1.1 * fs, b + 0.45 * fs]; };
+          const beside = function (y) { return y + 0.33 * fs; };
           const clear = function (b, other) {
             const r = box(b);
             if (r[1] > shear - 1 - GAP && r[0] < shear + 1 + GAP) return false;
@@ -257,21 +259,26 @@
             if (other !== null) { const o = box(other); if (r[1] > o[0] - GAP && r[0] < o[1] + GAP) return false; }
             return true;
           };
-          const place = function (want, other, keepAbove) {
-            for (let d = 0; d <= 120; d += 1) for (const b of [want - d, want + d]) {
-              if (keepAbove !== null && (keepAbove ? b > other - 1.55 * fs : b < other + 1.55 * fs)) continue;
+          const place = function (want, other, below) {
+            for (let d = 0; d <= 120; d += 0.5) for (const b of [want - d, want + d]) {
+              if (other !== null && (below ? b < other + 1.55 * fs : b > other - 1.55 * fs)) continue;
               if (clear(b, other)) return b;
             }
             return want;
           };
-          const upperAt = place(splits[1] - 3, null, null);
-          const lowerAt = place(splits[0] + 3 + 1.1 * fs, upperAt, false);
-          // A rim of the color behind the name lifts it off the picture.
-          const name = function (b, words) {
-            text(svg, x + 27, b, words, { 'font-size': fs, 'font-weight': 700, 'pointer-events': 'none', 'data-part': 'split-name', stroke: b < shear ? C.housing : C.plug, 'stroke-width': 4, 'stroke-linejoin': 'round', 'paint-order': 'stroke' });
+          // Try the upper name first and the lower name first; keep the closer pair.
+          const a1 = place(beside(splits[1]), null, false), a2 = place(beside(splits[0]), a1, true);
+          const b2 = place(beside(splits[0]), null, true), b1 = place(beside(splits[1]), b2, false);
+          const cost = function (u, l) { return Math.abs(u - beside(splits[1])) + Math.abs(l - beside(splits[0])); };
+          const pair = cost(a1, a2) <= cost(b1, b2) ? [a1, a2] : [b1, b2];
+          const name = function (b, markY, words) {
+            const mid = b - 0.33 * fs;
+            if (Math.abs(mid - markY) > 2) line(svg, x + 24, markY, NX - 2, mid, { stroke: C.text, 'stroke-width': 1.5, 'pointer-events': 'none', 'data-part': 'split-leader' });
+            // A rim of the color behind the name lifts it off the picture.
+            text(svg, NX, b, words, { 'font-size': fs, 'font-weight': 700, 'pointer-events': 'none', 'data-part': 'split-name', 'data-mark-y': n(markY), stroke: b < shear ? C.housing : C.plug, 'stroke-width': 4, 'stroke-linejoin': 'round', 'paint-order': 'stroke' });
           };
-          name(upperAt, en ? 'U' : '上');
-          name(lowerAt, en ? 'L' : '下');
+          name(pair[0], splits[1], en ? 'U' : '上');
+          name(pair[1], splits[0], en ? 'L' : '下');
         }
       }
       text(target, x, 367 + 8 * LS, String(i + 1), { 'text-anchor': 'middle', 'font-size': LABEL * LS, 'font-weight': 700, fill: ok ? '#ffffff' : blocked ? C.blocked : C.text });

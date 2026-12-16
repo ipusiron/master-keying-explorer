@@ -150,3 +150,15 @@ test('The map: a bubble by a cell says the key, the doors, and the pins, and sta
   assert.match(app, /x = clamp\(cx - w \/ 2, 2, Math\.max\(2, W - w - 2\)\)/);
   assert.match(css, /\.map-tip\{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:4\}/);
 });
+
+test('The help tells about moving pins by hand, the two ways in step 4, and the bubble on the map', () => {
+  globalThis.MasterContent = undefined;
+  const T = require('../content.js');
+  const items = lang => T.help(lang).flatMap(s => s.items).join('\n');
+  assert.match(items('ja'), /ピンをつまんで上下に動かせます（矢印キーでも）/);
+  assert.match(items('ja'), /「枚数で分ける」（棒グラフと鍵の札）と「地図で見る」を切り替えられます/);
+  assert.match(items('ja'), /地図のますに合わせるか押すと、その鍵で開く扉が吹き出しに出ます/);
+  assert.match(items('en'), /pick up a pin and move it up or down/);
+  assert.match(items('en'), /“By number of doors” \(bars and key tags\) and “See the map\.”/);
+  assert.match(items('en'), /a bubble shows the doors that key opens/);
+});
