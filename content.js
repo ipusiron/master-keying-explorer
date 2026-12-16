@@ -16,7 +16,7 @@
       ] },
       { title: '言葉', items: [
         'チェンジキー：1つの部屋だけを開ける鍵。このツールでは「部屋の鍵（客）」と呼びます。',
-        'マスターキー：いくつかの錠前をまとめて開ける鍵。このツールでは、1つの階を開ける「階の鍵（清掃係）」と、全部を開ける「全館の鍵（支配人）」の2段です。',
+        'マスターキー：いくつかの錠前をまとめて開ける鍵。このツールでは、1つの階を開ける「階の鍵（清掃係）」と、全部を開ける「全館の鍵（支配人）」の2階層です。',
         'マスターピン：下ピンと上ピンの間に挟む短いピン。ピンの切れ目が2か所になり、鍵山の高さが違う2通りの鍵でそろうようになります。',
         'シアライン：内筒と外筒の境の線。5本のピンのどれも、切れ目がこの線にそろうと内筒が回ります。',
         '意図しない鍵：だれにも配っていないのに、ある扉を開けてしまう鍵。',
@@ -81,7 +81,7 @@
         ['1組のピン（下から順に）', ['部品', '役目'], [['下ピン', '鍵に触れる'], ['マスターピン', '2つめの|切れ目を作る'], ['上ピン', 'バネに押され、|内筒を止める']]], ''],
       ['鍵山が低いか高いかで、|そろう切れ目が替わる', 'stacks:pair', [
         '鍵山が低い（数字が小さい）鍵では、下ピンが低い所にとどまるので、下ピンとマスターピンを合わせた高さで、ちょうど上の切れ目（マスターピンと上ピンの間）がシアラインに来ます。',
-        '鍵山が高い鍵では、ピンが押し上げられ、下の切れ目（下ピンとマスターピンの間）がシアラインに来ます。鍵山の高さが1と3以外（2・4・5）の鍵では、どの切れ目もそろいません。'], '101の1番に、鍵山の高さが1の鍵と3の鍵を差した図。1では上の切れ目、3では下の切れ目がシアラインにそろう',
+        '鍵山が高い鍵では、ピンが押し上げられ、下の切れ目（下ピンとマスターピンの間）がシアラインに来ます。この101の1番では、鍵山の高さが1と3以外（2・4・5）の鍵だと、どの切れ目もそろいません。'], '101の1番に、鍵山の高さが1の鍵と3の鍵を差した図。1では上の切れ目、3では下の切れ目がシアラインにそろう',
         ['この模型の|101の錠前の1番', ['鍵山の高さ', 'そろう切れ目'], [['1（客の鍵）', 'マスターピンと|上ピンの間'], ['3（全館の鍵）', '下ピンと|マスターピンの間'], ['2・4・5', 'そろわない']]], '図の左は鍵山の高さが1、右は3の鍵を差した所です（どちらも101の1番と同じピン）。'],
       ['1つの錠前は|32通りの鍵で開く', '', [
         '5本のピンは、それぞれ別々にそろうかどうかが決まります。',
@@ -93,8 +93,8 @@
         'グランドマスターキーは、別々のマスターキーで開く2つ以上の群を開けます。さらに上に、グレートグランドマスターキーを置く仕組みもあります。'], '',
         ['この模型での名前', ['名前', '開ける範囲', 'この模型'], [['チェンジキー', '1つの錠前', '部屋の鍵（客）'], ['マスターキー', '錠前の1群', '階の鍵（清掃係）'], ['グランドマスターキー', '2つ以上の群', '全館の鍵（支配人）']]],
         '名前の定義は、錠前の業界の辞書（LIST Council）によります。このホテルの例では、階の鍵をサブマスターキー、全館の鍵をグランドマスターキーとも呼びます（『ハッカーの学校 鍵開けの教科書』）。'],
-      ['段を重ねる|2つの作り方', '', [
-        '1つは、ピンの組に切れ目を3か所以上作り、上の段の鍵でもそろうようにする方法です。',
+      ['階層を|重ねる|2つの作り方', '', [
+        '1つは、ピンの組に切れ目を3か所以上作り、上の階層の鍵でもそろうようにする方法です。',
         'もう1つは、群ごとに鍵穴の形（キーウェイ）を変え、いちばん上の鍵だけを、どの鍵穴にも入る形にする方法です。'], '',
         ['作り方', ['方法', '仕組み'], [['切れ目を|増やす', '1組のピンに|切れ目を|3か所以上作る'], ['鍵穴の形で|分ける', '群ごとに|鍵穴の形を変える']]],
         '2つの方法は、Blaze（2003）が挙げています。この模型の入口は、切れ目を増やす方法です。'],
@@ -123,7 +123,7 @@
       ['配っていない鍵でも|開く', 'building:33115', [
         '33115は、だれにも配っていない鍵ですが、101と201の両方を開けます。',
         '1・2番の3は全館の鍵と同じ鍵山の高さで、3〜5番の115は101と201の客の鍵と同じだからです（{04}）。'], '33115で、101・201・入口が開いている建物の図',
-        ['この模型の|3,125通りの内訳', ['部屋の扉', '鍵の数'], [['1枚も開けない', '2,992'], ['1枚', '90'], ['2枚以上', '43（配っていないのは40）']]], ''],
+        ['この模型の|3,125通りの内訳', ['部屋の扉', '鍵の数'], [['1枚も開けない', '2,992'], ['1枚', '90'], ['2枚以上', '43（配っていないのは40）']]], 'この表は2か4を含む鍵も入れた3,125通りを数えています。「鍵と扉」の手順4は1・3・5だけの243通りを数えるので、1枚も開けない鍵は110通りになります。'],
       // 弱点と対策
       ['意図しない鍵が|出やすくなる', '', [
         'マスターピンでピンごとにそろう位置が増えると、組んだ人が考えていない鍵でも開きやすくなります。',
@@ -145,8 +145,8 @@
         ['公開をめぐる|2つの考え', ['立場', '考え'], [['公開に反対', '弱点が|広まってしまう'], ['論文の著者', '知らせれば|使う人が選べ、|強い作りへ移る']]], '資料：Matt Blaze「Keep it secret, stupid!」。'],
       ['弱点への対策', '', [
         'マスターリングは、内筒のまわりに筒をもう1つ重ね、マスター用と部屋用のシアラインを別々にする仕組みです。偽の切れ目は、どの鍵にも使わない切れ目をピンに足し、割り出すときの手がかりをまぎらわしくする方法です。',
-        'ほかに手に入りにくい鍵の素材や鍵の管理もありますが、どの対策にも、効果が限られる条件や、代わりに困ることがあります。'], '',
-        ['対策と|代わりに困ること', ['対策', '仕組み', '代わりに|困ること'], [['マスターリング', 'マスター用と|部屋用の|シアラインを分ける', '限られた|条件でだけ|一部効果がある'], ['偽の切れ目', '使わない|切れ目を足し、|候補を増やす', '鍵違いの|数が減る'], ['手に入りにくい|鍵の素材', '合鍵を|作りにくくする', '効果は|限られる'], ['鍵の管理', '配った鍵を|記録し、|回収する', '人の手間が|かかる']]],
+        'ほかに手に入りにくい鍵の素材や鍵の管理もあります。偽の切れ目では鍵違いが減り、手に入りにくい素材は効果が限られるなど、対策ごとに代わりに困ることがあります。'], '',
+        ['対策と|代わりに困ること', ['対策', '仕組み', '代わりに|困ること'], [['マスターリング', 'マスター用と|部屋用の|シアラインを分ける', '資料には|書かれていない'], ['偽の切れ目', '使わない|切れ目を足し、|候補を増やす', '鍵違いの|数が減る'], ['手に入りにくい|鍵の素材', '合鍵を|作りにくくする', '効果は|限られる'], ['鍵の管理', '配った鍵を|記録し、|回収する', '人の手間が|かかる']]],
         '資料：Blaze（2003）、ASSA ABLOY（登録制の鍵の素材）。'],
       ['薄すぎる|マスターピンは避ける', '', [
         '1本のピンの2つの切れ目をそろえる鍵山の高さの差が1だと、マスターピンはとても薄くなります。薄いマスターピンは内筒と外筒のすき間にずれ込み、鍵が抜けなくなったり差せなくなったりするおそれがあります。',
@@ -154,9 +154,9 @@
         ['この模型の数え方', ['決まり', '部屋の鍵の数'], [['マスターなし', '5×5×5×5×5\u2060＝\u20603,125'], ['全館の鍵の|鍵山の高さ（3）を|使わない', '4×4×4×4×4\u2060＝\u20601,024'], ['差が1の|2と4も使わない', '2×2×2×2×2\u2060＝\u206032']]],
         '資料：IPUSIRON『ハッカーの学校 鍵開けの教科書』。'],
       ['実際の鍵違いは|さらに減る', '', [
-        '実際の鍵には、隣どうしの鍵山の深さの差に上限（MACS）があり、刻めない組み合わせが出ます。',
+        '実際の鍵には、隣どうしの鍵山の高さの差に上限があり、MACSと呼ばれます。上限を超える組み合わせは刻めません（鍵山が低いほど、刃への切り込みは深くなります）。',
         'ある記事は、4×4×4×4×4＝1,024通りのうち、約10%が使えないと書いています。'], '',
-        ['記事の数', ['条件', '数'], [['5か所、|各位置4通り', '4×4×4×4×4\u2060＝\u20601,024'], ['深さの差の|上限で|使えないもの', '約10%']]], '資料：Locksmith Ledger「Masterkeying by the Numbers」。この模型には、この上限を設けていません。'],
+        ['記事の数', ['条件', '数'], [['5か所、|各位置4通り', '4×4×4×4×4\u2060＝\u20601,024'], ['高さの差の|上限で|使えないもの', '約10%']]], '資料：Locksmith Ledger「Masterkeying by the Numbers」。この模型には、この上限を設けていません。'],
       // 情報セキュリティとの対応
       ['全館の鍵と|管理者のパスワード', '', [
         '全館の鍵は、情報システムの管理者（システム全体を設定できる人）のパスワードに似ています。',
@@ -190,7 +190,7 @@
         ['One pin stack, from the bottom', ['Part', 'What it does'], [['Key pin', 'Touches the key'], ['Master pin', 'Makes a second break'], ['Driver pin', 'Pushed by the spring, stops the plug']]], ''],
       ['A low or a high cut lines up a different break', 'stacks:pair', [
         'With a low cut (a small number), the key pin stays low, so the key pin and the master pin together just reach the shear line: the upper break (between the master pin and the driver pin) lines up.',
-        'With a high cut, the stack is pushed up, and the lower break (between the key pin and the master pin) comes to the shear line. With any cut but 1 and 3 (2, 4, or 5), no break lines up.'], 'Pin 1 of room 101 with cut 1 and with cut 3: the upper break lines up with cut 1, the lower break with cut 3',
+        'With a high cut, the stack is pushed up, and the lower break (between the key pin and the master pin) comes to the shear line. In this pin 1 of 101, with any cut but 1 and 3 (2, 4, or 5), no break lines up.'], 'Pin 1 of room 101 with cut 1 and with cut 3: the upper break lines up with cut 1, the lower break with cut 3',
         ['Pin 1 of the lock of room 101 in this model', ['Cut height', 'Break that lines up'], [['1 (guest’s key)', 'Master pin and driver pin'], ['3 (building key)', 'Key pin and master pin'], ['2, 4, or 5', 'None']]], 'In the picture, a key with cut height 1 is on the left and 3 on the right (both are pin 1 of 101).'],
       ['One lock opens with 32 keys', '', [
         'Each of the five pin stacks lines up or not on its own.',
@@ -231,7 +231,7 @@
       ['Keys nobody was given can open doors', 'building:33115', [
         'Nobody was given 33115, but it opens both 101 and 201.',
         'The 3s at pins 1 and 2 are the building key’s cuts, and the 115 at pins 3 to 5 matches the guest keys of both 101 and 201 (see {04}).'], 'The building with 33115: rooms 101 and 201 and the entrance are open',
-        ['The 3,125 keys of this model', ['Room doors', 'Keys'], [['None', '2,992'], ['1', '90'], ['2 or more', '43 (40 never handed out)']]], ''],
+        ['The 3,125 keys of this model', ['Room doors', 'Keys'], [['None', '2,992'], ['1', '90'], ['2 or more', '43 (40 never handed out)']]], 'This table counts all 3,125 keys, those with a 2 or a 4 too. Step 4 of “Keys and doors” counts only the 243 made of 1, 3, and 5, so 110 of them open no room.'],
       ['Unintended keys turn up more easily', '', [
         'When master pins give each pin more places to line up, keys the builder did not plan for open the lock more easily.',
         'In this model too, 40 of the keys that open two or more rooms were never handed out.'], '',
@@ -252,8 +252,8 @@
         ['Two views on publishing', ['Who', 'View'], [['Against publishing', 'The weakness would spread'], ['The author', 'People who know can choose, and makers move to stronger designs']]], 'Source: Matt Blaze, “Keep it secret, stupid!”'],
       ['Ways to deal with the weakness', '', [
         'A master ring puts one more ring around the plug, so the shear lines for master keys and for room keys are kept apart. False cuts are extra breaks no key uses, added to make the clues confusing for anyone working the master key out.',
-        'Hard-to-get key blanks and key control also help, but each measure works only under some conditions or brings its own trouble.'], '',
-        ['Measures and what they cost', ['Measure', 'How', 'What it costs'], [['Master ring', 'Separate shear lines for master keys and room keys', 'Helps only under limited conditions'], ['False cuts', 'Extra breaks that are not used', 'Fewer key differs'], ['Hard-to-get blanks', 'Copies are harder to make', 'Limited effect'], ['Key control', 'Record the keys handed out and get them back', 'Takes people’s time']]],
+        'Hard-to-get key blanks and key control also help. False cuts leave fewer key differs, and hard-to-get blanks help only so much: each measure has its own cost.'], '',
+        ['Measures and what they cost', ['Measure', 'How', 'What it costs'], [['Master ring', 'Separate shear lines for master keys and room keys', 'Not stated in the sources'], ['False cuts', 'Extra breaks that are not used', 'Fewer key differs'], ['Hard-to-get blanks', 'Copies are harder to make', 'Limited effect'], ['Key control', 'Record the keys handed out and get them back', 'Takes people’s time']]],
         'Sources: Blaze (2003), ASSA ABLOY (registered key blanks).'],
       ['Avoid master pins that are too thin', '', [
         'When two cuts that line up are only 1 apart, the master pin is very thin. A thin master pin can slip into the gap between the plug and the housing, so the key may get stuck or no longer go in.',
@@ -261,9 +261,9 @@
         ['How this model counts', ['Rule', 'Room keys'], [['No master', '5×5×5×5×5 = 3,125'], ['Without the building cut 3', '4×4×4×4×4 = 1,024'], ['Without 2 and 4, 1 away from 3', '2×2×2×2×2 = 32']]],
         'Source: IPUSIRON, Hacker no Gakko: Kagiake no Kyokasho.'],
       ['Real key differs drop further', '', [
-        'Real locks have a limit on how much two neighboring cuts may differ in depth (MACS), so some combinations cannot be cut.',
+        'Real keys have a limit on how much the heights of two neighboring cuts may differ, called MACS. Combinations over the limit cannot be cut (a lower cut is a deeper notch in the blade).',
         'One article writes that about 10% of 4×4×4×4×4 = 1,024 keys cannot be used.'], '',
-        ['Numbers in the article', ['Condition', 'Number'], [['Five places, four cuts each', '4×4×4×4×4 = 1,024'], ['Cannot be used because of the depth limit', 'About 10%']]], 'Source: Locksmith Ledger, “Masterkeying by the Numbers.” This model does not include this limit.'],
+        ['Numbers in the article', ['Condition', 'Number'], [['Five places, four cuts each', '4×4×4×4×4 = 1,024'], ['Cannot be used because of the height limit', 'About 10%']]], 'Source: Locksmith Ledger, “Masterkeying by the Numbers.” This model does not include this limit.'],
       ['The building key and the administrator’s password', '', [
         'The building key is like the password of the administrator (the person who can set up the whole system) of a computer system.',
         'One key opens everything, so losing it does the most harm.'], '',
@@ -287,7 +287,7 @@
   };
   // The groups of cards: name, a line about them, and how many cards.
   const groups = {
-    ja: [['作りと階層', '1つの錠前が2本以上の鍵で開く仕組みと、鍵の段の重ね方。', 8], ['鍵と扉と紛失', 'どの鍵がどの扉を開けるかと、なくしたときの手間。', 4],
+    ja: [['作りと階層', '1つの錠前が2本以上の鍵で開く仕組みと、鍵の階層の重ね方。', 8], ['鍵と扉と紛失', 'どの鍵がどの扉を開けるかと、なくしたときの手間。', 4],
       ['弱点と対策', 'マスターキーの仕組みが弱くなる所と、資料が挙げる対策。', 7], ['情報セキュリティとの対応', '鍵と扉の関係を、情報システムの権限にたとえる。', 3], ['使われる場面とほかの錠前', '', 2]],
     en: [['How it is built', 'How one lock opens with two or more keys, and how levels are added.', 8], ['Keys, doors, and losses', 'Which key opens which door, and the work after a loss.', 4],
       ['Weak points and measures', 'Where master keying makes a lock weaker, and the measures the sources name.', 7], ['Compared with information security', 'Keys and doors, compared with access in computer systems.', 3], ['Where they are used, and other locks', '', 2]]

@@ -169,7 +169,7 @@ test('The screens explain the numbers, the plug and housing, the entrance last, 
   // The tab names in the help come with the short names.
   for (const re of [/鍵で開ける（狭い画面のタブでは「鍵」）/, /鍵と扉（タブの「扉」）/, /鍵違いを数える（タブの「数える」）/]) assert.match(T.help('ja').map(s => s.items.join('')).join(''), re);
   // Card 03 says the other cuts line up nothing; cards 02 and 03 draw the pins.
-  assert.match(T.cards('ja')[2].paragraphs.join(''), /鍵山の高さが1と3以外（2・4・5）の鍵では、どの切れ目もそろいません/);
+  assert.match(T.cards('ja')[2].paragraphs.join(''), /この101の1番では、鍵山の高さが1と3以外（2・4・5）の鍵だと、どの切れ目もそろいません/);
   assert.deepEqual([T.cards('ja')[1].figure, T.cards('ja')[2].figure], ['stacks:one', 'stacks:pair']);
   // Short explanations of new words.
   const ja = allText('ja');

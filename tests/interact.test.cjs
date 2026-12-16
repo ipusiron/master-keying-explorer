@@ -52,11 +52,11 @@ test('Lifting by hand: a break reaches the shear line at each cut height of the 
   assert.equal(C.snapLift([1, 3], -9), C.REST_LIFT);
   assert.equal(C.LIFT_MAX, 5);
   // The sentence: the break that lined up, the cut height that holds it there, and the other break.
-  assert.match(app, /U\(who \+ '：' \+ breakName\(b\.fromTop, b\.breaks\) \+ 'がシアラインにそろいました' \+ drop \+ '。鍵山の高さ' \+ b\.cut \+ 'の鍵を差したときと同じ位置です。'/);
-  assert.match(app, /const drop = byHand \? U\('（手を離すとバネで戻ります）'/);
+  assert.match(app, /U\(who \+ '：' \+ breakName\(b\.fromTop, b\.breaks\) \+ 'がシアラインにそろいました' \+ drop \+ '。鍵山の高さ' \+ b\.cut \+ 'の鍵と同じ位置です。'/);
+  assert.match(app, /const drop = byHand \? U\('（離すと戻ります）'/);
   assert.match(app, /'は高さ' \+ o\.cut\)\.join\('、'\) \+ 'でそろいます。'/);
   // A pin with one break (a room lock in the two-pin picture): no missing number.
-  assert.match(app, /if \(!others\.length\) return head \+ U\('このピンは切れ目が1つなので、鍵山の高さ' \+ b\.cut \+ 'の鍵でだけそろいます。'/);
+  assert.match(app, /if \(!others\.length\) return head \+ U\('切れ目が1つなので、高さ' \+ b\.cut \+ 'でだけそろいます。'/);
   assert.match(app, /breaks === 1 \? U\('切れ目', 'the break'\)/);
   assert.match(app, /\[U\('上の切れ目', 'the upper break'\), U\('真ん中の切れ目', 'the middle break'\), U\('下の切れ目', 'the lower break'\)\]/);
 });
@@ -77,7 +77,7 @@ test('Lifting by hand: which pictures, the slider for each pin, the keys, and th
   assert.match(app, /'aria-valuemin': C\.REST_LIFT, 'aria-valuemax': C\.LIFT_MAX, 'aria-valuenow': heightText\(lifts\[i\]\)/);
   assert.match(app, /ArrowUp: Math\.floor\(now \+ 1e-9\) \+ 1/);
   assert.match(app, /Home: 0/);
-  assert.match(app, /U\('ピンをつまんで上下に動かせます（矢印キーでも）。'/);
+  assert.match(app, /U\('ピンをつまんで上下に動かせます（矢印キーでも）。離すとバネで戻ります。' \+ \(keyed\(id\) \? '持ち上げるあいだは、鍵を抜いた状態で見せます。' : ''\)/);
   assert.match(app, /liftLine\('pins101'\),\n\s+h\('div', \{ class: 'stack-frame pins-frame' \}, svgEl\('pins101'/);
   assert.match(app, /btn\(id \+ '-lift-reset', U\('元に戻す'/);
   // Mouse and touch with pointer events, and a finger on a pin does not scroll the page.
@@ -152,7 +152,12 @@ test('The map: a bubble by a cell says the key, the doors, and the pins, and sta
   assert.match(app, /U\('1・2番＝' \+ text\.slice\(0, 2\) \+ '、3番＝' \+ text\[2\] \+ '、4・5番＝' \+ text\.slice\(3\)/);
   assert.match(app, /k \? U\('（配った鍵：' \+ keyName\(k\.id\) \+ '）'/);
   // Shown on pointing, focus, and a press; Esc and a press outside hide it.
-  for (const ev of ['pointerover', 'focusin', 'focusout', 'pointerleave']) assert.match(app, new RegExp("grid\\.addEventListener\\('" + ev + "'"));
+  for (const ev of ['pointermove', 'focusin', 'focusout', 'pointerleave', 'pointerdown']) assert.match(app, new RegExp("grid\\.addEventListener\\('" + ev + "'"));
+  // Only when the pointer rests, never while scrolling, and a press closes it.
+  assert.match(app, /rest = setTimeout\(\(\) => \{ if \(c\.matches\(':hover'\)\) showTip\(c\); \}, 450\)/);
+  assert.match(app, /window\.addEventListener\('scroll', \(\) => \{ clearTimeout\(rest\); hideTip\(\); \}, \{ passive: true \}\)/);
+  assert.match(app, /render\(\); hideTip\(\);\n/);
+  assert.doesNotMatch(app, /grid\.addEventListener\('pointerover'/);
   assert.match(app, /document\.addEventListener\('keydown', e => \{ if \(e\.key === 'Escape'\) hideTip\(\); \}\)/);
   assert.match(app, /document\.addEventListener\('pointerdown', e => \{ if \(!grid\.contains\(e\.target\)\) hideTip\(\); \}\)/);
   // Not read twice: the cell already has its name.
@@ -201,7 +206,7 @@ test('Pins at rest, the two-pin pictures, all five lined up, and the table of st
   assert.ok(!svg.all().some(n => n.attrs['data-part'] === 'pin-number'));
   assert.deepEqual(svg.all().filter(n => n.attrs['data-part'] === 'pin-name').slice(0, 4).map(n => n.textContent), ['101の', '1番', 'その部屋の', '1番']);
   // All five lined up: one line with the key it matches and the door it opens.
-  assert.match(app, /U\('5本とも切れ目がシアラインにそろいました。鍵山の高さ' \+ text \+ 'の鍵を差したときと同じで、内筒が回ります（' \+ lockName\(lock\) \+ 'が開きます）。'/);
+  assert.match(app, /U\('5本とも切れ目がシアラインにそろいました。鍵山の高さ' \+ text \+ 'の鍵と同じで、内筒が回ります（' \+ lockName\(lock\) \+ 'が開きます）。'/);
   assert.ok(C.opens(C.parseCuts('31113'), '101'));
   // The table of step 3 marks the row of the pin moved and the cell of the break at the shear line.
   assert.match(app, /row\.dataset\.hl = String\(Boolean\(lifts\) && LIFT\.pins101\.moved === i\)/);
@@ -209,7 +214,7 @@ test('Pins at rest, the two-pin pictures, all five lined up, and the table of st
   assert.match(app, /\$\('cuts101-low-' \+ i\)\.dataset\.hl = String\(Boolean\(b\) && b\.fromTop === 1\)/);
   assert.match(css, /\.cuts-table td\[data-hl=true\]\{outline:3px solid var\(--accent\)/);
   // The line sits above the picture and keeps its room, so the picture does not move while a pin moves.
-  assert.match(css, /\.lift-line\{--ll:5;[^}]*min-height:calc\(var\(--ll\)\*1\.45em\)/);
+  assert.match(css, /\.lift-line\{--ll:4;[^}]*min-height:calc\(var\(--ll\)\*1\.45em\)/);
 });
 
 test('Step 4 and its table of cells, why a lost building key means nine keys, and quiz choices of even length', () => {
@@ -326,4 +331,44 @@ test('The table of cells shows the way to a key, and the formulas on the cards s
   const cells = T.cards('ja').filter(c => c.table).flatMap(c => c.table[2].flat()).filter(x => /×\d.*＝/.test(x));
   assert.ok(cells.length >= 4);
   for (const x of cells) assert.match(x, /\u2060＝\u2060/);
+});
+
+test('Smaller fixes: the card 02 window, card 03 names, row headings, marks for keys handed out, labels, thicker green lines, and wording', () => {
+  // Card 02 starts after pin 4: no part of its number or marks shows.
+  assert.match(app, /view: '806 70 256 330'/);
+  assert.ok(492 + C.POSITIONS[3] * 3 + 17 < 806 && 492 + C.POSITIONS[3] * 3 + 24 < 806);
+  // Card 03 names its pins by cut height.
+  assert.match(app, /'card-fig-03': \(\) => \[\{ lines: \[U\('鍵山1', 'Cut 1'\)\]/);
+  // No "ピンのピン" in the names of the sliders.
+  assert.match(app, /\(\/ピン\$\/\.test\(pinLabel\(id, i\)\) \? '' : 'のピン'\)/);
+  // A chosen row heading stays where the others are.
+  assert.match(css, /\.map-row-label\{[^}]*text-align:center/);
+  // One mark for keys handed out: a white dot with a thin ring, in the legend, on the tags, and in the cells.
+  for (const re of [/\.legend \.mk::before\{[^}]*border-radius:50%;background:#fff;box-shadow:0 0 0 1px #3d4b49/, /\.key-tag\[data-handed=true\]::before\{[^}]*border-radius:50%;background:#fff;box-shadow:0 0 0 1px #3d4b49/, /\.map-cell\[data-handed=true\]::after\{[^}]*border-radius:50%;background:#fff;box-shadow:0 0 0 1px #3d4b49/]) assert.match(css, re);
+  // Thicker green lines on narrow screens.
+  assert.match(css, /@media\(max-width:599px\)\{\.stage \[data-part=aligned-break\]\{stroke-width:7px\}\}/);
+  // A low cut and the upper break, in the Aha line.
+  assert.match(app, /鍵山が低い（数字が小さい）と、ピンが低い所にとどまるので、マスターピンの上の切れ目がシアラインに来ます。/);
+  // Step 2 wording.
+  assert.match(app, /その鍵山の高さを使っている鍵を作り直します。/);
+  assert.match(app, /差を2以上にする決まり（理由は「鍵違いを数える」の手順3）/);
+  // A card link in parentheses stays with them.
+  assert.match(app, /if \(m && m\[1\]\) out\.push\(h\('span', \{ class: 'nowrap' \}, '（', link, '）'\)\)/);
+  // Bars in two columns on wide screens.
+  assert.match(css, /#view4-bars-panel\{grid-template-columns:minmax\(0,1fr\) minmax\(0,1fr\);grid-template-areas:/);
+  globalThis.MasterContent = undefined;
+  const T = require('../content.js');
+  const ja = T.cards('ja').map(c => [c.title, ...c.paragraphs, c.note, c.table ? JSON.stringify(c.table) : ''].join('')).join('\n') + T.groups('ja').map(g => g.lead).join('') + T.help('ja').flatMap(s => s.items).join('');
+  // 段 is only the number of heights; the hierarchy is 階層.
+  for (const m of ja.matchAll(/.{0,6}段.{0,6}/g)) assert.match(m[0], /[0-9５]段|段は|段：/, m[0]);
+  assert.match(ja, /2階層です/);
+  // Card 12 tells why its count differs from step 4 of "Keys and doors" (from the core).
+  const flat = C.mapCells().flat();
+  assert.equal(flat.filter(c => c.rooms === 0).length, 110);
+  assert.equal(C.census().byRooms[0], 2992);
+  assert.match(ja, /1・3・5だけの243通りを数えるので、1枚も開けない鍵は110通りになります/);
+  // Card 17 says only what the sources say; card 19 writes MACS in words and uses height.
+  assert.doesNotMatch(ja, /限られた\|?条件でだけ/);
+  assert.match(ja, /隣どうしの鍵山の高さの差に上限があり、MACSと呼ばれます/);
+  assert.doesNotMatch(ja, /深さの差/);
 });
