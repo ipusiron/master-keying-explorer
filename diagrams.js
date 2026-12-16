@@ -362,7 +362,7 @@
     roof: 'var(--bldg-roof, #8b5a3c)', roofEdge: 'var(--bldg-roof-edge, #5e3a22)', wall: 'var(--bldg-wall, #f3e9da)',
     wallEdge: 'var(--bldg-edge, #8a7560)', window: 'var(--bldg-window, #cfe2ea)', windowEdge: 'var(--bldg-window-edge, #8a9da4)',
     inside: 'var(--bldg-inside, #343a3c)', closed: 'var(--bldg-closed, #b4bcbf)', closedEdge: 'var(--bldg-closed-edge, #5f6b70)',
-    text: 'var(--bldg-text, #172e36)', muted: 'var(--bldg-muted, #5b6866)', leaf: '#f2c14e', leafEdge: '#7d5f0e', pick: 'var(--bldg-pick, #087767)'
+    text: 'var(--bldg-text, #172e36)', muted: 'var(--bldg-muted, #5b6866)', leaf: '#f2c14e', leafEdge: '#7d5f0e', pick: 'var(--bldg-pick, #087767)', rekey: 'var(--bldg-rekey, #a94025)', note: 'var(--bldg-note, #8a5a12)'
   });
   const DOOR_X = Object.freeze({ entrance: 120, 101: 230, 102: 360, 103: 490, 201: 230, 202: 360, 203: 490 });
   const DOOR_W = 52, DOOR_H = 84, HIT_W = 106;
@@ -371,17 +371,20 @@
   function renderBuilding(svg, state) {
     const en = state.lang === 'en';
     const opened = state.opened || [];
+    // static: a picture only (no buttons). tags: { door: { text, kind } } puts
+    // a framed tag under a door: kind 'rekey' (red-brown) or 'note' (dashed).
+    const still = Boolean(state.static), tags = state.tags || {};
     const focused = svg.contains(document.activeElement) ? document.activeElement.getAttribute('data-door') : null;
     reset(svg, 620, 440, en ? 'Front of the hotel' : 'ホテルの正面の図',
       en ? 'Two floors: rooms 201 to 203 above, and the entrance and rooms 101 to 103 below. Open doors open with the current key.' : '2階に201〜203、1階に入口と101〜103があります。開いている扉は、いまの鍵で開く扉です。');
-    svg.setAttribute('role', 'group');
+    svg.setAttribute('role', still ? 'img' : 'group');
     svg.querySelector(':scope > rect').setAttribute('fill', 'transparent');
     el(svg, 'polygon', { points: '10,66 310,8 610,66', fill: B.roof, stroke: B.roofEdge, 'stroke-width': 3, 'stroke-linejoin': 'round' });
     text(svg, 310, 54, 'HOTEL', { 'font-size': 28, 'font-weight': 700, 'text-anchor': 'middle', fill: '#ffffff', 'letter-spacing': 2 });
     el(svg, 'rect', { x: 30, y: 64, width: 560, height: 368, fill: B.wall, stroke: B.wallEdge, 'stroke-width': 2.5 });
     line(svg, 30, 250, 590, 250, { stroke: B.wallEdge, 'stroke-width': 2.5 });
-    text(svg, 42, 96, en ? 'F2' : '2階', { 'font-size': 24, fill: B.muted });
-    text(svg, 42, 282, en ? 'F1' : '1階', { 'font-size': 24, fill: B.muted });
+    text(svg, 582, 98, en ? 'F2' : '2階', { 'font-size': 24, fill: B.muted, 'text-anchor': 'end' });
+    text(svg, 582, 284, en ? 'F1' : '1階', { 'font-size': 24, fill: B.muted, 'text-anchor': 'end' });
     [[125, 2], [295, 2], [425, 2], [555, 2], [555, 1]].forEach(function (w) {
       const y = FLOOR_TOP[w[1]] + 74;
       el(svg, 'rect', { x: w[0] - 20, y: y, width: 40, height: 40, fill: B.window, stroke: B.windowEdge, 'stroke-width': 2 });
@@ -393,12 +396,12 @@
       const wide = id === 'entrance';
       const w = wide ? 86 : DOOR_W, x0 = cx - w / 2, dTop = top + 48, dBottom = dTop + DOOR_H;
       const name = id === 'entrance' ? (en ? 'Entrance' : '入口') : id;
-      const g = el(svg, 'g', {
+      const g = still ? el(svg, 'g', { 'data-door': id, 'data-open': String(isOpen), 'data-tag': tags[id] ? tags[id].kind : 'none' }) : el(svg, 'g', {
         class: 'door-target', role: 'button', tabindex: 0, 'data-door': id, 'data-open': String(isOpen), 'aria-pressed': String(picked),
         'aria-label': en ? (id === 'entrance' ? 'Entrance door' : 'Door of room ' + id) + (isOpen ? ' (this key opens it)' : ' (this key does not open it)') + (picked ? ', lock shown' : '')
           : name + 'の扉' + (isOpen ? '（この鍵で開く）' : '（この鍵では開かない）') + (picked ? '、中を見ている錠前' : '')
       });
-      el(g, 'rect', { class: 'door-hit', x: cx - HIT_W / 2, y: top + 8, width: HIT_W, height: 178, rx: 8, fill: 'transparent', stroke: 'none', 'pointer-events': 'all' });
+      if (!still) el(g, 'rect', { class: 'door-hit', x: cx - HIT_W / 2, y: top + 8, width: HIT_W, height: 178, rx: 8, fill: 'transparent', stroke: 'none', 'pointer-events': 'all' });
       el(g, 'rect', { x: x0, y: dTop, width: w, height: DOOR_H, fill: isOpen ? B.inside : B.closed, stroke: isOpen ? B.inside : B.closedEdge, 'stroke-width': 2, 'data-part': 'doorway' });
       if (isOpen) {
         // The leaf swings out toward the viewer, so its free edge looks shorter.
@@ -420,8 +423,38 @@
         el(g, 'rect', { x: cx - tw / 2, y: dBottom + 8, width: tw, height: 32, rx: 6, fill: B.pick });
         text(g, cx, dBottom + 32, tag, { 'font-size': 24, 'font-weight': 700, 'text-anchor': 'middle', fill: 'var(--bldg-tag-text, #ffffff)' });
       }
+      const t = tags[id];
+      if (t && !picked) {
+        const rekey = t.kind === 'rekey', color = rekey ? B.rekey : B.note;
+        el(g, 'rect', { x: cx - (wide ? 52 : 38), y: top + 12, width: wide ? 104 : 76, height: dBottom - top - 6, rx: 8, fill: 'none', stroke: color, 'stroke-width': rekey ? 6 : 4, 'stroke-dasharray': rekey ? 'none' : '10 6', 'data-part': 'door-tag-frame' });
+        const fs = 21, tw = Math.round(t.text.length * fs * (en ? .58 : 1) + (en ? 14 : 12));
+        el(g, 'rect', { x: cx - tw / 2, y: dBottom + 8, width: tw, height: 30, rx: 6, fill: color });
+        text(g, cx, dBottom + 30, t.text, { 'font-size': fs, 'font-weight': 700, 'text-anchor': 'middle', fill: '#ffffff', 'data-part': 'door-tag' });
+      }
     });
     if (focused) { const again = svg.querySelector('[data-door="' + focused + '"]'); if (again) again.focus(); }
+  }
+  // Three keys side by side: how many room locks to rekey (red-brown) and how
+  // many keys to make again (gold) when each one is lost. The row of the
+  // current key is drawn strong; the others are pale. Both bars use the same
+  // scale (9 = every key), so they can be compared.
+  function renderLostBars(svg, state) {
+    const en = state.lang === 'en';
+    const rows = state.rows || [];
+    const ROW = 118, MAX = 9, X0 = 150, LEN = 380;
+    reset(svg, 620, ROW * rows.length + 8, en ? 'Rekeying needed for each lost key' : '鍵をなくしたときの手間を3本で比べた図',
+      rows.map(function (r) { return en ? r.name + ': ' + r.locks + ' room locks, ' + r.keys + ' keys' : r.name + '：錠前' + r.locks + 'つ、鍵' + r.keys + '本'; }).join(en ? '. ' : '。'));
+    rows.forEach(function (r, i) {
+      const y = 8 + i * ROW;
+      const g = el(svg, 'g', { opacity: r.current || !state.anyCurrent ? 1 : .42, 'data-row': i, 'data-current': String(Boolean(r.current)) });
+      if (r.current) el(g, 'rect', { x: 2, y: y - 4, width: 616, height: ROW - 8, rx: 10, fill: 'none', stroke: C.good, 'stroke-width': 4 });
+      text(g, 16, y + 28, r.name, { 'font-size': 26, 'font-weight': 700 });
+      [[r.locks, en ? 'Locks' : '錠前', '#a94025', '#6e2814', 40], [r.keys, en ? 'Keys' : '鍵', C.key, C.keyEdge, 74]].forEach(function (b) {
+        text(g, 16, y + b[4] + 22, b[1], { 'font-size': 24, fill: C.muted });
+        el(g, 'rect', { x: X0, y: y + b[4], width: n(LEN * b[0] / MAX), height: 28, rx: 4, fill: b[2], stroke: b[3], 'stroke-width': 1.5 });
+        text(g, X0 + LEN * b[0] / MAX + 10, y + b[4] + 23, String(b[0]), { 'font-size': 26, 'font-weight': 700 });
+      });
+    });
   }
   // A small key for the key cards.
   function renderKeyIcon(svg) {
@@ -434,7 +467,7 @@
     el(svg, 'circle', { cx: 9, cy: 13, r: 3, fill: 'var(--surface, #ffffff)', stroke: C.keyEdge, 'stroke-width': 1 });
   }
 
-  const api = { renderSide: renderSide, renderFront: renderFront, renderBuilding: renderBuilding, renderKeyIcon: renderKeyIcon, COLORS: C, VIEW: VIEW };
+  const api = { renderSide: renderSide, renderFront: renderFront, renderBuilding: renderBuilding, renderLostBars: renderLostBars, renderKeyIcon: renderKeyIcon, COLORS: C, VIEW: VIEW };
   if (typeof module === 'object' && module.exports) module.exports = api;
   root.MasterDiagrams = api;
 }(typeof globalThis === 'object' ? globalThis : this));

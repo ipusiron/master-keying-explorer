@@ -12,6 +12,11 @@
     ['learn', '座学', 'Learn', '座学', 'Learn'],
     ['quiz', '確認問題', 'Quiz', '問題', 'Quiz']
   ];
+  // The three keys of the "Keys and doors" tab, and the choices for the
+  // question in step 2: their numbers of room locks to rekey (worked out by
+  // the core), and 7, every door counting the entrance.
+  const STEP_KEYS = ['gmk', 'mk1', '101'];
+  const ANSWERS = [...new Set([...STEP_KEYS.map(id => C.lostKey(id).locks.length), C.LOCKS.length])].sort((a, b) => a - b);
   const read = (key, allowed, fallback) => {
     try { const v = localStorage.getItem(STORE + key); return allowed.includes(v) ? v : fallback; } catch (_) { return fallback; }
   };
@@ -192,9 +197,8 @@
         h('p', { class: 'small' }, U('図の中の番号の丸を押すと、そのピンを正面（鍵を入れる側）から見た図に替わります。マスターピンが内筒と一緒に回るか、外筒の側に残るかが見えます。', 'Select a numbered circle in the diagram to see that pin from the front (the side where the key goes in). You can see whether the master pin turns with the plug or stays in the housing.'))));
   }
 
-  const building = (id, cls) => h('div', { id, class: 'mini-building ' + (cls || ''), 'aria-hidden': 'true' },
-    ['2', '1'].map(f => [h('span', { class: 'floor-label floor-' + f }, U(f + '階', 'F' + f)), ...C.ROOMS.filter(r => r.floor === f).map(r => h('span', { class: 'door', 'data-door': r.id }, r.id))]),
-    h('span', { class: 'door door-entrance', 'data-door': C.ENTRANCE }, U('入口', 'Entrance')));
+  // The same building picture as in "Open with a key", as a picture only.
+  const building = id => h('div', { class: 'building-frame building-small' }, svgEl(id, 'building-svg'));
   const step = (n, title, ...body) => h('section', { class: 'step', 'aria-labelledby': 'step-title-' + n },
     h('h2', { class: 'step-head', id: 'step-title-' + n }, h('span', { class: 'step-badge' }, U('手順' + n, 'Step ' + n)), h('span', null, title)), ...body);
 
@@ -203,15 +207,21 @@
       h('div', { class: 'card flow steps' },
         h('p', { class: 'guide' }, U('この建物には、鍵が9本あります。鍵によって、開けられる扉の数が違います。手順1から順に押してください。', 'This building has nine keys. Each key opens a different number of doors. Press the steps in order from step 1.')),
         step(1, U('鍵を1本選ぶ', 'Choose one key'),
-          h('p', null, U('だれの鍵かを選んでください。選んだ鍵で開く扉が、建物の図で黄色になります。', 'Choose whose key it is. The doors it opens turn yellow in the building picture.')),
+          h('p', null, U('だれの鍵かを選んでください。選んだ鍵で開く扉が、建物の図で開きます。', 'Choose whose key it is. The doors it opens swing open in the building picture.')),
           h('div', { class: 'step1-keys' }, ['gmk', 'mk1', '101'].map(id => btn('step1-' + id, { '101': U('客の鍵|（101）', 'Guest’s key (101)'), mk1: U('清掃係の鍵|（1階）', 'Cleaner’s key (floor 1)'), gmk: U('支配人の鍵|（全館）', 'Manager’s key (building)') }[id], 'big-choice'))),
           h('div', { class: 'step-result-row' }, building('step1-building'), h('div', { id: 'step1-result', class: 'step-result', role: 'status' }))),
-        step(2, U('その鍵をなくしたら', 'If that key is lost'),
+        step(2, U('鍵をなくしたときの|手間を比べる', 'Compare the work when a key is lost'),
+          h('p', { class: 'step-aim' }, U('開けられる扉が多い鍵ほど、なくしたときに組み直す錠前と作り直す鍵が増えます。便利なマスターキーほど、なくすと困ります。', 'The more doors a key opens, the more locks must be rekeyed and the more keys must be made again when it is lost. The handier a master key is, the worse it is to lose it.')),
           h('p', { id: 'step2-text' }),
-          h('div', { class: 'answer-row', role: 'group', 'aria-labelledby': 'step2-q' }, h('span', { id: 'step2-q' }, U('組み直す錠前はいくつ？', 'How many locks must be rekeyed?')),
-            [1, 2, 4, 7].map(v => btn('answer-' + v, String(v), 'answer', { 'aria-describedby': 'step2-why' })), btn('answer-skip', U('答えずに見る', 'Just show me'), null, { 'aria-describedby': 'step2-why' })),
+          h('div', { class: 'answer-row', role: 'group', 'aria-labelledby': 'step2-q' }, h('span', { id: 'step2-q' }, U('組み直す部屋の錠前はいくつ？', 'How many room locks must be rekeyed?')),
+            ANSWERS.map(v => btn('answer-' + v, String(v), 'answer', { 'aria-describedby': 'step2-why' })), btn('answer-skip', U('答えずに見る', 'Just show me'), null, { 'aria-describedby': 'step2-why' })),
           h('p', { id: 'step2-why', class: 'why' }),
-          h('div', { class: 'step-result-row' }, building('step2-building'), h('div', { id: 'step2-result', class: 'step-result', role: 'status' }))),
+          h('div', { id: 'step2-result', class: 'step-result', role: 'status' }),
+          h('div', { id: 'step2-after', class: 'step2-after' },
+            h('div', { class: 'step-result-row' }, building('step2-building'), h('p', { id: 'step2-entrance', class: 'step-note' })),
+            h('h3', { class: 'bars-head' }, U('3本を比べる', 'The three keys compared')),
+            h('p', { class: 'small' }, U('赤茶の棒：組み直す部屋の錠前の数／金の棒：作り直す鍵の数', 'Red-brown bar: room locks to rekey / Gold bar: keys to make again')),
+            h('div', { class: 'bars-frame' }, svgEl('lost-bars', 'bars-svg')))),
         step(3, U('配っていない刻みでも開く', 'Keys never handed out can open doors'),
           h('p', null, U('101の扉は、客・清掃係・支配人の3本の鍵で開きます。でも、開く刻みはこの3本だけではありません。', 'The door of room 101 opens with three keys: the guest’s, the cleaner’s, and the manager’s. But these three are not the only keys that open it.')),
           h('div', { class: 'step-buttons' }, btn('try-unintended', U('配っていない刻みを1つ試す', 'Try a key nobody was given')), btn('send-to-key', U('この刻みを「鍵で開ける」で差してみる', 'Put this key in under “Open with a key”'), 'link-button')),
@@ -235,8 +245,9 @@
             h('span', { class: 'mk' }, U('白い点：配った9本', 'White dot: the nine keys handed out')))),
         details('doors-legend', 'doorsLegend', U('凡例（色と印）', 'Legend (colors and marks)'),
           h('div', { class: 'legend' },
-            h('span', { class: 'opens-mark' }, U('黄：選んだ鍵で開く扉', 'Yellow: door the chosen key opens')),
-            h('span', { class: 'rekey-mark' }, U('赤茶の枠：組み直す錠前', 'Red-brown frame: lock to rekey')),
+            h('span', { class: 'opens-mark' }, U('開いた扉（黄）：選んだ鍵で開く扉', 'Open door (yellow): opens with the chosen key')),
+            h('span', { class: 'rekey-mark' }, U('赤茶の枠と「組み直す」の札：組み直す錠前', 'Red-brown frame and “Rekey” tag: lock to rekey')),
+            h('span', { class: 'note-mark' }, U('点線の枠と「開いたまま」の札：なくした鍵で開いたままの入口', 'Dashed frame and “Stays open” tag: the entrance still opens with the lost key')),
             h('span', { class: 'table-dot' }, U('●：その鍵でその扉が開く', '●: that key opens that door'))))));
   }
 
@@ -334,7 +345,7 @@
     ['101', 'mk1', 'gmk'].forEach(id => $('step1-' + id).addEventListener('click', () => {
       state.step1 = id; state.answer = null; state.door = null; setCuts(C.keyById(id).cuts); render();
     }));
-    [1, 2, 4, 7, 'skip'].forEach(v => $('answer-' + v).addEventListener('click', () => { if (!state.step1) return; state.answer = v; render(); }));
+    [...ANSWERS, 'skip'].forEach(v => $('answer-' + v).addEventListener('click', () => { if (!state.step1) return; state.answer = v; render(); }));
     $('try-unintended').addEventListener('click', () => {
       const list = C.unintendedKeys();
       state.example = (state.example + 1) % list.length;
@@ -608,36 +619,49 @@
     };
   }
 
-  function paintBuilding(id, lit, rekey) {
-    $(id).querySelectorAll('[data-door]').forEach(d => {
-      d.dataset.lit = String(lit.includes(d.dataset.door));
-      d.dataset.rekey = String(Boolean(rekey) && rekey.includes(d.dataset.door));
-    });
+  // A building picture that only shows: open doors, and tags under doors.
+  function paintBuilding(id, opened, tags, label) {
+    D.renderBuilding($(id), { lang: state.lang, lock: null, opened, static: true, tags });
+    $(id).setAttribute('aria-label', label);
+    $(id).removeAttribute('aria-labelledby');
   }
+  const who = id => ({ '101': U('客の鍵', 'guest’s key'), mk1: U('清掃係の鍵', 'cleaner’s key'), gmk: U('支配人の鍵', 'manager’s key') })[id];
   function renderDoors() {
     // Step 1.
-    ['101', 'mk1', 'gmk'].forEach(id => $('step1-' + id).setAttribute('aria-pressed', String(state.step1 === id)));
+    STEP_KEYS.forEach(id => $('step1-' + id).setAttribute('aria-pressed', String(state.step1 === id)));
     const k1 = state.step1 && C.keyById(state.step1);
     const d1 = k1 ? C.doorsOpenedBy(k1.cuts) : [];
-    paintBuilding('step1-building', d1);
+    paintBuilding('step1-building', d1, {}, k1 ? U('建物の図。開いている扉：' + listJa(d1.map(lockName)), 'Building picture. Open doors: ' + listEn(d1.map(lockName))) : U('建物の図。扉はまだ全部閉じています', 'Building picture. Every door is still closed'));
     if (k1) fill('step1-result', h('b', null, U('開く扉：' + d1.length + '枚', 'Doors it opens: ' + d1.length)), U('（' + listJa(d1.map(lockName)) + '）', ' (' + listEn(d1.map(lockName)) + ')'), h('br'), h('span', { class: 'small' }, U('ほかの2本も押して、開く扉の数を比べてください。', 'Press the other two as well and compare the numbers of doors.')));
     else fill('step1-result', h('span', { class: 'small' }, U('鍵を選ぶと、ここに開く扉の数が出ます。', 'Choose a key, and the number of doors it opens appears here.')));
     // Step 2.
-    const who = { '101': U('客の鍵', 'guest’s key'), mk1: U('清掃係の鍵', 'cleaner’s key'), gmk: U('支配人の鍵', 'manager’s key') };
-    setText('step2-text', k1 ? U(who[state.step1] + 'をなくしました。拾った人も、さっきの' + d1.length + '枚を開けられます。安全にするには、開けられる錠前を組み直します。', 'The ' + who[state.step1] + ' is lost. Whoever finds it can open the same ' + d1.length + ' doors. To be safe, the locks it opens must be rekeyed.')
+    const roomsOf = id => C.doorsOpenedBy(C.keyById(id).cuts).filter(l => l !== C.ENTRANCE).length;
+    setText('step2-text', k1 ? U(who(state.step1) + 'をなくしたとします。拾った人は、手順1で開いた扉を開けられます。安全にするには、その錠前を組み直し、同じ刻みの鍵を作り直します。ここでは部屋の錠前だけを数えてください（入口は答えのあとで別に考えます）。', 'Say the ' + who(state.step1) + ' is lost. Whoever finds it can open the doors that opened in step 1. To be safe, those locks must be rekeyed, and the keys with the same cuts made again. Count the room locks only (the entrance is looked at apart, after the answer).')
       : U('手順1で鍵を選ぶと、その鍵をなくした場面になります。', 'Choose a key in step 1, and this step shows what happens if it is lost.'));
-    [1, 2, 4, 7, 'skip'].forEach(v => { const b = $('answer-' + v); b.setAttribute('aria-disabled', String(!k1)); b.setAttribute('aria-pressed', String(state.answer === v)); });
+    [...ANSWERS, 'skip'].forEach(v => { const b = $('answer-' + v); b.setAttribute('aria-disabled', String(!k1)); b.setAttribute('aria-pressed', String(state.answer === v)); });
     setText('step2-why', k1 ? '' : U('手順1で鍵を選ぶと答えられます。', 'Choose a key in step 1 to answer.'));
     const lost = k1 && C.lostKey(state.step1);
-    paintBuilding('step2-building', [], lost && state.answer !== null ? lost.locks : null);
-    if (lost && state.answer !== null) {
+    const answered = Boolean(lost) && state.answer !== null;
+    $('step2-after').hidden = !answered;
+    if (answered) {
       const n = lost.locks.length, right = state.answer === n;
+      const keys = lost.reissue.map(id => keyName(id));
       fill('step2-result',
         h('b', null, state.answer === 'skip' ? U('答え：' + n + 'つ', 'Answer: ' + n) : right ? U('正解：' + n + 'つ', 'Right: ' + n) : U('ちがいます。正解は' + n + 'つです', 'Not quite. The answer is ' + n)),
-        U('（' + listJa(lost.locks.map(lockName)) + '）。', ' (' + listEn(lost.locks.map(lockName)) + '). '),
-        U('配り直す鍵は' + lost.reissue.length + '本です。', lost.reissue.length + (lost.reissue.length === 1 ? ' key has' : ' keys have') + ' to be handed out again.'), h('br'),
-        h('span', { class: 'small' }, U('支配人の鍵なら7つ全部、清掃係の鍵ならその階と入口の4つ、客の鍵なら2つ（その部屋と入口）です。', 'The manager’s key means all 7, the cleaner’s key the 4 on that floor and the entrance, and the guest’s key 2 (the room and the entrance).')));
-    } else fill('step2-result', h('span', { class: 'small' }, k1 ? U('数を選ぶと、組み直す錠前が赤茶の枠で出ます。', 'Choose a number, and the locks to rekey get a red-brown frame.') : ''));
+        h('ul', { class: 'lost-list' },
+          h('li', null, h('b', null, U('組み直す錠前：' + n + 'つ', 'Locks to rekey: ' + n)), U('（' + listJa(lost.locks.map(lockName)) + '）', ' (' + listEn(lost.locks.map(lockName)) + ')')),
+          h('li', null, h('b', null, U('作り直す鍵：' + keys.length + '本', 'Keys to make again: ' + keys.length)), keys.length === C.KEYS.length ? U('（全部）', ' (all of them)') : U('（' + listJa(keys) + '）', ' (' + listEn(keys) + ')'))),
+        lost.keep.includes('gmk') && C.keyById(state.step1).kind === 'mk' ? h('p', { class: 'small' }, U('全館の鍵は、全館の刻みのままなので作り直しません。', 'The building key keeps its cuts, so it is not made again.')) : null,
+        h('p', { class: 'small' }, U('客の鍵なら' + roomsOf('101') + 'つ、清掃係の鍵なら' + roomsOf('mk1') + 'つ、支配人の鍵なら' + roomsOf('gmk') + 'つです。', 'The guest’s key means ' + roomsOf('101') + ', the cleaner’s key ' + roomsOf('mk1') + ', and the manager’s key ' + roomsOf('gmk') + '.')));
+      const tags = Object.fromEntries(lost.locks.map(l => [l, { text: U('組み直す', 'Rekey'), kind: 'rekey' }]));
+      if (lost.entranceStillOpens) tags[C.ENTRANCE] = { text: U('開いたまま', 'Stays open'), kind: 'note' };
+      paintBuilding('step2-building', C.doorsOpenedBy(C.keyById(state.step1).cuts), tags,
+        U('建物の図。組み直す錠前：' + listJa(lost.locks.map(lockName)) + (lost.entranceStillOpens ? '。入口は、なくした鍵で開いたまま' : ''), 'Building picture. Locks to rekey: ' + listEn(lost.locks.map(lockName)) + (lost.entranceStillOpens ? '. The entrance still opens with the lost key' : '')));
+      setText('step2-entrance', lost.entranceStillOpens
+        ? U('入口は、配った9本のどれでも開く作りです。入口を組み直しても、なくした1本だけを締め出すことはできません。締め出すには、全員の鍵を替えることになります。それまで入口は、なくした鍵で開いたままです。', 'The entrance is built to open with any of the nine keys handed out. Rekeying it cannot shut out just the one lost key; that would mean changing everyone’s key. Until then, the entrance still opens with the lost key.')
+        : U('入口は、配った9本のどれでも開く作りです。支配人の鍵をなくしたときは9本とも作り直すので、入口も組み直して締め出せます。', 'The entrance is built to open with any of the nine keys handed out. When the manager’s key is lost, all nine keys are made again, so the entrance can be rekeyed too and the lost key shut out.'));
+      D.renderLostBars($('lost-bars'), { lang: state.lang, anyCurrent: true, rows: ['101', 'mk1', 'gmk'].map(id => { const l = C.lostKey(id); return { name: cap(who(id)), locks: l.locks.length, keys: l.reissue.length, current: id === state.step1 }; }) });
+    } else fill('step2-result', h('span', { class: 'small' }, k1 ? U('数を選ぶと、組み直す錠前と作り直す鍵が出ます。', 'Choose a number, and the locks to rekey and the keys to make again appear.') : ''));
     // Step 3.
     setText('try-unintended', state.example < 0 ? U('配っていない刻みを1つ試す', 'Try a key nobody was given') : U('次の刻みを試す', 'Try the next one'));
     $('send-to-key').hidden = state.example < 0;

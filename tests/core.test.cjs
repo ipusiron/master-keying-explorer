@@ -87,12 +87,18 @@ test('the map: 9 rows by 27 columns of 1, 3, and 5; 110 open no room, 133 do; 2,
   assert.ok(off.every(k => C.doorsOpenedBy(k).length === 0));
 });
 
-test('a lost key: the locks to rekey and the keys to hand out again', () => {
-  assert.deepEqual(C.lostKey('101'), { key: '101', locks: ['101', 'entrance'], reissue: ['101'] });
-  assert.deepEqual(C.lostKey('mk1'), { key: 'mk1', locks: ['101', '102', '103', 'entrance'], reissue: ['mk1', '101', '102', '103'] });
+test('a lost key: the room locks to rekey (1, 3, 6) and the keys to make again (1, 4, 9); the entrance apart', () => {
+  const g101 = C.lostKey('101');
+  assert.deepEqual([g101.locks, g101.reissue, g101.entranceStillOpens], [['101'], ['101'], true]);
+  const mk = C.lostKey('mk1');
+  assert.deepEqual([mk.locks, mk.reissue, mk.entranceStillOpens], [['101', '102', '103'], ['mk1', '101', '102', '103'], true]);
+  // The GMK keeps its cuts when a floor key is lost.
+  assert.ok(mk.keep.includes('gmk'));
   const g = C.lostKey('gmk');
-  assert.equal(g.locks.length, 7);
-  assert.equal(g.reissue.length, 9);
+  assert.deepEqual([g.locks, g.reissue.length, g.keep, g.entranceStillOpens], [['101', '102', '103', '201', '202', '203'], 9, [], false]);
+  assert.deepEqual(['101', 'mk1', 'gmk'].map(id => [C.lostKey(id).locks.length, C.lostKey(id).reissue.length]), [[1, 1], [3, 4], [6, 9]]);
+  // The entrance is never counted: any key handed out still opens it.
+  for (const k of C.KEYS) assert.ok(!C.lostKey(k.id).locks.includes('entrance') && C.opens(k.cuts, 'entrance'));
   assert.throws(() => C.lostKey('nope'), RangeError);
 });
 

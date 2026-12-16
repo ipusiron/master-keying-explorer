@@ -87,3 +87,49 @@ test('the key tab picks a key first (step 1), then a door (step 2), and the door
   assert.match(css, /:root\[data-theme="dark"\] \.building-frame\{/);
   assert.match(css, /\.building-svg\{[^}]*forced-color-adjust:none/);
 });
+
+test('lost key in the building picture: room locks get a "rekey" tag, the entrance a note while it still opens', () => {
+  for (const id of ['101', 'mk1', 'gmk']) {
+    const lost = C.lostKey(id);
+    const tags = Object.fromEntries(lost.locks.map(l => [l, { text: '組み直す', kind: 'rekey' }]));
+    if (lost.entranceStillOpens) tags.entrance = { text: '開いたまま', kind: 'note' };
+    const svg = new Node('svg');
+    D.renderBuilding(svg, { lang: 'ja', lock: null, opened: C.doorsOpenedBy(C.keyById(id).cuts), static: true, tags });
+    const doors = Object.fromEntries(svg.all().filter(n => n.attrs['data-door']).map(g => [g.attrs['data-door'], g]));
+    assert.equal(svg.attrs.role, 'img');
+    for (const lock of C.LOCKS) {
+      const g = doors[lock];
+      // A picture only: no buttons inside.
+      assert.equal(g.attrs.role, undefined);
+      assert.equal(g.attrs.tabindex, undefined);
+      const want = lost.locks.includes(lock) ? 'rekey' : lock === 'entrance' && lost.entranceStillOpens ? 'note' : 'none';
+      assert.equal(g.attrs['data-tag'], want, id + ' ' + lock);
+      assert.equal(g.all().filter(n => n.attrs['data-part'] === 'door-tag').map(n => n.textContent).join(), want === 'rekey' ? '組み直す' : want === 'note' ? '開いたまま' : '');
+    }
+  }
+});
+
+test('the bars compare the three keys with the numbers from the core: locks 1, 3, 6 and keys 1, 4, 9', () => {
+  const svg = new Node('svg');
+  const rows = ['101', 'mk1', 'gmk'].map(id => ({ name: id, locks: C.lostKey(id).locks.length, keys: C.lostKey(id).reissue.length, current: id === 'mk1' }));
+  assert.deepEqual(rows.map(r => [r.locks, r.keys]), [[1, 1], [3, 4], [6, 9]]);
+  D.renderLostBars(svg, { lang: 'ja', anyCurrent: true, rows });
+  const groups = svg.all().filter(n => n.attrs['data-row'] !== undefined);
+  assert.deepEqual(groups.map(g => g.attrs['data-current']), ['false', 'true', 'false']);
+  assert.deepEqual(groups.map(g => g.attrs.opacity), ['0.42', '1', '0.42']);
+  // Bar lengths follow the numbers on one scale.
+  const widths = groups.map(g => g.childNodes.filter(n => n.tag === 'rect' && n.attrs.height === '28').map(r => Number(r.attrs.width)));
+  assert.ok(widths[0][0] < widths[1][0] && widths[1][0] < widths[2][0]);
+  assert.equal(widths[2][1], 380);
+});
+
+test('step 2 of "Keys and doors" states its aim first, and its choices come from the core', () => {
+  const app = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');
+  assert.match(app, /const ANSWERS = \[\.\.\.new Set\(\[\.\.\.STEP_KEYS\.map\(id => C\.lostKey\(id\)\.locks\.length\), C\.LOCKS\.length\]\)\]/);
+  const answers = [...new Set([...['gmk', 'mk1', '101'].map(id => C.lostKey(id).locks.length), C.LOCKS.length])].sort((a, b) => a - b);
+  assert.deepEqual(answers, [1, 3, 6, 7]);
+  const aim = app.indexOf("class: 'step-aim'"), question = app.indexOf("id: 'step2-q'");
+  assert.ok(aim > 0 && aim < question);
+  // No old counts that included the entrance.
+  assert.doesNotMatch(app, /\[1, 2, 4, 7/);
+});

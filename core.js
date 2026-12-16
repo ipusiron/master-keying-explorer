@@ -161,20 +161,23 @@
     return [first, ...found.filter(t => t !== first)];
   }
 
-  // A lost key: every lock it opens must be rekeyed, and the keys that use
-  // the changed cuts must be handed out again. A change key: its room (and
-  // the entrance it also opens), and only that key. An MK: the locks of its
-  // floor (and the entrance); its floor cuts change, so the MK and every
-  // change key of that floor. The GMK: every lock and every key.
+  // A lost key: the room locks it opens must be rekeyed, and the keys that
+  // use the changed cuts must be made again. A change key: its room, and only
+  // that key. An MK: the rooms of its floor; its floor cuts change, so the
+  // MK and every change key of that floor (the GMK keeps its cuts). The GMK:
+  // every room and every key.
+  // The entrance is counted apart: any of the nine keys opens it, so
+  // rekeying it cannot shut out one lost key unless every key is changed.
   function lostKey(id) {
     const key = keyById(id);
     if (!key) throw new RangeError('Unknown key: ' + id);
-    const locks = doorsOpenedBy(key.cuts);
+    const locks = doorsOpenedBy(key.cuts).filter(l => l !== ENTRANCE);
     let reissue;
     if (key.kind === 'gmk') reissue = KEYS.map(k => k.id);
     else if (key.kind === 'mk') reissue = KEYS.filter(k => k.floor === key.floor).map(k => k.id);
     else reissue = [key.id];
-    return { key: key.id, locks, reissue };
+    const everyKey = reissue.length === KEYS.length;
+    return { key: key.id, locks, reissue, keep: KEYS.filter(k => !reissue.includes(k.id)).map(k => k.id), entranceStillOpens: !everyKey };
   }
 
   // Counting keys (the "count" tab).
