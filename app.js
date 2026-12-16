@@ -38,7 +38,8 @@
     insertion: 1, angle: 0, phase: null, selected: 2, view: 'side', note: null,
     open: { legend: false, slow: false, edit: false, table: false, map: false, doorsLegend: false, countMore: false, countWords: false },
     step1: null, answer: null, example: -1, door: null, answer4: null,
-    countStep: null, floors: C.FLOOR_POSITIONS
+    // The count tab: which steps have been counted, and the places for the floor.
+    counted: [false, false, false], countLocks: false, floors: null
   };
   const DURATION = { in: { slow: 4000, normal: 1500, fast: 700 }, turn: { slow: 1600, normal: 800, fast: 400 } };
   const TURN = 35;
@@ -267,38 +268,38 @@
   }
 
   function countPanel() {
-    const big = (i, value, label) => h('button', { type: 'button', id: 'count-' + i, class: 'count-number', 'aria-pressed': 'false' }, h('span', { class: 'count-value' }, value), h('span', { class: 'count-label' }, label));
-    const arrow = () => h('span', { class: 'count-arrow', 'aria-hidden': 'true' }, '→');
-    const pros = (id) => h('div', { class: 'pros-cons' }, h('p', { class: 'pro' }, h('b', null, U('よい点', 'Good')), h('span', { id: id + '-pro' })), h('p', { class: 'con' }, h('b', null, U('困る点', 'Bad')), h('span', { id: id + '-con' })));
+    const pros = id => h('div', { class: 'pros-cons' }, h('p', { class: 'pro' }, h('b', null, U('よい点', 'Good')), h('span', { id: id + '-pro' })), h('p', { class: 'con' }, h('b', null, U('困る点', 'Bad')), h('span', { id: id + '-con' })));
+    const result = id => h('div', { id: id + '-result', class: 'count-result', role: 'status' }, h('p', { id: id + '-formula', class: 'count-formula' }), h('p', { id: id + '-sentence', class: 'count-sentence' }), pros(id));
     const lockBox = (id, title, value, formula, pro, con) => h('div', { class: 'lock-count', id }, h('p', { class: 'small' }, title), h('p', { class: 'lock-count-value' }, value), h('p', { class: 'small' }, formula),
       h('div', { class: 'pros-cons' }, h('p', { class: 'pro' }, h('b', null, U('よい点', 'Good')), h('span', null, pro)), h('p', { class: 'con' }, h('b', null, U('困る点', 'Bad')), h('span', null, con))));
+    const room = C.openingCount('101'), given = C.keysOpening('101').length;
     return h('section', { id: 'panel-count', class: 'panel', role: 'tabpanel', 'aria-labelledby': 'tab-count' },
-      h('div', { class: 'card flow count' },
-        h('section', { class: 'count-main' },
-          h('h2', { class: 'count-h' }, U('部屋の鍵は|何通り作れる？', 'How many room keys can be made?')),
-          h('p', { class: 'guide' }, U('マスターキーを入れるほど、部屋の鍵に使える刻みが減ります。数字を左から順に押してください。', 'The more master keys there are, the fewer cuts are left for room keys. Press the numbers from left to right.')),
-          h('div', { class: 'count-row' }, big(0, '3,125', U('マスターなし', 'No master key')), arrow(), big(1, '1,024', U('全館の鍵の|刻みを使わない', 'Without the building key’s cut')), arrow(), big(2, '32', U('差が1の刻みも|使わない', 'Without cuts 1 away either'))),
-          h('div', { id: 'count-explain', class: 'count-explain', role: 'status' }, h('p', { id: 'count-sentence', class: 'count-sentence' }), pros('count'))),
-        h('section', { class: 'count-sub' },
-          h('h3', null, U('階と部屋の分け方', 'Floors and rooms')),
-          h('div', { class: 'floors-row' }, h('span', { id: 'floors-label' }, U('階に使う本数', 'Pins for the floor')),
-            h('div', { class: 'floors-pick', role: 'radiogroup', 'aria-labelledby': 'floors-label' }, [1, 2, 3, 4].map(v => h('button', { type: 'button', role: 'radio', id: 'floors-' + v, 'aria-checked': 'false', tabindex: -1 }, String(v)))),
-            h('span', { id: 'floors-formula', class: 'floors-formula' })),
-          h('p', { id: 'floors-sentence', class: 'small' }), pros('floors')),
-        h('section', { class: 'count-sub' },
-          h('h3', null, U('1つの錠前は|何通りの刻みで開く？', 'How many keys open one lock?')),
-          h('div', { class: 'lock-counts' },
-            lockBox('count-room', U('部屋の錠前', 'A room lock'), U(C.openingCount('101') + '通り', String(C.openingCount('101'))), '2×2×2×2×2', U('3本の鍵で開けられる', 'Three keys can open it'), U('配っていない29通りでも開く', '29 keys nobody was given also open it')),
+      h('div', { class: 'card flow steps count' },
+        h('p', { class: 'guide' }, U('マスターキーを設けると、部屋の鍵に使える刻み（鍵違い）が減ります。なぜ減るのか、減ると何が困るのかを、上から順に見ていきます。', 'Setting up master keys reduces the cuts left for room keys (the key differs). Go from the top to see why they drop, and what goes wrong when they do.')),
+        step(1, U('鍵違いとは', 'What key differs are'),
+          h('p', null, U('鍵違いは、刻みの違う鍵を何通り作れるかの数です。この模型の鍵は5か所に刻みがあり、1か所の高さは1〜5の5段です。まず、マスターキーがない場合を数えます。', 'The key differs are how many keys with different cuts can be made. Each key in this model has five cuts, and each cut has five heights (steps), 1 to 5. First, count with no master key.')),
+          h('div', { class: 'step-buttons' }, btn('count-0', U('マスターキーなしで数える', 'Count with no master key'))), result('count0')),
+        step(2, U('支配人の鍵を設ける', 'Set up the manager’s key'),
+          h('p', null, U('全館の鍵（33333）で全部の部屋を開けるには、どの錠前のどのピンにも、刻み3でそろう切れ目を設けます。すると、3は部屋の鍵には使えなくなります。', 'For the building key (33333) to open every room, every pin of every lock gets a break that lines up with cut 3. Then 3 can no longer be used for room keys.')),
+          h('div', { class: 'step-buttons' }, btn('count-1', U('3を除いて数える', 'Count without 3'))), result('count1')),
+        step(3, U('薄すぎるマスターピンを避ける', 'Avoid master pins that are too thin'),
+          h('p', null, U('マスターピンの長さは、そろう2つの刻みの差です。差が1のマスターピンは薄くて壊れやすいので、3と差が1の2と4も、部屋の鍵には使いません。', 'A master pin is as long as the gap between the two cuts it serves. A master pin only 1 long is thin and breaks easily, so 2 and 4, which are 1 away from 3, are not used for room keys either.')),
+          h('div', { class: 'step-buttons' }, btn('count-2', U('2と4も除いて数える', 'Count without 2 and 4 too'))), result('count2')),
+        step(4, U('階と部屋に分ける', 'Split into floors and rooms'),
+          h('p', null, U('手順3の32通りを、階と部屋に割り振ります。5か所のうち何か所を階に使うかを選んでください（この建物は2か所）。', 'Share the 32 keys of step 3 between floors and rooms. Choose how many of the five places tell the floor (this building uses 2).')),
+          h('div', { class: 'floors-row' }, h('span', { id: 'floors-label' }, U('階に使う場所の数', 'Places for the floor')),
+            h('div', { class: 'floors-pick', role: 'radiogroup', 'aria-labelledby': 'floors-label' }, [1, 2, 3, 4].map(v => h('button', { type: 'button', role: 'radio', id: 'floors-' + v, 'aria-checked': 'false', tabindex: -1 }, String(v))))),
+          result('floors')),
+        step(5, U('1つの錠前が開く刻みの数', 'How many keys open one lock'),
+          h('p', null, U('今度は、1つの錠前を開けてしまう刻みの数を数えます。手順3の32は「部屋の鍵として配れる刻みの種類」で、ここで出る部屋の錠前の32は「1つの錠前を開ける刻みの数」です。同じ32でも意味が違います。', 'Now count how many keys open one lock. The 32 of step 3 is how many kinds of room keys can be handed out; the 32 for a room lock here is how many keys open one lock. The same number means two different things.')),
+          h('div', { class: 'step-buttons' }, btn('count-lock', U('錠前ごとに数える', 'Count for each lock'))),
+          h('div', { id: 'count-locks', class: 'lock-counts' },
+            lockBox('count-room', U('部屋の錠前', 'A room lock'), U(room + '通り', String(room)), '2×2×2×2×2', U(given + '本の鍵（客・清掃係・支配人）で開けられる', given + ' keys (guest, cleaner, manager) can open it'), U('配っていない' + (room - given) + '通りでも開く', (room - given) + ' keys nobody was given also open it')),
             lockBox('count-entrance', U('入口の錠前', 'The entrance lock'), U(C.openingCount(C.ENTRANCE) + '通り', String(C.openingCount(C.ENTRANCE))), '3×3×3×3×3', U('9本どれでも通れる', 'All nine keys get in'), U('合わない鍵やピッキングで開きやすい', 'Easier to open with a wrong key or by picking')))),
-        details('count-more', 'countMore', U('計算のくわしい説明', 'More about the calculation'),
-          h('ul', { class: 'reading' },
-            h('li', null, U('この模型の鍵は5か所に刻みがあり、1か所の高さは1〜5の5通りです。5を5回かけて、5×5×5×5×5＝3,125通りになります。', 'Each key in this model has five cuts, and each cut has five heights, 1 to 5. Multiplying 5 five times gives 5×5×5×5×5 = 3,125 keys.')),
-            h('li', null, U('部屋の錠前のピンには切れ目が2か所あり、全館の鍵の刻み（3）と部屋の鍵の刻みのどちらでもそろいます。5か所それぞれで2通りなので、2×2×2×2×2＝32通りの刻みで開きます。', 'Each pin of a room lock has two breaks, which line up with the building key’s cut (3) or the room key’s cut. Two choices at each of five places give 2×2×2×2×2 = 32 keys that open it.')),
-            h('li', null, U('入口の錠前は各ピンに切れ目が3か所あり、1・3・5のどれでもそろいます。3×3×3×3×3＝243通りの刻みで開きます。', 'Each pin of the entrance lock has three breaks, so 1, 3, or 5 lines up. It opens with 3×3×3×3×3 = 243 keys.')))),
-        details('count-words', 'countWords', U('言葉の説明（段・鍵違い・チェンジキー）', 'Words (steps, key differs, change key)'),
+        h('p', { class: 'count-summary' }, h('b', null, U('まとめ：', 'In short: ')), U('マスターキーを設けるほど鍵は便利になりますが、作れる鍵違いが減り、1つの錠前を開けてしまう刻みが増えます。便利さと安全さは引き換えです。', 'The more master keys are set up, the handier the keys get, but fewer key differs can be made, and more keys open each lock. Convenience is traded for security.')),
+        details('count-words', 'countWords', U('言葉の説明（段・チェンジキー）', 'Words (steps, change key)'),
           h('ul', { class: 'reading' },
             h('li', null, U('段：刻みの高さの数。この模型は1〜5の5段です。', 'Steps: how many heights a cut can have. This model has five, 1 to 5.')),
-            h('li', null, U('鍵違い：違う刻みの鍵が何通り作れるか。', 'Key differs: how many keys with different cuts can be made.')),
             h('li', null, U('チェンジキー：1つの部屋だけを開ける鍵。このツールでは部屋の鍵と呼びます。', 'Change key: a key that opens one room only. This tool calls it the room key.'))))));
   }
 
@@ -377,13 +378,14 @@
     $('map-next').addEventListener('click', () => stepMap(1));
     buildTable(); buildMap();
     // Count tab.
-    [0, 1, 2].forEach(i => $('count-' + i).addEventListener('click', () => { state.countStep = i; render(); }));
+    [0, 1, 2].forEach(i => $('count-' + i).addEventListener('click', () => { state.counted[i] = true; render(); }));
+    $('count-lock').addEventListener('click', () => { state.countLocks = true; render(); });
     [1, 2, 3, 4].forEach((v, i, all) => {
       $('floors-' + v).addEventListener('click', () => { state.floors = v; render(); });
       $('floors-' + v).addEventListener('keydown', e => {
         const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
         if (!d) return;
-        e.preventDefault(); state.floors = all[(i + d + all.length) % all.length]; render(); $('floors-' + state.floors).focus();
+        e.preventDefault(); state.floors = all[((state.floors ? all.indexOf(state.floors) : i) + d + all.length) % all.length]; render(); $('floors-' + state.floors).focus();
       });
     });
   }
@@ -746,26 +748,30 @@
   }
 
   const COUNT_TEXT = () => [
-    { sentence: U('5×5×5×5×5＝3,125通り。1か所に5通りの刻みがあり、それが5か所あります。', '5×5×5×5×5 = 3,125. Each of the five places has five cuts.'), pro: U('部屋の鍵をいちばん多く作れる', 'The most room keys can be made'), con: U('1本で全部を開ける鍵は作れない', 'No single key can open everything') },
-    { sentence: U('4×4×4×4×4＝1,024通り。全館の鍵と同じ刻み（3）は、部屋の鍵に使えなくなります。', '4×4×4×4×4 = 1,024. The building key’s cut (3) can no longer be used for room keys.'), pro: U('支配人の鍵1本で全部開く', 'The manager’s one key opens everything'), con: U('部屋の鍵が3,125通りから1,024通りに減る', 'Room keys drop from 3,125 to 1,024') },
-    { sentence: U('2×2×2×2×2＝32通り。差が1のマスターピンは薄くて壊れやすいので、3と差が1の刻み（2・4）も使いません。残るのは1と5だけです。', '2×2×2×2×2 = 32. A master pin only 1 high is thin and breaks easily, so cuts 1 away from 3 (2 and 4) are not used either. Only 1 and 5 are left.'), pro: U('ピンが壊れにくい', 'The pins do not break easily'), con: U('32通りしか作れず、大きな建物には足りない', 'Only 32 can be made, too few for a large building') }
+    { formula: U('5×5×5×5×5＝' + fmt(C.countFor(5)) + '通り', '5×5×5×5×5 = ' + fmt(C.countFor(5))), sentence: U('5か所それぞれに5段あるので、5を5回かけます。マスターキーがなければ、この全部を別々の部屋に配れます。', 'Each of the five places has five steps, so multiply 5 five times. With no master key, every one of them can go to a different room.'), pro: U('部屋の鍵をいちばん多く作れる', 'The most room keys can be made'), con: U('1本で全部を開ける鍵は作れない', 'No single key can open everything') },
+    { formula: U('4×4×4×4×4＝' + fmt(C.countFor(4)) + '通り', '4×4×4×4×4 = ' + fmt(C.countFor(4))), sentence: U('どの位置も、3を除いた4通りから選びます。', 'Each place now has four choices, without 3.'), pro: U('支配人の鍵1本で全部開く', 'The manager’s one key opens everything'), con: U('部屋の鍵が' + fmt(C.countFor(5)) + '通りから' + fmt(C.countFor(4)) + '通りに減る', 'Room keys drop from ' + fmt(C.countFor(5)) + ' to ' + fmt(C.countFor(4))) },
+    { formula: U('2×2×2×2×2＝' + C.countFor(2) + '通り', '2×2×2×2×2 = ' + C.countFor(2)), sentence: U('残るのは1と5だけで、どの位置も2通りです。', 'Only 1 and 5 are left, two choices at each place.'), pro: U('ピンが壊れにくい', 'The pins do not break easily'), con: U(C.countFor(2) + '通りしか作れず、大きな建物には足りない', 'Only ' + C.countFor(2) + ' can be made, too few for a large building') }
   ];
   function renderCount() {
-    [0, 1, 2].forEach(i => $('count-' + i).setAttribute('aria-pressed', String(state.countStep === i)));
-    if (state.countStep === null) {
-      setText('count-sentence', U('数字を押すと、ここに式と説明が出ます。', 'Press a number, and its formula and meaning appear here.'));
-      setText('count-pro', '—'); setText('count-con', '—');
-    } else {
-      const t = COUNT_TEXT()[state.countStep];
-      setText('count-sentence', t.sentence); setText('count-pro', t.pro); setText('count-con', t.con);
-    }
-    [1, 2, 3, 4].forEach(v => { const b = $('floors-' + v); b.setAttribute('aria-checked', String(state.floors === v)); b.tabIndex = state.floors === v ? 0 : -1; });
-    const f = C.floorSplit(state.floors);
-    setText('floors-formula', U(f.floors + '階×' + f.rooms + '部屋＝' + f.total, f.floors + ' floors × ' + f.rooms + ' rooms = ' + f.total));
-    setText('floors-sentence', U(state.floors + '本を階に使うと、階は' + f.floors + '通り、1階あたりの部屋は' + f.rooms + '部屋です。全部の部屋の数は32のままです。', 'With ' + state.floors + (state.floors === 1 ? ' pin' : ' pins') + ' for the floor, there are ' + f.floors + ' floors and ' + f.rooms + ' rooms on each. The number of rooms in all stays 32.'));
-    setText('floors-pro', U('階ごとに清掃係の鍵を分けられる', 'Each floor can have its own cleaner’s key'));
-    setText('floors-con', U('階を増やすと、1階あたりの部屋が減る', 'More floors means fewer rooms on each'));
+    const show = (id, on, t) => {
+      $(id + '-result').hidden = !on;
+      if (!on) return;
+      setText(id + '-formula', t.formula); setText(id + '-sentence', t.sentence); setText(id + '-pro', t.pro); setText(id + '-con', t.con);
+    };
+    [0, 1, 2].forEach(i => { $('count-' + i).setAttribute('aria-pressed', String(state.counted[i])); show('count' + i, state.counted[i], COUNT_TEXT()[i]); });
+    [1, 2, 3, 4].forEach(v => { const b = $('floors-' + v); b.setAttribute('aria-checked', String(state.floors === v)); b.tabIndex = state.floors === v || (!state.floors && v === 1) ? 0 : -1; });
+    if (state.floors) {
+      const f = C.floorSplit(state.floors);
+      show('floors', true, {
+        formula: U(f.floors + '階×' + f.rooms + '部屋＝' + f.total, f.floors + ' floors × ' + f.rooms + ' rooms = ' + f.total),
+        sentence: U(state.floors + 'か所を階に使うと、階は' + f.floors + '通り、1階あたりの部屋は' + f.rooms + '部屋です。全部の部屋の数は32のままです。', 'With ' + state.floors + (state.floors === 1 ? ' place' : ' places') + ' for the floor, there are ' + f.floors + ' floors and ' + f.rooms + ' rooms on each. The rooms in all stay 32.'),
+        pro: U('階ごとに清掃係の鍵を分けられる', 'Each floor can have its own cleaner’s key'), con: U('階を増やすと、1階あたりの部屋が減る', 'More floors means fewer rooms on each')
+      });
+    } else show('floors', false);
+    $('count-lock').setAttribute('aria-pressed', String(state.countLocks));
+    $('count-locks').hidden = !state.countLocks;
   }
+
 
   addEventListener('keydown', e => { if (e.key === 'Escape' && drag) { drag = null; render(); } });
   document.addEventListener('visibilitychange', () => { if (document.hidden) { stop(); render(); } });

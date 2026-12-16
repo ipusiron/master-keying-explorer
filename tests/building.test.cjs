@@ -199,3 +199,18 @@ test('steps 3 and 4 of "Keys and doors" state their aims first; their numbers co
   assert.doesNotMatch(app, /details\('doors-map'/);
   assert.match(app, /id: 'step4-after'[\s\S]*id: 'key-map'/);
 });
+test('the count tab goes step by step: key differs, the manager key, thin master pins, floors and rooms, keys per lock', () => {
+  const app = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');
+  const panel = app.slice(app.indexOf('function countPanel()'), app.indexOf('// ---------- Behavior'));
+  const titles = [...panel.matchAll(/step\((\d), U\('([^']+)'/g)].map(m => m[1] + ':' + m[2]);
+  assert.deepEqual(titles, ['1:鍵違いとは', '2:支配人の鍵を設ける', '3:薄すぎるマスターピンを避ける', '4:階と部屋に分ける', '5:1つの錠前が開く刻みの数']);
+  // Step 5 says plainly that its 32 is not the 32 of step 3.
+  assert.match(panel, /同じ32でも意味が違います/);
+  assert.match(panel, /class: 'count-summary'/);
+  // "Set up" a master key, not "put it in": 入れる is kept for putting a key in a lock.
+  for (const name of ['app.js', 'content.js']) {
+    const src = fs.readFileSync(path.join(__dirname, '..', name), 'utf8');
+    assert.doesNotMatch(src, /マスター(キー|ピン)を入れ/);
+  }
+  assert.deepEqual([5, 4, 2].map(C.countFor), [3125, 1024, 32]);
+});
