@@ -5,8 +5,8 @@ slug: master-keying-explorer
 title: "Master Keying Explorer"
 subtitle_ja: "マスターキーシステムのシミュレーター"
 subtitle_en: "A master key system simulator"
-description_ja: "1つの錠前が何本の鍵で開くか、1本の鍵がどの扉まで開けるかがわかる、マスターキーシステムのシミュレーターです。架空の2階建てのホテル（6部屋と共用の入口）で、支配人の鍵・清掃係の鍵・客の鍵を錠前に差し、マスターピンのどの切れ目がシアラインにそろうかを横と正面からの図で確かめられます。鍵をなくしたときに組み直す錠前と作り直す鍵の数を3本で比べたり、配っていない鍵でも扉が開くことを鍵山の高さの全部の組み合わせのます目の表で見たり、マスターキーを設けると鍵違いがなぜ減るのかを順に数えたりできます。24枚の座学カードと23問の確認問題があります。"
-description_en: "A master key system simulator: see how many keys open one lock, and how many doors one key opens. In a fictional two-story hotel with six rooms and a shared entrance, put the manager’s, a cleaner’s, or a guest’s key into a lock and watch which break of the master pins lines up with the shear line, from the side and from the front. Compare how many locks must be rekeyed and keys made again when each key is lost, see in a table of every key that keys nobody was given still open doors, and count step by step why master keys leave fewer key differs. It has 24 learning cards and 23 quiz questions."
+description_ja: "1つの錠前が何本の鍵で開くか、1本の鍵がどの扉まで開けるかがわかる、マスターキーシステムのシミュレーターです。架空の2階建てのホテル（6部屋と共用の入口）で、支配人の鍵・清掃係の鍵・客の鍵を錠前に差し、マスターピンのどの切れ目がシアラインにそろうかを横と正面からの図で確かめられます。鍵をなくしたときに組み直す錠前と作り直す鍵の数を3本で比べたり、配っていない鍵でも扉が開くことを鍵山の高さの全部の組み合わせのます目の表で見たり、マスターキーを設けると鍵違いがなぜ減るのかを順に数えたりできます。25枚の座学カードと24問の確認問題があります。"
+description_en: "A master key system simulator: see how many keys open one lock, and how many doors one key opens. In a fictional two-story hotel with six rooms and a shared entrance, put the manager’s, a cleaner’s, or a guest’s key into a lock and watch which break of the master pins lines up with the shear line, from the side and from the front. Compare how many locks must be rekeyed and keys made again when each key is lost, see in a table of every key that keys nobody was given still open doors, and count step by step why master keys leave fewer key differs. It has 25 learning cards and 24 quiz questions."
 category_ja:
   - 物理的セキュリティ
 category_en:
@@ -39,7 +39,7 @@ hub: true
 **Day136 - 生成AIで作るセキュリティツール200**
 
 1つの錠前が何本の鍵で開くか、1本の鍵がどの扉まで開けるかがわかる、マスターキーシステムのシミュレーターです。
-架空の2階建てのホテル（6部屋と共用の入口）で、支配人の鍵・清掃係の鍵・客の鍵を錠前に差し、マスターピンのどの切れ目がシアラインにそろうかを、横と正面からの図で確かめられます。24枚の座学カードと23問の確認問題があります。
+架空の2階建てのホテル（6部屋と共用の入口）で、支配人の鍵・清掃係の鍵・客の鍵を錠前に差し、マスターピンのどの切れ目がシアラインにそろうかを、横と正面からの図で確かめられます。25枚の座学カードと24問の確認問題があります。
 
 ## 🌐 デモページ
 
@@ -92,8 +92,8 @@ hub: true
 | 鍵で開ける | 差す鍵（全館の鍵・階の鍵・部屋の鍵・ほかの人の鍵）を選び、建物の図で扉を押して、その錠前に差す。開く扉は建物の図で開いた扉になる。横からの図と正面からの図で、どの切れ目がシアラインにそろうか、マスターピンが内筒と外筒のどちらの側に残るかを見る。自分で鍵山の高さを選んだ鍵も試せる |
 | 鍵と扉 | 手順1〜4で、鍵ごとに開く扉の数、鍵をなくしたときに組み直す錠前と作り直す鍵の数（3本の比べ）、配っていない鍵でも開く例、全部の鍵のます目の表を順に見る。全部の鍵と扉の表もある |
 | 鍵違いを数える | 手順1〜5で、鍵違い（3,125通り）、支配人の鍵を設けたとき（1,024通り）、薄すぎるマスターピンを避けたとき（32通り）、階と部屋の分け方、1つの錠前を開けられる鍵の数（部屋32通り・入口243通り）を確かめる |
-| 座学 | 作りと階層、鍵と扉と紛失、弱点と対策、情報セキュリティとの対応、使われる場面の24枚のカード |
-| 確認問題 | 23問の3択。予測の問いを含む。まちがえたら答えのあるカードへ移れる |
+| 座学 | ピンタンブラー錠のおさらい（ピンをつまんで確かめられる図と、Pin Tumbler Explorer へのリンク）、作りと階層、鍵と扉と紛失、弱点と対策、情報セキュリティとの対応、使われる場面の25枚のカード |
+| 確認問題 | 24問の3択。予測の問いを含む。まちがえたら答えのあるカードへ移れる |
 
 日本語と英語、明るい表示と暗い表示を切り替えられます。
 選んだ言語・表示・動きの速さだけをブラウザーに保存します。

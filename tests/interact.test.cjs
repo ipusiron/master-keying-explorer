@@ -69,14 +69,14 @@ test('Lifting by hand: the picture shows the pins where they are held, with no k
 });
 
 test('Lifting by hand: which pictures, the slider for each pin, the keys, and the reset', () => {
-  assert.match(app, /const LIFTABLE = \{ pins101: \[0, 1, 2, 3, 4\], 'three-figure': \[0, 1\], 'gap-figure': \[0, 1\], 'count-room-fig': \[0, 1, 2, 3, 4\], 'count-entrance-fig': \[0, 1, 2, 3, 4\] \};/);
+  assert.match(app, /const LIFTABLE = \{ 'card-fig-01': \[0, 1, 2, 3, 4\], pins101: \[0, 1, 2, 3, 4\], 'three-figure': \[0, 1\], 'gap-figure': \[0, 1\], 'count-room-fig': \[0, 1, 2, 3, 4\], 'count-entrance-fig': \[0, 1, 2, 3, 4\] \};/);
   for (const id of ['pins101', 'three-figure', 'gap-figure']) assert.match(app, new RegExp("liftBar\\('" + id + "'\\)"));
   assert.match(app, /liftBar\(id \+ '-fig'\)/);
   assert.match(app, /role: 'slider', 'aria-orientation': 'vertical'/);
   assert.match(app, /'aria-valuemin': C\.REST_LIFT, 'aria-valuemax': C\.LIFT_MAX, 'aria-valuenow': heightText\(v\)/);
   assert.match(app, /ArrowUp: Math\.floor\(now \+ 1e-9\) \+ 1/);
   assert.match(app, /Home: 0/);
-  assert.match(app, /U\('ピンをつまんで上下に動かせます（矢印キーでも）。' \+ \(keyed\(id\) \? '持ち上げるあいだは、鍵を抜いた状態で見せます。' : ''\)/);
+  assert.match(app, /const hint = U\('ピンをつまんで上下に動かせます（矢印キーでも）。' \+ \(keyed\(id\) \? '持ち上げるあいだは、鍵を抜いた状態で見せます。' : ''\)/);
   assert.match(app, /liftLine\('pins101'\),\n\s+h\('div', \{ class: 'stack-frame pins-frame' \}, svgEl\('pins101'/);
   assert.match(app, /btn\(id \+ '-lift-reset', U\('元に戻す'/);
   // Mouse and touch with pointer events, and a finger on a pin does not scroll the page.
@@ -206,7 +206,7 @@ test('Pins at rest, the two-pin pictures, all five lined up, and the table of st
   assert.ok(!svg.all().some(n => n.attrs['data-part'] === 'pin-number'));
   assert.deepEqual(svg.all().filter(n => n.attrs['data-part'] === 'pin-name').slice(0, 4).map(n => n.textContent), ['101の', '1番', 'その部屋の', '1番']);
   // All five lined up: one line with the key it matches and the door it opens.
-  assert.match(app, /U\('5本とも' \+ \(split \? 'シアラインで分かれました' : '切れ目がシアラインにそろいました'\) \+ '。鍵山の高さ' \+ text \+ 'の鍵を差したときと同じで、内筒が回ります（' \+ lockName\(lock\) \+ 'が開きます）。'/);
+  assert.match(app, /U\('5本とも' \+ \(split \? 'シアラインで分かれました' : '切れ目がシアラインにそろいました'\) \+ '。鍵山の高さ' \+ text \+ 'の鍵を差したときと同じで、内筒が回ります' \+ opens \+ '。'/);
   assert.ok(C.opens(C.parseCuts('31113'), '101'));
   // The table of step 3 marks the row of the pin moved and the cell of the break at the shear line.
   assert.match(app, /row\.dataset\.hl = String\(on && LIFT\.pins101\.moved === i\)/);
@@ -338,7 +338,7 @@ test('Smaller fixes: the card 02 window, card 03 names, row headings, marks for 
   assert.match(app, /view: '806 70 256 330'/);
   assert.ok(492 + C.POSITIONS[3] * 3 + 17 < 806 && 492 + C.POSITIONS[3] * 3 + 24 < 806);
   // Card 03 names its pins by cut height.
-  assert.match(app, /'card-fig-03': \(\) => \[\{ lines: \[U\('鍵山1', 'Cut 1'\)\]/);
+  assert.match(app, /'card-fig-04': \(\) => \[\{ lines: \[U\('鍵山1', 'Cut 1'\)\]/);
   // No "ピンのピン" in the names of the sliders.
   assert.match(app, /\(\/ピン\$\/\.test\(pinLabel\(id, i\)\) \? '' : 'のピン'\)/);
   // A chosen row heading stays where the others are.
@@ -407,4 +407,57 @@ test('Letting go at the shear line: the parts above stay caught, the parts below
   assert.match(app, /if \(hd !== null\) \{ LIFT\[id\]\.holds = LIFT\[id\]\.holds\.slice\(\); LIFT\[id\]\.holds\[i\] = null; LIFT\[id\]\.lifts = LIFT\[id\]\.lifts\.slice\(\); LIFT\[id\]\.lifts\[i\] = hd; \}/);
   assert.match(app, /内筒に軽く回す力がかかっているつもりで、シアラインにそろえて離すと、シアラインより上の部品は外筒に引っかかって残ります。/);
   assert.match(app, /function resetLift\(id\) \{ delete LIFT\[id\];/);
+});
+
+test('Tables of the learning cards fit their card: fixed layout, columns by what is in them, no small sideways scroll', () => {
+  assert.match(css, /\.card-table\{border-collapse:collapse;font-size:\.75rem;width:100%;table-layout:fixed\}/);
+  assert.match(app, /h\('colgroup', null, weight\.map\(v => h\('col', \{ width: /);
+  // The least width of a column is its longest piece that cannot break (brackets stay with their words).
+  assert.match(app, /const pieces = cells\.flatMap\(c => c\.split\(\/\[\|、。・\\s\]\|\(\?=（\)\/\)\);/);
+  // 12px is the smallest text in a table.
+  assert.ok(0.75 * 16 >= 11);
+});
+
+test('The review card of pin tumbler locks comes first, with a lock to lift, a link out, and every card number in step', () => {
+  globalThis.MasterContent = undefined;
+  const T = require('../content.js');
+  for (const lang of ['ja', 'en']) {
+    const cards = T.cards(lang);
+    assert.equal(cards.length, 25);
+    assert.equal(cards[0].figure, 'stacks:plain');
+    assert.equal(T.groups(lang)[0].count, 1);
+    assert.equal(T.quiz(lang).length, 24);
+    // Every card link and every quiz link points at a card that exists, and the review card points at the master pin card.
+    const numbers = new Set(cards.map(c => c.number));
+    for (const c of cards) for (const m of (c.paragraphs.join(' ') + c.note).matchAll(/\{(\d\d)\}/g)) assert.ok(numbers.has(m[1]));
+    assert.match(cards[0].paragraphs.join(''), /\{03\}/);
+    assert.ok(/マスターピン|master pin/i.test(cards[2].title));
+    for (const q of T.quiz(lang)) assert.ok(numbers.has(q.card));
+    assert.equal(T.quiz(lang)[0].card, '01');
+  }
+  assert.match(T.cards('ja')[0].paragraphs.join(''), /切れ目が内筒と外筒の境の線（シアライン）に5本ともそろうと、内筒が回って扉が開きます/);
+  // The plain lock: one break in each pin, the key in, all lined up.
+  const plain = [3, 1, 4, 2, 5];
+  const m = C.sampleSets(plain.map(c => [c]), plain, 1);
+  assert.ok(m.allAligned && m.pins.every(p => p.masters === 0));
+  assert.match(app, /const PLAIN_CUTS = \[3, 1, 4, 2, 5\];/);
+  assert.match(app, /plain: \{ sets: PLAIN_CUTS\.map\(c => \[c\]\), cuts: PLAIN_CUTS, insertion: 1 \}/);
+  // The link out: a new tab, no referrer, a mark that says it leaves; the same for the other tools.
+  assert.match(app, /const extLink = \(url, label, cls\) => h\('a', \{ href: url, target: '_blank', rel: 'noopener noreferrer'/);
+  assert.match(app, /const PIN_TUMBLER_URL = 'https:\/\/ipusiron\.github\.io\/pin-tumbler-explorer\/';/);
+  assert.match(app, /extLink\(PIN_TUMBLER_URL, U\('ピンタンブラー錠のしくみをくわしく見る（Pin Tumbler Explorer）'/);
+  assert.match(app, /T\.others\(state\.lang\)\.map\(o => h\('li', null, extLink\(o\.url, o\.name\)/);
+  assert.equal(T.others('ja')[0].url, 'https://ipusiron.github.io/pin-tumbler-explorer/');
+  // From the first tab, a way to the review card.
+  assert.match(app, /h\('a', \{ href: '#theory-01', class: 'card-link', 'data-card': '01', id: 'key-to-review' \}, U\('座学のカード01'/);
+  assert.match(app, /\$\('key-to-review'\)\.addEventListener\('click', e => \{ e\.preventDefault\(\); showCard\('01'\); \}\);/);
+});
+
+test('A lock with no master pins draws whole, with the names of its two parts', () => {
+  const svg = new Node('svg');
+  D.renderSide(svg, { lang: 'ja', lock: '101', sets: [[3], [1], [4], [2], [5]], cuts: [3, 1, 4, 2, 5], insertion: 1, angle: 0, selected: 0, crop: false, static: true, splitMarks: true, markSelected: false });
+  assert.ok(!svg.all().some(n => n.attrs['data-part'] === 'master-pin'));
+  assert.ok(!svg.all().some(n => n.attrs['data-part'] === 'label-master'));
+  assert.ok(svg.all().some(n => n.attrs['data-part'] === 'label-driver') && svg.all().some(n => n.attrs['data-part'] === 'label-key-pin'));
+  assert.equal(svg.all().filter(n => n.attrs['data-part'] === 'aligned-break').length, 5);
 });

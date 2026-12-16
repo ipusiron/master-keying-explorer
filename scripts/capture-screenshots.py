@@ -77,7 +77,8 @@ def main():
                 shot(page, page.locator('#panel-learn .theory-group').first, destination / 'screenshot8.png')
                 # 9: Quiz: the first question answered right.
                 page.locator('#tab-quiz').click()
-                page.locator('#quiz-opt-0-1').click()
+                right = page.evaluate("MasterContent.quiz('ja')[0].correct")
+                page.locator(f'#quiz-opt-0-{right}').click()
                 expect(page.locator('#quiz-q-0[data-result="right"]')).to_have_count(1)
                 shot(page, page.locator('#panel-quiz .theory-group').first, destination / 'screenshot9.png')
                 if errors:

@@ -181,6 +181,7 @@
               h('span', { class: 'key-card-text' }, h('strong', { id: 'key-name-' + which }), h('small', { id: 'key-sub-' + which }),
                 which === 'other' ? h('small', { class: 'key-card-note' }, U('押すたびに替わる', 'Changes each time you press it')) : null)))),
             h('p', { class: 'small' }, U('鍵のギザギザのうち、ピンが乗る所を「鍵山（かぎやま）」と呼びます。33333のような数字は、5か所の鍵山の高さです（1が低く、5が高い）。', 'The places on the key’s edge where the pins rest are its cuts. A number like 33333 gives the heights of the five cuts (1 is low, 5 is high).')),
+        h('p', { class: 'small' }, U('ピンタンブラー錠のしくみから知りたい人は、', 'To start from how a pin tumbler lock works, see '), h('a', { href: '#theory-01', class: 'card-link', 'data-card': '01', id: 'key-to-review' }, U('座学のカード01', 'card 01 in “Learn”')), U('へ。', '.')),
 ),
           h('div', { class: 'door-pick' },
             stepHead(2, 'door-pick-label', U('中を見る扉を、建物の図で押す', 'Press the door whose lock you want to see')),
@@ -374,8 +375,21 @@
     });
     return out;
   }
+  const extLink = (url, label, cls) => h('a', { href: url, target: '_blank', rel: 'noopener noreferrer', class: cls || null }, label, h('span', { class: 'ext-mark', 'aria-hidden': 'true' }, ' ↗'), h('span', { class: 'sr-only' }, U('（新しいタブで開く）', ' (opens in a new tab)')));
+  const PIN_TUMBLER_URL = 'https://ipusiron.github.io/pin-tumbler-explorer/';
   function cardTable(t) {
+    // Column widths follow what is in them: the longest piece that cannot break
+    // (between | marks, spaces, and punctuation) sets the least, a little more for longer cells.
+    const em = s => [...s].reduce((n, ch) => n + (/[\x00-\x7f]/.test(ch) ? 0.55 : 1), 0);
+    const cols = t[1].map((_, j) => [t[1][j], ...t[2].map(row => row[j] || '')]);
+    const weight = cols.map(cells => {
+      const pieces = cells.flatMap(c => c.split(/[|、。・\s]|(?=（)/));
+      const longest = Math.max(1, ...pieces.map(em)), avg = cells.reduce((n, c) => n + em(c.replace(/\|/g, '')), 0) / cells.length;
+      return Math.max(longest + 1.2, avg * 0.55);
+    });
+    const total = weight.reduce((n, v) => n + v, 0);
     return h('div', { class: 'table-scroll card-table-wrap' }, h('table', { class: 'card-table' }, t[0] ? h('caption', null, t[0]) : null,
+      h('colgroup', null, weight.map(v => h('col', { width: (Math.round(v / total * 1000) / 10) + '%' }))),
       h('thead', null, h('tr', null, t[1].map(c => h('th', { scope: 'col' }, c)))),
       h('tbody', null, t[2].map(row => h('tr', null, row.map((c, k) => k ? h('td', null, c) : h('th', { scope: 'row' }, c)))))));
   }
@@ -392,11 +406,14 @@
           h('div', { class: 'cards-grid' }, part.map(c => h('article', { class: 'card theory-card', id: 'theory-' + c.number, tabindex: -1 },
             h('h3', null, h('span', { class: 'kicker' }, c.number), ' ', c.title),
             h('a', { class: 'quiz-back', id: 'theory-back-' + c.number, href: '#panel-quiz', hidden: true }),
-            c.figure ? h('div', { class: c.figure.startsWith('stacks') ? 'stack-frame pair-frame card-figure' : 'building-frame card-figure' }, svgEl('card-fig-' + c.number, c.figure.startsWith('stacks') ? 'stack-svg' : 'building-svg')) : null,
+            LIFTABLE['card-fig-' + c.number] ? liftLine('card-fig-' + c.number) : null,
+            c.figure ? h('div', { class: c.figure === 'stacks:plain' ? 'stack-frame pins-frame card-figure' : c.figure.startsWith('stacks') ? 'stack-frame pair-frame card-figure' : 'building-frame card-figure' }, svgEl('card-fig-' + c.number, c.figure.startsWith('stacks') ? 'stack-svg' : 'building-svg')) : null,
+            LIFTABLE['card-fig-' + c.number] ? liftBar('card-fig-' + c.number) : null,
             c.paragraphs.map(p => h('p', null, linked(p))),
             c.table ? cardTable(c.table) : null,
             c.note ? h('p', { class: 'small' }, linked(c.note)) : null,
-            c.number === String(T.cardCount).padStart(2, '0') ? h('ul', { class: 'other-tools' }, T.others(state.lang).map(o => h('li', null, h('a', { href: o.url, target: '_blank', rel: 'noopener noreferrer' }, o.name), U('（' + o.kind + '）', ' (' + o.kind + ')')))) : null))));
+            c.figure === 'stacks:plain' ? h('p', { class: 'ext-row' }, extLink(PIN_TUMBLER_URL, U('ピンタンブラー錠のしくみをくわしく見る（Pin Tumbler Explorer）', 'See how a pin tumbler lock works in detail (Pin Tumbler Explorer)'), 'ext-button')) : null,
+            c.number === String(T.cardCount).padStart(2, '0') ? h('ul', { class: 'other-tools' }, T.others(state.lang).map(o => h('li', null, extLink(o.url, o.name), U('（' + o.kind + '）', ' (' + o.kind + ')')))) : null))));
       }),
       h('section', { class: 'card', 'aria-labelledby': 'sources-title' }, h('h2', { id: 'sources-title' }, U('この模型と参考資料', 'This model and sources')),
         h('p', null, U('この模型は、5本のピンを持つ架空の錠前（鍵山の高さは1〜5）と、2階建ての架空のホテルです。数は模型の数で、実在の製品や建物のものではありません。', 'This model is a fictional lock with five pin stacks and cuts 1 to 5, in a fictional two-story hotel. Its numbers belong to the model, not to any real product or building.')),
@@ -468,6 +485,7 @@
     setText('quiz-score', U('正解した問題：' + done + '／' + qs.length + '問。1回目で正解：' + firstRight + '問。', 'Answered: ' + done + ' of ' + qs.length + '. Right the first time: ' + firstRight + '.'));
   }
   function bindLearnQuiz() {
+    $('key-to-review').addEventListener('click', e => { e.preventDefault(); showCard('01'); });
     $('panel-learn').addEventListener('click', e => {
       const link = e.target.closest('[data-card]'), back = e.target.closest('.quiz-back');
       if (back) { e.preventDefault(); const q = Number(back.dataset.question); switchTab('quiz'); const f = $('quiz-q-' + q); f.scrollIntoView({ block: 'center', behavior: reduced.matches ? 'auto' : 'smooth' }); f.focus({ preventScroll: true }); return; }
@@ -487,7 +505,9 @@
     // cut 1 (left) and with cut 3 (right), cut out of the side view.
     const STACKS = {
       one: { lock: '101', cuts: C.GMK, insertion: 0, crop: false, view: '806 70 256 330' },
-      pair: { sets: [[1, 3], [1, 3]].concat(C.lockCuts('101').slice(2)), cuts: [1, 3, 1, 1, 5], insertion: 1, ...PAIR }
+      pair: { sets: [[1, 3], [1, 3]].concat(C.lockCuts('101').slice(2)), cuts: [1, 3, 1, 1, 5], insertion: 1, ...PAIR },
+      // An ordinary pin tumbler lock: one break in each pin, the key in and lined up.
+      plain: { sets: PLAIN_CUTS.map(c => [c]), cuts: PLAIN_CUTS, insertion: 1 }
     };
     T.cards(state.lang).forEach(c => {
       if (!c.figure) return;
@@ -529,12 +549,14 @@
   // picked up and pushed up, the way a key would lift it. Where a break
   // reaches the shear line it stops lightly. The value is the height in cut
   // heights (C.REST_LIFT is where it rests with no key: lower than any cut).
-  const LIFTABLE = { pins101: [0, 1, 2, 3, 4], 'three-figure': [0, 1], 'gap-figure': [0, 1], 'count-room-fig': [0, 1, 2, 3, 4], 'count-entrance-fig': [0, 1, 2, 3, 4] };
+  // The ordinary lock of the review card: no master pins.
+  const PLAIN_CUTS = [3, 1, 4, 2, 5];
+  const LIFTABLE = { 'card-fig-01': [0, 1, 2, 3, 4], pins101: [0, 1, 2, 3, 4], 'three-figure': [0, 1], 'gap-figure': [0, 1], 'count-room-fig': [0, 1, 2, 3, 4], 'count-entrance-fig': [0, 1, 2, 3, 4] };
   const LIFT = {}, LAST = {};
   // The two-pin pictures name their pins under them, and the sentences use the same names.
   const PIN_NAMES = {
     'three-figure': () => [{ lines: [U('101の', 'Lock 101'), U('1番', 'pin 1')], name: U('101の1番', 'Lock 101, pin 1') }, { lines: [U('その部屋の', 'Room lock'), U('1番', 'pin 1')], name: U('その部屋の1番', 'The room lock, pin 1') }],
-    'card-fig-03': () => [{ lines: [U('鍵山1', 'Cut 1')], name: U('鍵山1', 'Cut 1') }, { lines: [U('鍵山3', 'Cut 3')], name: U('鍵山3', 'Cut 3') }],
+    'card-fig-04': () => [{ lines: [U('鍵山1', 'Cut 1')], name: U('鍵山1', 'Cut 1') }, { lines: [U('鍵山3', 'Cut 3')], name: U('鍵山3', 'Cut 3') }],
     'gap-figure': () => [{ lines: [U('差2', 'Gap 2'), U('（1と3）', '(1 and 3)'), U('長さ2', 'length 2')], name: U('差2（1と3）のピン', 'The gap-2 pin (1 and 3)') }, { lines: [U('差1', 'Gap 1'), U('（2と3）', '(2 and 3)'), U('長さ1', 'length 1')], name: U('差1（2と3）のピン', 'The gap-1 pin (2 and 3)') }]
   };
   const pinLabel = (id, i) => PIN_NAMES[id] ? PIN_NAMES[id]()[i].name : U((i + 1) + '番', 'Pin ' + (i + 1));
@@ -583,17 +605,20 @@
   // The line above a picture that can be lifted: how to, what the last pin did, or all five split at the shear line.
   const keyed = id => Boolean(LAST[id]) && LAST[id].insertion === 1;
   function liftLineText(id) {
-    if (!LIFT[id]) return U('ピンをつまんで上下に動かせます（矢印キーでも）。' + (keyed(id) ? '持ち上げるあいだは、鍵を抜いた状態で見せます。' : ''), 'Pick up a pin and move it up or down (or use the arrow keys).' + (keyed(id) ? ' While you hold a pin, the key is shown out of the lock.' : ''));
+    const hint = U('ピンをつまんで上下に動かせます（矢印キーでも）。' + (keyed(id) ? '持ち上げるあいだは、鍵を抜いた状態で見せます。' : ''), 'Pick up a pin and move it up or down (or use the arrow keys).' + (keyed(id) ? ' While you hold a pin, the key is shown out of the lock.' : ''));
+    if (!LIFT[id]) return hint;
     const sets = setsOf(id), heights = LIFTABLE[id].map(k => lineHeight(id, k));
     if (LIFTABLE[id].length === 5 && heights.every((v, k) => C.liftedBreak(sets[k], v))) {
-      const lock = LAST[id].lock || '101', text = heights.map(v => String(v)).join('');
+      const lock = LAST[id].lock || (LAST[id].sets ? null : '101'), text = heights.map(v => String(v)).join('');
+      const opens = lock ? U('（' + lockName(lock) + 'が開きます）', ' (' + (lock === C.ENTRANCE ? 'the entrance' : lock) + ' opens)') : U('（扉が開きます）', ' (the door opens)');
       // Split at the shear line (let go there), or lined up and still held by the keys.
       const split = LIFTABLE[id].every(k => holdsOf(id)[k] !== null);
-      return U('5本とも' + (split ? 'シアラインで分かれました' : '切れ目がシアラインにそろいました') + '。鍵山の高さ' + text + 'の鍵を差したときと同じで、内筒が回ります（' + lockName(lock) + 'が開きます）。',
-        'All five pins are ' + (split ? 'split at' : 'lined up at') + ' the shear line, as with key ' + text + ': the plug turns (' + (lock === C.ENTRANCE ? 'the entrance' : lock) + ' opens).');
+      return U('5本とも' + (split ? 'シアラインで分かれました' : '切れ目がシアラインにそろいました') + '。鍵山の高さ' + text + 'の鍵を差したときと同じで、内筒が回ります' + opens + '。',
+        'All five pins are ' + (split ? 'split at' : 'lined up at') + ' the shear line, as with key ' + text + ': the plug turns' + opens + '.');
     }
     if (LIFT[id].kept !== undefined) return LIFT[id].kept;
-    return liftSentence(id, LIFT[id].moved, liftsOf(id)[LIFT[id].moved]);
+    // Nothing to say about the last pin (it is back at rest): the hint again.
+    return liftSentence(id, LIFT[id].moved, liftsOf(id)[LIFT[id].moved]) || hint;
   }
   // The table of step 3 follows the pins of 101: the row of the pin moved, and the cell of each break at the shear line.
   function markCutsTable() {

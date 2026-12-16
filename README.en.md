@@ -11,7 +11,7 @@
 **Day136 - Generative AI Security Tools 200**
 
 A master key system simulator: see how many keys open one lock, and how many doors one key opens.
-In a fictional two-story hotel with six rooms and a shared entrance, put the manager’s, a cleaner’s, or a guest’s key into a lock and watch which break of the master pins lines up with the shear line, from the side and from the front. It has 24 learning cards and 23 quiz questions.
+In a fictional two-story hotel with six rooms and a shared entrance, put the manager’s, a cleaner’s, or a guest’s key into a lock and watch which break of the master pins lines up with the shear line, from the side and from the front. It has 25 learning cards and 24 quiz questions.
 
 ## 🌐 Live demo
 
@@ -64,8 +64,8 @@ It runs in the browser only. Nothing you enter is sent anywhere.
 | Open with a key | Choose a key (building, floor, room, or someone else’s), press a door in the building picture, and the key goes into that lock. Doors the key opens swing open in the picture. The side and front views show which break lines up with the shear line, and whether a master pin stays in the plug or the housing. You can also try a key with cuts you choose |
 | Keys and doors | Steps 1 to 4: how many doors each key opens; how many locks are rekeyed and keys made again when a key is lost (three keys compared); a key nobody was given that still opens doors; and a table of every key. There is also a table of every key and door |
 | Count the keys | Steps 1 to 5: key differs (3,125); with the manager’s key (1,024); without master pins that are too thin (32); floors and rooms; keys that open one lock (32 for a room, 243 for the entrance) |
-| Learn | 24 cards on how it is built, keys and doors and losses, weak points and measures, information security, and where master keys are used |
-| Quiz | 23 questions with three choices each, including questions that ask you to predict. After a wrong answer, you can go to the card with the answer |
+| Learn | 25 cards: a quick review of pin tumbler locks (a lock whose pins you can lift, and a link to Pin Tumbler Explorer), how it is built, keys and doors and losses, weak points and measures, information security, and where master keys are used |
+| Quiz | 24 questions with three choices each, including questions that ask you to predict. After a wrong answer, you can go to the card with the answer |
 
 Switch between Japanese and English, and light and dark. Only the language, the theme, and the speed are saved in the browser.
 

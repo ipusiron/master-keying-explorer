@@ -333,15 +333,18 @@
     const x5 = X(last.x);
     const labels = [
       [nm.driver, Y(driverLast.top) + 24, C.inkUpper, 'label-driver'],
-      [nm.master, Y((masters[0].bottom + masters[masters.length - 1].top) / 2), C.inkMaster, 'label-master'],
+      // A pin with no master pin (an ordinary pin tumbler lock) names two parts.
+      masters.length ? [nm.master, Y((masters[0].bottom + masters[masters.length - 1].top) / 2), C.inkMaster, 'label-master'] : null,
       [nm.key, Y(last.parts[0].top) + 20, C.inkLower, 'label-key-pin']
-    ];
+    ].filter(Boolean);
     // The names keep at least one line of space between them. The shear line
     // ends at the right edge of the lock, so it never runs through a name.
     const GAP = 30;
     const at = labels.map(function (item) { return item[1]; });
-    at[0] = Math.min(at[0], at[1] - GAP);
-    at[2] = Math.max(at[2], at[1] + GAP);
+    if (labels.length === 3) {
+      at[0] = Math.min(at[0], at[1] - GAP);
+      at[2] = Math.max(at[2], at[1] + GAP);
+    } else at[1] = Math.max(at[1], at[0] + GAP);
     if (!cropped) labels.forEach(function (item, i) {
       el(svg, 'polyline', { points: [x5 + 10, n(item[1]), 916, n(item[1]), 925, n(at[i])].join(' ').replace(/(\S+) (\S+)/g, '$1,$2'), fill: 'none', stroke: item[2], 'stroke-width': 1.2, 'pointer-events': 'none' });
       text(svg, 930, at[i] + 7, item[0], { fill: item[2], 'font-size': 19, 'font-weight': 700, 'pointer-events': 'none', 'data-part': item[3] });

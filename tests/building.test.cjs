@@ -370,7 +370,7 @@ test('Learning cards: no outer frame around the pictures and tables; the caption
     if (['\u30c7\u30a3\u30b9\u30af\u30c7\u30a3\u30c6\u30a4\u30ca\u30fc\u9320'].includes(plain)) continue;
     if (/[\u3040-\u30ff\u4e00-\u9fff]/.test(plain) && plain.length > 10 && !/[、。・（\s]/.test(plain)) assert.ok(cell.includes('|'), card.number + ': ' + plain);
   }
-  assert.ok(T.cards('ja')[7].table[2][1][0] === '意図しない|クロスキーイング');
+  assert.ok(T.cards('ja')[8].table[2][1][0] === '意図しない|クロスキーイング');
 });
 test('After an answer, right, wrong, and "just show me" look different: ○ or × and the kind of box, not only the color', () => {
   const app = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');

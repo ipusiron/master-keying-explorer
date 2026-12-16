@@ -25,7 +25,7 @@ for (const lang of ['ja', 'en']) {
       assert.equal(c.number, String(i + 1).padStart(2, '0'));
       assert.ok(c.figure || c.table, c.number);
       if (c.figure) {
-        assert.match(c.figure, /^(building:[1-5]{5}|stacks:(one|pair))$/);
+        assert.match(c.figure, /^(building:[1-5]{5}|stacks:(one|pair|plain))$/);
         assert.ok(c.figureLabel, c.number);
       }
     });
@@ -78,18 +78,18 @@ test('The numbers on the cards and in the questions match the model', () => {
   assert.match(ja, new RegExp('2×2×2×2×2＝' + C.openingCount('101') + '通りの鍵で開きます。配ったのは、そのうち' + C.keysOpening('101').length + '本'));
   assert.match(ja, new RegExp('3×3×3×3×3＝' + C.openingCount('entrance') + '通り'));
   // The cuts that line up in 101.
-  const row = T.cards('ja')[3].table[2][0].slice(1);
+  const row = T.cards('ja')[4].table[2][0].slice(1);
   assert.deepEqual(row, C.lockCuts('101').map(s => s.join('か')));
   // Doors per key, and the work after a loss.
-  const doors = T.cards('ja')[8].table[2].map(r => parseInt(r[1], 10));
+  const doors = T.cards('ja')[9].table[2].map(r => parseInt(r[1], 10));
   assert.deepEqual(doors, ['gmk', 'mk1', '101'].map(id => C.doorsOpenedBy(C.keyById(id).cuts).length));
-  const lost = T.cards('ja')[9].table[2].map(r => [Number(r[1]), parseInt(r[2], 10)]);
+  const lost = T.cards('ja')[10].table[2].map(r => [Number(r[1]), parseInt(r[2], 10)]);
   assert.deepEqual(lost, ['101', 'mk1', 'gmk'].map(id => [C.lostKey(id).locks.length, C.lostKey(id).reissue.length]));
   // 33115 and the 3,125 keys.
   assert.deepEqual(C.doorsOpenedBy(C.parseCuts('33115')).filter(l => l !== 'entrance'), ['101', '201']);
-  const breakdown = T.cards('ja')[11].table[2].map(r => r[1]);
+  const breakdown = T.cards('ja')[12].table[2].map(r => r[1]);
   assert.deepEqual(breakdown, [f(census.byRooms[0]), f(census.byRooms[1]), census.twoOrMore + '（配っていないのは' + (census.twoOrMore - 3) + '）']);
-  const unintended = T.cards('ja')[12].table[2].map(r => Number(r[1]));
+  const unintended = T.cards('ja')[13].table[2].map(r => Number(r[1]));
   assert.deepEqual(unintended, [census.twoOrMore, 3, census.twoOrMore - 3]);
   // Counting key differs.
   assert.match(ja, new RegExp('5×5×5×5×5＝' + f(C.countFor(5))));
@@ -169,8 +169,8 @@ test('The screens explain the numbers, the plug and housing, the entrance last, 
   // The tab names in the help come with the short names.
   for (const re of [/鍵で開ける（狭い画面のタブでは「鍵」）/, /鍵と扉（タブの「扉」）/, /鍵違いを数える（タブの「数える」）/]) assert.match(T.help('ja').map(s => s.items.join('')).join(''), re);
   // Card 03 says the other cuts line up nothing; cards 02 and 03 draw the pins.
-  assert.match(T.cards('ja')[2].paragraphs.join(''), /この101の1番では、鍵山の高さが1と3以外（2・4・5）の鍵だと、どの切れ目もそろいません/);
-  assert.deepEqual([T.cards('ja')[1].figure, T.cards('ja')[2].figure], ['stacks:one', 'stacks:pair']);
+  assert.match(T.cards('ja')[3].paragraphs.join(''), /この101の1番では、鍵山の高さが1と3以外（2・4・5）の鍵だと、どの切れ目もそろいません/);
+  assert.deepEqual([T.cards('ja')[2].figure, T.cards('ja')[3].figure], ['stacks:one', 'stacks:pair']);
   // Short explanations of new words.
   const ja = allText('ja');
   for (const re of [/1群（ひとまとまりのグループ）/, /ピッキング（鍵を使わず、細い道具でピンをそろえて開けること）/, /管理者（システム全体を設定できる人）/, /権限（だれが何をしてよいかの決まり）/, /記録（ログ）/, /鍵穴の形（キーウェイ）/]) assert.match(ja, re);
