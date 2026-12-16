@@ -16,6 +16,8 @@
   // ones. tall: a deeper strip of numbers on the narrowest screens.
   const VIEW = Object.freeze({ crop: '478 40 448 370', tall: '478 40 448 380', full: '-110 60 1170 340' });
   const LABEL = 23;
+  // Badges of the cut that lines up a break: the building key's cut, and the others.
+  const TAG = Object.freeze({ gmk: '#075f76', other: '#8a5a12' });
   const NUMBER_STRIP_TOP = 322;
   let titleSequence = 0;
 
@@ -150,12 +152,17 @@
 
   // state: lang, lock, cuts, insertion (0 to 1), angle (degrees), selected
   // (0 to 4), crop, tall, showBlockers, keyInteractive.
+  // For a picture only (static): no key to drag and no numbers to press.
+  // badges: a round badge at each break with the cut that lines it up.
+  // sets: the cuts of each pin, for pins taken from different locks.
+  // view: a window of its own (a viewBox string).
   function renderSide(svg, state) {
     const core = root.MasterCore;
     const en = state.lang === 'en';
     const previousKey = svg.querySelector('[data-part="key-shape"]');
     const insertion = clamp(state.insertion, 0, 1);
-    const m = core.sample(state.lock, state.cuts, insertion);
+    const m = state.sets ? core.sampleSets(state.sets, state.cuts, insertion) : core.sample(state.lock, state.cuts, insertion);
+    const still = Boolean(state.static);
     const rotated = clamp(state.angle, 0, 35) > 0;
     const x0 = 492, base = 300, sx = 3, sy = 8;
     const selected = Math.round(clamp(state.selected, 0, 4));
@@ -167,7 +174,7 @@
     svg.setAttribute('role', 'group');
     const cropped = state.crop !== false;
     const tall = cropped && Boolean(state.tall);
-    svg.setAttribute('viewBox', tall ? VIEW.tall : cropped ? VIEW.crop : VIEW.full);
+    svg.setAttribute('viewBox', state.view || (tall ? VIEW.tall : cropped ? VIEW.crop : VIEW.full));
     svg.setAttribute('data-window', cropped ? 'crop' : 'full');
     background.setAttribute('x', '-110');
     background.setAttribute('width', '1170');
@@ -178,7 +185,7 @@
     el(svg, 'rect', { x: X(0), y: Y(10), width: 140 * sx, height: 108, fill: C.plug, stroke: C.stroke, 'stroke-width': 1.4, 'data-part': 'plug-side' });
     m.pins.forEach(function (pin, i) {
       const x = X(pin.x);
-      el(svg, 'rect', { x: x - 13, y: Y(core.CEILING) - 2, width: 26, height: 208, rx: 3, fill: C.chamber, stroke: '#9aaeb7', 'stroke-width': 1 });
+      el(svg, 'rect', { x: x - 13, y: Y(core.CEILING) - 2, width: 26, height: 208, rx: 3, fill: C.chamber, stroke: '#9aaeb7', 'stroke-width': 1, 'data-part': 'pins-chamber' });
     });
     el(svg, 'rect', { x: X(0), y: Y(5.5), width: 140 * sx - 8, height: 66, fill: C.chamber, 'data-part': 'keyway-side' });
     line(svg, X(0), Y(-2.9), X(140), Y(-2.9), { 'data-part': 'keyway-floor' });
@@ -193,7 +200,7 @@
 
     const keyX = X(core.TIP * (insertion - 1));
     const interactive = state.keyInteractive !== false && !rotated;
-    const keyGroup = keyShape(svg, state.cuts, keyX, base, sx, sy, { existing: previousKey, draggable: true, interactive: interactive });
+    const keyGroup = keyShape(svg, state.cuts, keyX, base, sx, sy, { existing: previousKey, draggable: !still, interactive: interactive && !still });
     if (previousKey) Array.from(svg.childNodes).forEach(function (node) { if (node !== previousKey) svg.insertBefore(node, previousKey); });
     const percent = Math.round(insertion * 100);
     const slider = {
@@ -202,7 +209,8 @@
       'aria-label': en ? 'Key ' + state.cuts.join('') + '. Drag it, or use the left and right arrow keys.' : '鍵（' + state.cuts.join('') + '）。ドラッグか、左右の矢印キーで動かす',
       'aria-disabled': String(!interactive)
     };
-    Object.keys(slider).forEach(function (name) { keyGroup.setAttribute(name, String(slider[name])); });
+    if (!still) Object.keys(slider).forEach(function (name) { keyGroup.setAttribute(name, String(slider[name])); });
+    else keyGroup.setAttribute('aria-hidden', 'true');
 
     m.pins.forEach(function (pin, i) {
       const x = X(pin.x);
@@ -218,14 +226,31 @@
       if (pin.aligned) line(group, x - 13, Y(10) + 1, x + 13, Y(10) + 1, { stroke: C.good, 'stroke-width': 4, 'data-part': 'aligned-break' });
       if (blocked) crossBadge(group, x + 23, Y(10), 10, 'blocking-mark');
       const note = pin.aligned ? (en ? ' (lined up)' : '（そろっている）') : blocked ? (en ? ' (stopping the plug)' : '（内筒を止めている）') : '';
-      const target = el(svg, 'g', {
+      const target = still ? el(svg, 'g', { 'data-part': 'pin-label', 'aria-hidden': 'true' }) : el(svg, 'g', {
         'data-pin-select': i, role: 'button', tabindex: 0, 'aria-pressed': String(i === selected),
         'aria-label': (en ? 'View pin ' + (i + 1) + ' from the front' : (i + 1) + '番のピンを正面から見る') + note,
         class: 'pin-select-target'
       });
-      el(target, 'rect', { x: x - 36, y: NUMBER_STRIP_TOP, width: 72, height: (tall ? 420 : 400) - NUMBER_STRIP_TOP, fill: 'transparent', 'pointer-events': 'all', 'aria-hidden': 'true' });
+      if (!still) el(target, 'rect', { x: x - 36, y: NUMBER_STRIP_TOP, width: 72, height: (tall ? 420 : 400) - NUMBER_STRIP_TOP, fill: 'transparent', 'pointer-events': 'all', 'aria-hidden': 'true' });
       const ok = pin.aligned && insertion === 1;
-      el(target, 'circle', { cx: x, cy: 367, r: 17, fill: ok ? C.good : C.bg, stroke: blocked ? C.blocked : ok ? C.good : C.selected, 'stroke-width': blocked ? 3.5 : i === selected ? 3 : 1.4, 'data-part': 'pin-number' });
+      el(target, 'circle', { cx: x, cy: 367, r: 17, fill: ok ? C.good : C.bg, stroke: blocked ? C.blocked : ok ? C.good : C.selected, 'stroke-width': blocked ? 3.5 : i === selected && !still ? 3 : 1.4, 'data-part': 'pin-number' });
+      if (state.badges) {
+        // Badges to the right of the chamber, at least 2R apart, each with a
+        // leader to its break. Break t lines up with cut cuts[m - t].
+        const R = 15, cx = x + 44, mm = pin.cuts.length - 1;
+        const items = pin.parts.slice(0, -1).map(function (p, t) { return { t: t, cut: pin.cuts[mm - t], y: Y(p.top) }; }).sort(function (a, b) { return a.y - b.y; });
+        const ys = items.map(function (it) { return it.y; });
+        for (let k = 1; k < ys.length; k += 1) if (ys[k] - ys[k - 1] < 2 * R + 2) ys[k] = ys[k - 1] + 2 * R + 2;
+        const shift = (items.reduce(function (s, it) { return s + it.y; }, 0) - ys.reduce(function (s, y) { return s + y; }, 0)) / ys.length;
+        items.forEach(function (it, k) {
+          const by = ys[k] + shift, lined = insertion === 1 && pin.alignedBreak === it.t;
+          const color = it.cut === 3 ? TAG.gmk : TAG.other;
+          line(svg, x + 13, it.y, cx - R, by, { stroke: color, 'stroke-width': 2, 'pointer-events': 'none' });
+          const g = el(svg, 'g', { 'data-part': 'break-tag', 'data-pin': i + 1, 'data-cut': it.cut, 'data-lined': String(lined), 'pointer-events': 'none' });
+          el(g, 'circle', { cx: cx, cy: n(by), r: R, fill: color, stroke: lined ? C.good : '#ffffff', 'stroke-width': lined ? 4 : 1.5 });
+          text(g, cx, by + 7.5, String(it.cut), { 'font-size': 21, 'font-weight': 700, 'text-anchor': 'middle', fill: '#ffffff' });
+        });
+      }
       text(target, x, 375, String(i + 1), { 'text-anchor': 'middle', 'font-size': LABEL, 'font-weight': 700, fill: ok ? '#ffffff' : blocked ? C.blocked : C.text });
     });
     // The names of the three parts, led out to the right of pin 5 (shown in
@@ -508,60 +533,6 @@
     });
     text(svg, 10, 24, en ? 'Shear line: purple dashes' : '紫の点線：シアライン', { 'font-size': 22, fill: C.shear });
   }
-  // The five pin stacks of one lock side by side, drawn as in the side view,
-  // with a tag at each break: the cut of a key that brings that break to the
-  // shear line. Tags of the building key's cut (3) and of the other cuts (1,
-  // 5) have different colors. With cuts given, the key's height is drawn
-  // under each stack and the break that lines up is marked green.
-  const TAG = Object.freeze({ gmk: '#075f76', other: '#8a5a12' });
-  function renderLockPins(svg, state) {
-    const core = root.MasterCore;
-    const en = state.lang === 'en';
-    const sets = core.lockCuts(state.lock);
-    const cuts = state.cuts || null;
-    // One column per pin: the chamber, and to its right the round badges.
-    // Two breaks are 2 steps (2 × S) apart, so badges of radius R never touch.
-    const COL = 84, S = 17, TOP = 12, FS = 22, R = 16, X0 = 28;
-    const W = X0 + COL * 4 + 62;
-    const Y = function (h) { return TOP + (24 - h) * S; };
-    const H = Y(-1) + 34;
-    reset(svg, W, H, '', '');
-    svg.removeAttribute('aria-labelledby');
-    svg.setAttribute('data-lock', state.lock);
-    // Housing above the shear line, plug below it.
-    el(svg, 'rect', { x: 0, y: Y(24) - 4, width: W, height: Y(core.H) - Y(24) + 4, fill: C.housing });
-    el(svg, 'rect', { x: 0, y: Y(core.H), width: W, height: Y(-0.5) - Y(core.H), fill: C.plug });
-    sets.forEach(function (set, i) {
-      const x = X0 + i * COL;
-      const lift = cuts ? cuts[i] : 0;
-      const s = core.stack(set, lift);
-      el(svg, 'rect', { x: x - 15, y: Y(24), width: 30, height: Y(-0.5) - Y(24), rx: 3, fill: C.chamber, stroke: '#9aaeb7', 'stroke-width': 1, 'data-part': 'pins-chamber' });
-      if (cuts) {
-        // A piece of the key's blade: a cut with a flat bottom at the key's height.
-        const top = Y(lift);
-        el(svg, 'polygon', { points: [x - 15, top - 7, x - 5, top, x + 5, top, x + 15, top - 7, x + 15, Y(-0.5), x - 15, Y(-0.5)].map(n).join(' ').replace(/(\S+) (\S+)/g, '$1,$2'), fill: C.key, stroke: C.keyEdge, 'stroke-width': 1.5, 'data-part': 'pins-key' });
-      }
-      const driver = s.parts[s.parts.length - 1];
-      spring(svg, x, Y(24), Y(driver.top), 8);
-      el(svg, 'rect', { x: x - 11, y: Y(driver.top), width: 22, height: core.TOP_LENGTH * S, rx: 2, fill: C.upper, stroke: C.upperEdge, 'stroke-width': 1.6 });
-      s.parts.slice(1, -1).forEach(function (p) { masterPin(svg, x, Y(p.bottom), Y(p.top), 11); });
-      keyPin(svg, x, Y(s.parts[0].top), Y(s.parts[0].bottom), 11);
-      // A badge at each break: break t lines up with cut set[m - t].
-      const m = set.length - 1;
-      for (let t = 0; t <= m; t += 1) {
-        const cut = set[m - t], y = Y(s.parts[t].top);
-        const lined = cuts && s.alignedBreak === t;
-        const color = cut === 3 ? TAG.gmk : TAG.other;
-        line(svg, x + 11, y, x + 38 - R, y, { stroke: color, 'stroke-width': 2 });
-        const g = el(svg, 'g', { 'data-part': 'break-tag', 'data-pin': i + 1, 'data-cut': cut, 'data-lined': String(Boolean(lined)) });
-        el(g, 'circle', { cx: x + 38, cy: y, r: R, fill: color, stroke: lined ? C.good : '#ffffff', 'stroke-width': lined ? 4 : 1.5 });
-        text(g, x + 38, y + 7, String(cut), { 'font-size': FS, 'font-weight': 700, 'text-anchor': 'middle', fill: '#ffffff' });
-        if (lined) line(svg, x - 15, y, x + 15, y, { stroke: C.good, 'stroke-width': 4, 'data-part': 'pins-aligned' });
-      }
-      text(svg, x + 10, H - 10, state.counts ? (en ? set.length + ' ways' : set.length + '通り') : (en ? 'Pin ' + (i + 1) : (i + 1) + '番'), { 'font-size': FS, 'font-weight': 700, 'text-anchor': 'middle', 'data-part': 'pins-count' });
-    });
-    line(svg, 0, Y(core.H), W, Y(core.H), { stroke: C.shear, 'stroke-width': 2.5, 'stroke-dasharray': '8 5', 'data-part': 'pins-shear' });
-  }
   // How the five places of a room key are shared between the floor and the
   // room: the blade of the room 101 key with its cuts, a band for the floor
   // places and a band for the room places, the two counts, and a grid of
@@ -616,7 +587,7 @@
     el(svg, 'circle', { cx: 9, cy: 13, r: 3, fill: 'var(--surface, #ffffff)', stroke: C.keyEdge, 'stroke-width': 1 });
   }
 
-  const api = { renderSide: renderSide, renderFront: renderFront, renderBuilding: renderBuilding, renderLostBars: renderLostBars, renderStacks: renderStacks, renderLockPins: renderLockPins, renderFloorSplit: renderFloorSplit, renderKeyIcon: renderKeyIcon, COLORS: C, VIEW: VIEW };
+  const api = { renderSide: renderSide, renderFront: renderFront, renderBuilding: renderBuilding, renderLostBars: renderLostBars, renderStacks: renderStacks, renderFloorSplit: renderFloorSplit, renderKeyIcon: renderKeyIcon, COLORS: C, VIEW: VIEW };
   if (typeof module === 'object' && module.exports) module.exports = api;
   root.MasterDiagrams = api;
 }(typeof globalThis === 'object' ? globalThis : this));

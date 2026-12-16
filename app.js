@@ -149,9 +149,9 @@
     $('speed').value = state.speed;
     buildingSig = '';
     ['gmk', 'floor', 'room', 'other'].forEach(w => D.renderKeyIcon($('key-icon-' + w)));
-    D.renderStacks($('three-figure'), { lang: state.lang, items: [{ cuts: [1, 3], lift: 3, title: U('101の錠前の1番', 'Pin 1 of lock 101') }, { cuts: [3], lift: 3, title: U('その部屋の錠前の1番', 'Pin 1 of that room’s lock') }] });
+    pinPicture('three-figure', { sets: [[1, 3], [3]].concat(C.lockCuts('101').slice(2)), cuts: [3, 3, 1, 1, 5], insertion: 1, view: PAIR_VIEW });
     $('three-figure').setAttribute('aria-label', U('刻み3の鍵は、切れ目が1と3の2つある101の錠前の1番でも、その部屋の錠前の1番でも、シアラインにそろう', 'A key with cut 3 lines up pin 1 both in lock 101, which has breaks for 1 and 3, and in that room’s lock'));
-    D.renderStacks($('gap-figure'), { lang: state.lang, gap: true, items: [{ cuts: [1, 3], lift: 1, title: U('差が2（1と3）', 'Gap of 2 (1 and 3)') }, { cuts: [2, 3], lift: 2, title: U('差が1（2と3）：薄い', 'Gap of 1 (2 and 3): thin') }] });
+    pinPicture('gap-figure', { sets: [[1, 3], [2, 3]].concat(C.lockCuts('101').slice(2)), cuts: [1, 2, 1, 1, 5], insertion: 1, view: PAIR_VIEW });
     $('gap-figure').setAttribute('aria-label', U('マスターピンの長さは、そろう2つの刻みの差です。差が2なら長さ2、差が1なら長さ1の薄いピンになります。', 'A master pin is as long as the gap between its two cuts: a gap of 2 gives a pin 2 long, a gap of 1 a thin pin 1 long.'));
     bind();
     render();
@@ -302,11 +302,13 @@
         step(2, U('支配人の鍵を設ける', 'Set up the manager’s key'),
           h('p', null, U('全館の鍵（33333）で全部の部屋を開けるには、どの錠前のどのピンにも、刻み3でそろう切れ目を設けます。だから部屋の鍵のある場所に3を使うと、その場所は支配人の鍵と同じく、どの錠前でもそろってしまいます。', 'For the building key (33333) to open every room, every pin of every lock gets a break that lines up with cut 3. So if a room key used 3 at some place, that place would line up in every lock, just as the manager’s key does.')),
           h('p', null, U('たとえば、ある部屋の鍵を' + C.cutsText(THREE_KEY) + 'にしたとします。1番の3は、どの錠前でもそろいます。残りの4か所（' + C.cutsText(THREE_KEY).slice(1) + '）が101の鍵（' + C.cutsText(C.keyById('101').cuts) + '）と同じなので、この鍵で101も開いてしまいます。', 'Say some room’s key were ' + C.cutsText(THREE_KEY) + '. The 3 at pin 1 lines up in every lock. The other four places (' + C.cutsText(THREE_KEY).slice(1) + ') match the room 101 key (' + C.cutsText(C.keyById('101').cuts) + '), so this key would open 101 too.')),
-          h('div', { class: 'stack-frame' }, svgEl('three-figure', 'stack-svg')),
+          h('div', { class: 'stack-frame pair-frame' }, svgEl('three-figure', 'stack-svg')),
+          h('p', { class: 'small' }, U('左：101の錠前の1番（切れ目は刻み1と3）　右：その部屋の錠前の1番（刻み3だけ）。刻み3の鍵は、どちらでもそろいます。', 'Left: pin 1 of lock 101 (breaks for cuts 1 and 3). Right: pin 1 of that room’s lock (cut 3 only). A key with cut 3 lines up both.')),
           h('div', { class: 'step-buttons' }, btn('count-1', U('3を除いて数える', 'Count without 3'))), result('count1')),
         step(3, U('薄すぎるマスターピンを避ける', 'Avoid master pins that are too thin'),
           h('p', null, U('マスターピンの長さは、そろう2つの刻みの差です。差が1のマスターピンはとても薄く、内筒と外筒のすき間にずれ込んで鍵が抜けなくなるおそれがあり、刻みが少し違う鍵でも開きやすくなります。そこで、3と差が1の2と4も、部屋の鍵には使いません。', 'A master pin is as long as the gap between the two cuts it serves. A master pin only 1 long is very thin: it can slip into the gap between the plug and the housing and jam the key, and a key whose cuts differ a little opens the lock more easily. So 2 and 4, which are 1 away from 3, are not used for room keys either.')),
-          h('div', { class: 'stack-frame' }, svgEl('gap-figure', 'stack-svg')),
+          h('div', { class: 'stack-frame pair-frame' }, svgEl('gap-figure', 'stack-svg')),
+          h('p', { class: 'small' }, U('左：差が2（刻み1と3）　右：差が1（刻み2と3）。マスターピン（赤紫）の長さは2つの刻みの差なので、右は薄くなります。', 'Left: a gap of 2 (cuts 1 and 3). Right: a gap of 1 (cuts 2 and 3). A master pin (magenta) is as long as the gap, so the right one is thin.')),
           h('div', { class: 'step-buttons' }, btn('count-2', U('2と4も除いて数える', 'Count without 2 and 4 too'))), result('count2')),
         step(4, U('階と部屋に分ける', 'Split into floors and rooms'),
           h('p', null, U('手順3の32通りを、階と部屋に割り振ります。たとえば101の鍵11115は、前の2けた「11」が階、後ろの3けた「115」が部屋を表します。5か所のうち何か所を階に使うかを選んでください（この建物は2か所）。', 'Share the 32 keys of step 3 between floors and rooms. In the room 101 key 11115, for example, the first two digits (11) tell the floor and the last three (115) the room. Choose how many of the five places tell the floor (this building uses 2).')),
@@ -464,6 +466,13 @@
   }
 
   // ---------- Behavior ----------
+  // A picture of pins drawn by the side view of "Open with a key": a still
+  // picture with a badge at each break (the cut that lines it up).
+  const PAIR_VIEW = '478 40 224 370';
+  function pinPicture(id, opts) {
+    D.renderSide($(id), Object.assign({ lang: state.lang, lock: '101', angle: 0, selected: 2, crop: true, static: true, badges: true, markSelected: false }, opts));
+    $(id).setAttribute('role', 'img');
+  }
   function bind() {
     $('language').addEventListener('click', () => { stop(); state.lang = state.lang === 'ja' ? 'en' : 'ja'; save('lang'); const f = document.activeElement && document.activeElement.id; shell(); if (f && $(f)) $(f).focus(); });
     $('theme').addEventListener('click', () => { state.theme = state.theme === 'dark' ? 'light' : 'dark'; save('theme'); shell(); $('theme').focus(); });
@@ -880,7 +889,7 @@
     const or = set => set.join(U('か', ' or '));
     // The pins of 101, with the example key in them once an example is shown.
     const exampleCuts = state.example >= 0 ? C.parseCuts(C.unintendedKeys()[state.example]) : null;
-    D.renderLockPins($('pins101'), { lang: state.lang, lock: '101', cuts: exampleCuts });
+    pinPicture('pins101', { lock: '101', cuts: exampleCuts || C.GMK, insertion: exampleCuts ? 1 : 0 });
     $('pins-key-note').hidden = !exampleCuts;
     $('pins101').setAttribute('aria-label', U('101の錠前の5組のピン。どのピンにも切れ目が2か所あり、そろう刻みは', 'The five pin stacks of the lock of 101. Each has two breaks; the cuts that line up are ') + C.lockCuts('101').map((s, i) => U((i + 1) + '番が' + s.join('か'), 'pin ' + (i + 1) + ': ' + s.join(' or '))).join(U('、', ', ')) + (exampleCuts ? U('。いまは' + C.cutsText(exampleCuts) + 'を差している', '. The key ' + C.cutsText(exampleCuts) + ' is in it') : '') + U('。', '.'));
     const n101 = C.openingCount('101'), given = C.keysOpening('101');
@@ -902,7 +911,7 @@
       $('pins-second-title').hidden = !second; $('pins-second').parentNode.hidden = !second;
       if (second) {
         setText('pins-second-title', U('同じ鍵を' + second + 'の錠前に差したところ（上の図は101の錠前）。この錠前でも5組ともそろうので、' + second + 'も開きます。', 'The same key in the lock of ' + second + ' (the picture above is the lock of 101). All five stacks line up here too, so ' + second + ' opens as well.'));
-        D.renderLockPins($('pins-second'), { lang: state.lang, lock: second, cuts });
+        pinPicture('pins-second', { lock: second, cuts, insertion: 1 });
         $('pins-second').setAttribute('aria-label', U(second + 'の錠前に' + text + 'を差した図。5組ともそろう', 'The lock of ' + second + ' with ' + text + ': all five stacks line up'));
       }
       paintBuilding('step3-building', opened, {}, U('建物の図。' + text + 'で開く扉：' + listJa(opened.map(lockName)), 'Building picture. Doors ' + text + ' opens: ' + listEn(opened.map(lockName))));
@@ -986,7 +995,7 @@
     D.renderFloorSplit($('split-figure'), { lang: state.lang, floors: state.floors || C.FLOOR_POSITIONS });
     $('split-figure').setAttribute('aria-label', U('101の鍵11115の刻みを、階に使う場所と部屋に使う場所に分けた図', 'The cuts of the room 101 key 11115, split into places for the floor and places for the room'));
     if (state.countLocks) for (const [id, lock] of [['count-room', '101'], ['count-entrance', C.ENTRANCE]]) {
-      D.renderLockPins($(id + '-fig'), { lang: state.lang, lock, counts: true });
+      pinPicture(id + '-fig', { lock, cuts: C.GMK, insertion: 0 });
       $(id + '-fig').setAttribute('aria-label', U(lockName(lock) + 'の錠前の5組のピン。そろう刻みは、どのピンも' + C.lockCuts(lock)[0].length + '通り', 'The five pin stacks of the ' + (lock === C.ENTRANCE ? 'entrance' : 'room ' + lock) + ' lock; every pin lines up with ' + C.lockCuts(lock)[0].length + ' cuts'));
     }
   }

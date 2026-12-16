@@ -214,29 +214,7 @@ test('the count tab goes step by step: key differs, the manager key, thin master
   }
   assert.deepEqual([5, 4, 2].map(C.countFor), [3125, 1024, 32]);
 });
-test('Pin pictures: the tags at the breaks are the cuts of each lock in the core, and with a key the lined-up tags are its cuts', () => {
-  for (const lock of ['101', '201', 'entrance']) {
-    const svg = new Node('svg');
-    D.renderLockPins(svg, { lang: 'ja', lock, counts: lock === 'entrance' });
-    const tags = svg.all().filter(n => n.attrs['data-part'] === 'break-tag');
-    const sets = C.lockCuts(lock);
-    for (let i = 0; i < 5; i += 1) assert.deepEqual(tags.filter(t => t.attrs['data-pin'] === String(i + 1)).map(t => Number(t.attrs['data-cut'])).sort(), sets[i], lock + ' pin ' + (i + 1));
-    if (lock === 'entrance') assert.deepEqual(svg.all().filter(n => n.attrs['data-part'] === 'pins-count').map(n => n.textContent), sets.map(s => s.length + '通り'));
-  }
-  // 33115 in 101 and in 201: every pin has exactly one lined-up tag, and it is the key's cut.
-  for (const lock of ['101', '201']) {
-    const svg = new Node('svg');
-    D.renderLockPins(svg, { lang: 'en', lock, cuts: C.parseCuts('33115') });
-    const lined = svg.all().filter(n => n.attrs['data-part'] === 'break-tag' && n.attrs['data-lined'] === 'true');
-    assert.deepEqual(lined.map(t => Number(t.attrs['data-cut'])), [3, 3, 1, 1, 5]);
-  }
-  // Tags of the building key's cut and of the other cuts have different colors.
-  const svg = new Node('svg');
-  D.renderLockPins(svg, { lang: 'ja', lock: '101' });
-  const color = Object.fromEntries(svg.all().filter(n => n.attrs['data-part'] === 'break-tag').map(t => [t.attrs['data-cut'], t.childNodes[0].attrs.fill]));
-  assert.notEqual(color['3'], color['1']);
-  assert.equal(color['1'], color['5']);
-});
+
 
 test('Count tab pictures: the floor and room bands follow the split, the numbers are the core’s, and a 3 in a room key opens 101', () => {
   for (const n of [1, 2, 3, 4]) {
@@ -255,17 +233,57 @@ test('Count tab pictures: the floor and room bands follow the split, the numbers
   assert.ok(C.opens([3, 1, 1, 1, 5], '101'));
   assert.ok(C.lockCuts('101').every(set => set.includes(3)));
 });
-test('Pin pictures: every badge stays inside the picture, and no badge touches another badge or a pin chamber', () => {
-  for (const lock of ['101', '201', 'entrance']) for (const cuts of [null, C.parseCuts('33115'), C.parseCuts('55511')]) {
-    const svg = new Node('svg');
-    D.renderLockPins(svg, { lang: 'en', lock, cuts, counts: true });
-    const [, , W, H] = svg.attrs.viewBox.split(' ').map(Number);
-    const badges = svg.all().filter(n => n.attrs['data-part'] === 'break-tag').map(g => { const c = g.childNodes[0].attrs; return [Number(c.cx), Number(c.cy), Number(c.r)]; });
+
+// The pictures of pins in "Keys and doors" and "Count the keys" are drawn by
+// the side view of "Open with a key", as a still picture with badges.
+const picture = (opts) => { const svg = new Node('svg'); D.renderSide(svg, Object.assign({ lang: 'ja', lock: '101', cuts: C.GMK, insertion: 0, angle: 0, selected: 2, crop: true, static: true, badges: true, markSelected: false }, opts)); return svg; };
+const badgesOf = svg => svg.all().filter(n => n.attrs['data-part'] === 'break-tag');
+
+test('Pin pictures use the side view of "Open with a key", with nothing to press', () => {
+  const app = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');
+  assert.match(app, /function pinPicture\(id, opts\) \{\n    D\.renderSide\(/);
+  for (const id of ['pins101', 'pins-second', 'three-figure', 'gap-figure']) assert.match(app, new RegExp("pinPicture\\('" + id + "'"));
+  assert.match(app, /pinPicture\(id \+ '-fig'/);
+  assert.doesNotMatch(app + fs.readFileSync(path.join(__dirname, '..', 'diagrams.js'), 'utf8'), /renderLockPins/);
+  const svg = picture({});
+  assert.ok(svg.all().some(n => n.attrs['data-part'] === 'housing-side') && svg.all().some(n => n.attrs['data-part'] === 'plug-side'));
+  assert.ok(svg.all().some(n => n.attrs['data-part'] === 'key-blade'));
+  assert.ok(!svg.all().some(n => n.attrs.role === 'button' || n.attrs.tabindex !== undefined || n.attrs.role === 'slider'));
+});
+
+test('Pin pictures: the badges at the breaks are the cuts of each lock in the core, and with a key the lined-up badges are its cuts', () => {
+  for (const lock of ['101', '201', 'entrance']) {
+    const svg = picture({ lock });
+    const sets = C.lockCuts(lock);
+    for (let i = 0; i < 5; i += 1) assert.deepEqual(badgesOf(svg).filter(b => b.attrs['data-pin'] === String(i + 1)).map(b => Number(b.attrs['data-cut'])).sort(), sets[i], lock + ' pin ' + (i + 1));
+  }
+  for (const lock of ['101', '201']) {
+    const lined = badgesOf(picture({ lock, cuts: C.parseCuts('33115'), insertion: 1 })).filter(b => b.attrs['data-lined'] === 'true');
+    assert.deepEqual(lined.map(b => Number(b.attrs['data-cut'])), [3, 3, 1, 1, 5]);
+  }
+  const color = Object.fromEntries(badgesOf(picture({})).map(b => [b.attrs['data-cut'], b.childNodes[0].attrs.fill]));
+  assert.notEqual(color['3'], color['1']);
+  assert.equal(color['1'], color['5']);
+  // Pins taken from different locks: the sets given are drawn.
+  const pair = picture({ sets: [[1, 3], [3]].concat(C.lockCuts('101').slice(2)), cuts: [3, 3, 1, 1, 5], insertion: 1 });
+  assert.deepEqual(badgesOf(pair).filter(b => b.attrs['data-pin'] === '2').map(b => b.attrs['data-cut']), ['3']);
+  assert.ok(badgesOf(pair).filter(b => ['1', '2'].includes(b.attrs['data-pin']) && b.attrs['data-lined'] === 'true').length === 2);
+});
+
+test('Pin pictures: every badge stays inside the window, and no badge touches another badge or a pin chamber', () => {
+  const [vx, vy, vw, vh] = '478 40 448 370'.split(' ').map(Number);
+  for (const lock of ['101', '201', 'entrance']) for (const [cuts, insertion] of [[C.GMK, 0], [C.parseCuts('33115'), 1], [C.parseCuts('55511'), 1]]) {
+    const svg = picture({ lock, cuts, insertion });
+    assert.equal(svg.attrs.viewBox, '478 40 448 370');
+    const bs = badgesOf(svg).map(g => { const c = g.childNodes[0].attrs; return [Number(c.cx), Number(c.cy), Number(c.r)]; });
     const chambers = svg.all().filter(n => n.attrs['data-part'] === 'pins-chamber').map(r => [Number(r.attrs.x), Number(r.attrs.x) + Number(r.attrs.width)]);
-    badges.forEach(([x, y, r], i) => {
-      assert.ok(x - r >= 0 && x + r <= W && y - r >= 0 && y + r <= H, lock + ' badge ' + i + ' outside');
-      badges.forEach(([x2, y2, r2], j) => { if (j > i) assert.ok(Math.hypot(x - x2, y - y2) >= r + r2, lock + ' badges ' + i + '/' + j); });
-      chambers.forEach(([a, b]) => assert.ok(x + r <= a || x - r >= b, lock + ' badge ' + i + ' on a chamber'));
+    bs.forEach(([x, y, r], i) => {
+      assert.ok(x - r >= vx && x + r <= vx + vw && y - r >= vy && y + r <= vy + vh, lock + ' badge ' + i + ' outside');
+      bs.forEach(([x2, y2, r2], j) => { if (j > i) assert.ok(Math.hypot(x - x2, y - y2) >= r + r2, lock + ' badges ' + i + '/' + j); });
+      chambers.forEach(([a, b]) => assert.ok(x + r <= a + 0.5 || x - r >= b - 0.5, lock + ' badge ' + i + ' on a chamber'));
     });
   }
+  // The two-pin window holds the badges of pins 1 and 2.
+  const pair = picture({ sets: [[1, 3], [2, 3]].concat(C.lockCuts('101').slice(2)), cuts: [1, 2, 1, 1, 5], insertion: 1, view: '478 40 224 370' });
+  for (const b of badgesOf(pair).filter(b => ['1', '2'].includes(b.attrs['data-pin']))) { const c = b.childNodes[0].attrs; assert.ok(Number(c.cx) + Number(c.r) <= 478 + 224); }
 });

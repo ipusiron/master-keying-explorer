@@ -282,8 +282,12 @@
 
   // One lock with a key `p` of the way in (0 outside, 1 all the way in).
   function sample(lock, cuts, p) {
+    return sampleSets(lockCuts(lock), cuts, p);
+  }
+  // The same with the cuts that line up given pin by pin (for a picture of
+  // pins taken from different locks).
+  function sampleSets(sets, cuts, p) {
     if (!Number.isFinite(p) || p < 0 || p > 1) throw new RangeError('Insertion must be from 0 to 1.');
-    const sets = lockCuts(lock);
     const points = profile(cuts);
     const shift = TIP * (p - 1);
     const pins = POSITIONS.map((x, i) => {
@@ -311,6 +315,6 @@
     POSITIONS, H, TOP_LENGTH, CEILING, TIP, BLADE_TOP, CUT_FLAT,
     validateCuts, cutsText, parseCuts, sameCuts, keyById, keyOfCuts, roomById, intendedKeys, lockCuts, masterRuleHolds,
     opens, doorsOpenedBy, keysOpening, openingCount, allCuts, census, mapCells, unintendedKeys, lostKey, countFor, floorSplit,
-    profile, heightOnProfile, stack, sample, breakNames
+    profile, heightOnProfile, stack, sample, sampleSets, breakNames
   });
 }));
