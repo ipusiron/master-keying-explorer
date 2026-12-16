@@ -443,10 +443,10 @@ test('The review card of pin tumbler locks comes first, with a lock to lift, a l
   assert.match(app, /const PLAIN_CUTS = \[3, 1, 4, 2, 5\];/);
   assert.match(app, /plain: \{ sets: PLAIN_CUTS\.map\(c => \[c\]\), cuts: PLAIN_CUTS, insertion: 1 \}/);
   // The link out: a new tab, no referrer, a mark that says it leaves; the same for the other tools.
-  assert.match(app, /const extLink = \(url, label, name, cls\) => h\('a', \{ href: url, target: '_blank', rel: 'noopener noreferrer', class: cls \|\| null \}, label \|\| null, h\('span', \{ class: 'nowrap' \}, name, extIcon\(\)\)/);
+  assert.match(app, /const extLink = \(url, label, name, cls\) => h\('a', \{ href: url, target: '_blank', rel: 'noopener noreferrer', class: cls \|\| null \}, label \? h\('span', \{ class: 'ext-label' \}, label\) : null, h\('span', \{ class: 'nowrap ext-name' \}, name, extIcon\(\)\)/);
   assert.match(app, /const PIN_TUMBLER_URL = 'https:\/\/ipusiron\.github\.io\/pin-tumbler-explorer\/';/);
   assert.match(app, /extLink\(PIN_TUMBLER_URL, U\('ピンタンブラー錠のしくみを\|くわしく見る', 'See how a pin tumbler lock works in detail '\), U\('（Pin Tumbler Explorer）', '\(Pin Tumbler Explorer\)'\)/);
-  assert.match(app, /T\.others\(state\.lang\)\.map\(o => h\('li', null, extLink\(o\.url, null, o\.name\)/);
+  assert.match(app, /T\.others\(state\.lang\)\.map\(o => h\('li', null, extLink\(o\.url, U\(o\.kind \+ 'のしくみを見る'/);
   assert.equal(T.others('ja')[0].url, 'https://ipusiron.github.io/pin-tumbler-explorer/');
   // The mark is drawn, not a font glyph; the review card opens lined up.
   assert.match(app, /function extIcon\(\) \{/);
@@ -464,4 +464,13 @@ test('A lock with no master pins draws whole, with the names of its two parts', 
   assert.ok(!svg.all().some(n => n.attrs['data-part'] === 'label-master'));
   assert.ok(svg.all().some(n => n.attrs['data-part'] === 'label-driver') && svg.all().some(n => n.attrs['data-part'] === 'label-key-pin'));
   assert.equal(svg.all().filter(n => n.attrs['data-part'] === 'aligned-break').length, 5);
+});
+
+test('Buttons that lead out of the tool: room inside, the lines centered, as wide as the text of the card', () => {
+  assert.match(css, /\.ext-button\{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:\.1rem;width:100%;box-sizing:border-box;min-height:44px;padding:\.5rem \.9rem;[^}]*text-align:center/);
+  // .5rem and .9rem are 8px and 14px: 6px or more from the frame.
+  assert.ok(0.5 * 16 >= 6 && 0.9 * 16 >= 6);
+  assert.match(css, /\.other-tools\{list-style:none;padding-left:0;gap:\.4rem\}/);
+  // The rule for text links in cards (a wider place to press) does not move the button.
+  assert.match(css, /\.theory-card p a\.ext-button\{display:flex;margin:0;padding:\.5rem \.9rem\}/);
 });

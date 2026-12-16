@@ -385,7 +385,7 @@
     return s;
   }
   // label: words that may break, then a name kept whole (with the mark after it).
-  const extLink = (url, label, name, cls) => h('a', { href: url, target: '_blank', rel: 'noopener noreferrer', class: cls || null }, label || null, h('span', { class: 'nowrap' }, name, extIcon()), h('span', { class: 'sr-only' }, U('（新しいタブで開く）', ' (opens in a new tab)')));
+  const extLink = (url, label, name, cls) => h('a', { href: url, target: '_blank', rel: 'noopener noreferrer', class: cls || null }, label ? h('span', { class: 'ext-label' }, label) : null, h('span', { class: 'nowrap ext-name' }, name, extIcon()), h('span', { class: 'sr-only' }, U('（新しいタブで開く）', ' (opens in a new tab)')));
   const PIN_TUMBLER_URL = 'https://ipusiron.github.io/pin-tumbler-explorer/';
   function cardTable(t) {
     // Column widths follow what is in them: the longest piece that cannot break
@@ -423,7 +423,7 @@
             c.table ? cardTable(c.table) : null,
             c.note ? h('p', { class: 'small' }, linked(c.note)) : null,
             c.figure === 'stacks:plain' ? h('p', { class: 'ext-row' }, extLink(PIN_TUMBLER_URL, U('ピンタンブラー錠のしくみを|くわしく見る', 'See how a pin tumbler lock works in detail '), U('（Pin Tumbler Explorer）', '(Pin Tumbler Explorer)'), 'ext-button')) : null,
-            c.number === String(T.cardCount).padStart(2, '0') ? h('ul', { class: 'other-tools' }, T.others(state.lang).map(o => h('li', null, extLink(o.url, null, o.name), U('（' + o.kind + '）', ' (' + o.kind + ')')))) : null))));
+            c.number === String(T.cardCount).padStart(2, '0') ? h('ul', { class: 'other-tools' }, T.others(state.lang).map(o => h('li', null, extLink(o.url, U(o.kind + 'のしくみを見る', 'See how ' + o.kind + ' work '), U('（' + o.name + '）', '(' + o.name + ')'), 'ext-button')))) : null))));
       }),
       h('section', { class: 'card', 'aria-labelledby': 'sources-title' }, h('h2', { id: 'sources-title' }, U('この模型と参考資料', 'This model and sources')),
         h('p', null, U('この模型は、5本のピンを持つ架空の錠前（鍵山の高さは1〜5）と、2階建ての架空のホテルです。数は模型の数で、実在の製品や建物のものではありません。', 'This model is a fictional lock with five pin stacks and cuts 1 to 5, in a fictional two-story hotel. Its numbers belong to the model, not to any real product or building.')),
