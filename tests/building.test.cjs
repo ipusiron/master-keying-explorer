@@ -120,7 +120,7 @@ test('the bars compare the three keys with the numbers from the core: locks 1, 3
   // Bar lengths follow the numbers on one scale.
   const widths = groups.map(g => g.childNodes.filter(n => n.tag === 'rect' && n.attrs.height === '22').map(r => Number(r.attrs.width)));
   assert.ok(widths[0][0] < widths[1][0] && widths[1][0] < widths[2][0]);
-  assert.equal(widths[2][1], 250);
+  assert.equal(widths[2][1], 240);
 });
 
 test('step 2 of "Keys and doors" states its aim first, and its choices come from the core', () => {
@@ -250,7 +250,9 @@ test('Pin pictures use the side view of "Open with a key", with nothing to press
   assert.match(app, /if \(kind === 'stacks'\) pinPicture\(/);
   const svg = picture({});
   assert.ok(svg.all().some(n => n.attrs['data-part'] === 'housing-side') && svg.all().some(n => n.attrs['data-part'] === 'plug-side'));
-  assert.ok(svg.all().some(n => n.attrs['data-part'] === 'key-blade'));
+  // With the key out, no piece of a key shows; with the key in, the same blade as in the side view.
+  assert.ok(!svg.all().some(n => n.attrs['data-part'] === 'key-blade'));
+  assert.ok(picture({ cuts: C.parseCuts('33115'), insertion: 1 }).all().some(n => n.attrs['data-part'] === 'key-blade'));
   assert.ok(!svg.all().some(n => n.attrs.role === 'button' || n.attrs.tabindex !== undefined || n.attrs.role === 'slider'));
 });
 
@@ -289,4 +291,45 @@ test('Pin pictures: every badge stays inside the window, and no badge touches an
   // The two-pin window holds the badges of pins 1 and 2.
   const pair = picture({ sets: [[1, 3], [2, 3]].concat(C.lockCuts('101').slice(2)), cuts: [1, 2, 1, 1, 5], insertion: 1, view: '478 40 224 370' });
   for (const b of badgesOf(pair).filter(b => ['1', '2'].includes(b.attrs['data-pin']))) { const c = b.childNodes[0].attrs; assert.ok(Number(c.cx) + Number(c.r) <= 478 + 224); }
+});
+
+test('After an answer, right, wrong, and "just show me" look different: ○ or × and the kind of box, not only the color', () => {
+  const app = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');
+  const css = fs.readFileSync(path.join(__dirname, '..', 'style.css'), 'utf8');
+  for (const id of ['step2-result', 'step4-result']) {
+    assert.match(app, new RegExp("\\$\\('" + id + "'\\)\\.dataset\\.mark = state\\.answer4? === 'skip' \\? 'skip' : right \\? 'right' : 'wrong'"));
+    assert.match(app, new RegExp("\\$\\('" + id + "'\\)\\.dataset\\.mark = 'none'"));
+  }
+  assert.match(app, /U\('○ 正解：' \+ n \+ 'つ'/);
+  assert.match(app, /U\('× ちがいます。正解は' \+ n \+ 'つです'/);
+  assert.match(app, /U\('答え：' \+ n \+ 'つ'/);
+  assert.match(app, /h\('b', \{ class: 'result-head' \}, U\('× ちがいます。', '× Not quite\. '\)\)/);
+  assert.match(app, /h\('b', \{ class: 'result-head' \}, U\('○ 正解です。', '○ Correct\. '\)\)/);
+  assert.match(css, /\.step-result\[data-mark=wrong\],\.quiz-wrong\{border-left:4px solid var\(--warn\);background:var\(--wrong-soft\)/);
+  assert.match(css, /\.step-result\[data-mark=wrong\] \.result-head,\.quiz-wrong \.result-head\{color:var\(--warn\)\}/);
+  assert.match(css, /@media\(forced-colors:active\)\{\.step-result\[data-mark=wrong\],\.quiz-wrong\{border-left-style:dashed\}\}/);
+  // Still one announcement: no hidden copy of the result.
+  assert.doesNotMatch(app, /quiz-feedback/);
+});
+test('The frame of the current key in the bars keeps room around the bars, the words, and the numbers', () => {
+  for (const lang of ['ja', 'en']) for (const current of ['101', 'mk1', 'gmk']) {
+    const svg = new Node('svg');
+    const rows = ['101', 'mk1', 'gmk'].map(id => ({ name: id === 'gmk' ? (lang === 'ja' ? '支配人の鍵' : 'Manager’s key') : id === 'mk1' ? (lang === 'ja' ? '清掃係の鍵' : 'Cleaner’s key') : (lang === 'ja' ? '客の鍵' : 'Guest’s key'), locks: C.lostKey(id).locks.length, keys: C.lostKey(id).reissue.length, current: id === current }));
+    D.renderLostBars(svg, { lang, anyCurrent: true, rows });
+    const group = svg.all().find(n => n.attrs['data-current'] === 'true');
+    const fr = group.childNodes.find(n => n.attrs['data-part'] === 'bars-frame').attrs;
+    const inner = [Number(fr.x) + 2, Number(fr.y) + 2, Number(fr.x) + Number(fr.width) - 2, Number(fr.y) + Number(fr.height) - 2];
+    for (const c of group.childNodes.filter(n => n.attrs['data-part'] === 'bars-content')) {
+      let box;
+      if (c.tag === 'rect') box = [Number(c.attrs.x), Number(c.attrs.y), Number(c.attrs.x) + Number(c.attrs.width), Number(c.attrs.y) + Number(c.attrs.height)];
+      else { const s = Number(c.attrs['font-size']), w = [...c.textContent].reduce((sum, ch) => sum + (/[\x00-\x7f]/.test(ch) ? 0.62 : 1) * s, 0); box = [Number(c.attrs.x), Number(c.attrs.y) - s, Number(c.attrs.x) + w, Number(c.attrs.y) + s * 0.25]; }
+      assert.ok(box[0] - inner[0] >= 6 && box[1] - inner[1] >= 6 && inner[2] - box[2] >= 6 && inner[3] - box[3] >= 6, lang + ' ' + current + ' ' + (c.textContent || c.tag) + ' ' + box.join(','));
+    }
+  }
+});
+
+test('Wording: master pins add breaks to the lock; they do not make cuts', () => {
+  const files = ['app.js', 'content.js', 'README.md', 'README.en.md'].map(n => fs.readFileSync(path.join(__dirname, '..', n), 'utf8')).join('\n');
+  assert.doesNotMatch(files, /刻みができ|刻みが生まれ|開けてしまう刻みが増え/);
+  assert.match(files, /錠前は配った鍵のほかに、別の刻みの鍵でも開くようになります/);
 });

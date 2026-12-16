@@ -246,7 +246,7 @@
             h('p', { class: 'small' }, U('赤茶の棒：組み直す部屋の錠前の数／金の棒：作り直す鍵の数', 'Red-brown bar: room locks to rekey / Gold bar: keys to make again')),
             h('div', { class: 'bars-frame' }, svgEl('lost-bars', 'bars-svg')))),
         step(3, U('配っていない鍵でも開く', 'Keys nobody was given can open doors'),
-          h('p', { class: 'step-aim' }, U('マスターピンを組み込むと、配った鍵のほかにも開く刻みができます。配っていない鍵で扉が開くのは、マスターキーの困る点です。', 'With master pins built in, keys other than the ones handed out can open a lock too. A door that opens with a key nobody was given is a weak point of master keys.')),
+          h('p', { class: 'step-aim' }, U('マスターピンを組み込むと、錠前は配った鍵のほかに、別の刻みの鍵でも開くようになります。配っていない鍵で扉が開くのは、マスターキーの困る点です。', 'With master pins built in, a lock opens not only with the keys handed out but also with keys of other cuts. A door that opens with a key nobody was given is a weak point of master keys.')),
           h('p', null, U('101の錠前は、どのピンにも、そろう刻みが2つずつあります。', 'In the lock of room 101, every pin lines up with two different cuts.')),
           h('p', { id: 'cuts101-why', class: 'small' }),
           h('div', { class: 'stack-frame pins-frame' }, svgEl('pins101', 'stack-svg')),
@@ -325,7 +325,7 @@
           h('div', { id: 'count-locks', class: 'lock-counts' },
             lockBox('count-room', U('部屋の錠前', 'A room lock'), U(room + '通り', String(room)), '2×2×2×2×2', U(given + '本の鍵（客・清掃係・支配人）で開けられる', given + ' keys (guest, cleaner, manager) can open it'), U('配っていない' + (room - given) + '通りでも開く', (room - given) + ' keys nobody was given also open it')),
             lockBox('count-entrance', U('入口の錠前', 'The entrance lock'), U(C.openingCount(C.ENTRANCE) + '通り', String(C.openingCount(C.ENTRANCE))), '3×3×3×3×3', U('9本どれでも通れる', 'All nine keys get in'), U('合わない鍵や、ピッキング（鍵を使わず、細い道具でピンをそろえて開けること）で開きやすい', 'Easier to open with a wrong key or by picking (opening a lock without its key, by lining up the pins with thin tools)')))),
-        h('p', { class: 'count-summary' }, h('b', null, U('まとめ：', 'In short: ')), U('マスターキーを設けるほど鍵は便利になりますが、作れる鍵違いが減り、1つの錠前を開けてしまう刻みが増えます。便利さと安全さは引き換えです。', 'The more master keys are set up, the handier the keys get, but fewer key differs can be made, and more keys open each lock. Convenience is traded for security.')),
+        h('p', { class: 'count-summary' }, h('b', null, U('まとめ：', 'In short: ')), U('マスターキーを設けるほど鍵は便利になりますが、作れる鍵違いが減り、1つの錠前がより多くの刻みの鍵で開くようになります。便利さと安全さは引き換えです。', 'The more master keys are set up, the handier the keys get, but fewer key differs can be made, and each lock opens with keys of more cuts. Convenience is traded for security.')),
         details('count-words', 'countWords', U('言葉の説明（段・チェンジキー）', 'Words (steps, change key)'),
           h('ul', { class: 'reading' },
             h('li', null, U('段：刻みの高さの数。この模型は1〜5の5段です。', 'Steps: how many heights a cut can have. This model has five, 1 to 5.')),
@@ -389,8 +389,8 @@
                 h('span', { class: 'quiz-mark', id: 'quiz-mark-' + i + '-' + j, 'aria-hidden': 'true' }), h('span', { class: 'quiz-choice' }, c), h('span', { class: 'sr-only', id: 'quiz-note-' + i + '-' + j })))),
               h('div', { class: 'quiz-result' },
                 h('p', { class: 'quiz-wait' }, U('答えを選ぶと、ここに結果が出ます。', 'The result appears here after you choose.')),
-                h('p', { class: 'quiz-right' }, h('b', null, U('正解です。', 'Correct. ')), q.reason),
-                h('p', { class: 'quiz-wrong' }, h('span', null, U('ちがいます。カード' + q.card + 'を読んで、もう一度選んでください。', 'Not quite. Read card ' + q.card + ', then choose again.')), ' ',
+                h('p', { class: 'quiz-right' }, h('b', { class: 'result-head' }, U('○ 正解です。', '○ Correct. ')), q.reason),
+                h('p', { class: 'quiz-wrong' }, h('b', { class: 'result-head' }, U('× ちがいます。', '× Not quite. ')), h('span', null, U('カード' + q.card + 'を読んで、もう一度選んでください。', 'Read card ' + q.card + ', then choose again.')), ' ',
                   h('a', { class: 'quiz-review', id: 'quiz-review-' + i, href: '#theory-' + q.card, 'data-card': q.card, 'data-question': i }, U('カード' + q.card + 'を読む', 'Read card ' + q.card)))),
 );
           })));
@@ -875,8 +875,9 @@
     if (answered) {
       const n = lost.locks.length, right = state.answer === n;
       const keys = lost.reissue.map(id => keyName(id));
+      $('step2-result').dataset.mark = state.answer === 'skip' ? 'skip' : right ? 'right' : 'wrong';
       fill('step2-result',
-        h('b', null, state.answer === 'skip' ? U('答え：' + n + 'つ', 'Answer: ' + n) : right ? U('正解：' + n + 'つ', 'Right: ' + n) : U('ちがいます。正解は' + n + 'つです', 'Not quite. The answer is ' + n)),
+        h('b', { class: 'result-head' }, state.answer === 'skip' ? U('答え：' + n + 'つ', 'Answer: ' + n) : right ? U('○ 正解：' + n + 'つ', '○ Right: ' + n) : U('× ちがいます。正解は' + n + 'つです', '× Not quite. The answer is ' + n)),
         h('ul', { class: 'lost-list' },
           h('li', null, h('b', null, U('組み直す錠前：' + n + 'つ', 'Locks to rekey: ' + n)), U('（' + listJa(lost.locks.map(lockName)) + '）', ' (' + listEn(lost.locks.map(lockName)) + ')')),
           h('li', null, h('b', null, U('作り直す鍵：' + keys.length + '本', 'Keys to make again: ' + keys.length)), keys.length === C.KEYS.length ? U('（全部）', ' (all of them)') : U('（' + listJa(keys) + '）', ' (' + listEn(keys) + ')'))),
@@ -891,7 +892,7 @@
         ? U('入口は、配った9本のどれでも開く作りです。入口を組み直しても、なくした1本だけを締め出すことはできません。締め出すには、全員の鍵を替えることになります。それまで入口は、なくした鍵で開いたままです。', 'The entrance is built to open with any of the nine keys handed out. Rekeying it cannot shut out just the one lost key; that would mean changing everyone’s key. Until then, the entrance still opens with the lost key.')
         : U('入口は、配った9本のどれでも開く作りです。支配人の鍵をなくしたときは9本とも作り直すので、入口も組み直して締め出せます。', 'The entrance is built to open with any of the nine keys handed out. When the manager’s key is lost, all nine keys are made again, so the entrance can be rekeyed too and the lost key shut out.'));
       D.renderLostBars($('lost-bars'), { lang: state.lang, anyCurrent: true, rows: ['101', 'mk1', 'gmk'].map(id => { const l = C.lostKey(id); return { name: cap(who(id)), locks: l.locks.length, keys: l.reissue.length, current: id === state.step1 }; }) });
-    } else fill('step2-result', h('span', { class: 'small' }, k1 ? U('数を選ぶと、組み直す錠前と作り直す鍵が出ます。', 'Choose a number, and the locks to rekey and the keys to make again appear.') : ''));
+    } else { $('step2-result').dataset.mark = 'none'; fill('step2-result', h('span', { class: 'small' }, k1 ? U('数を選ぶと、組み直す錠前と作り直す鍵が出ます。', 'Choose a number, and the locks to rekey and the keys to make again appear.') : '')); }
     // Step 3.
     const or = set => set.join(U('か', ' or '));
     // The pins of 101, with the example key in them once an example is shown.
@@ -934,15 +935,16 @@
     if (state.answer4 !== null) {
       const right = state.answer4 === CENSUS.twoOrMore, handedMulti = C.KEYS.filter(k => k.kind !== 'change').length;
       const unintended = CENSUS.twoOrMore - handedMulti;
+      $('step4-result').dataset.mark = state.answer4 === 'skip' ? 'skip' : right ? 'right' : 'wrong';
       fill('step4-result',
-        h('b', null, state.answer4 === 'skip' ? U('答え：' + CENSUS.twoOrMore + '通り', 'Answer: ' + CENSUS.twoOrMore) : right ? U('正解：' + CENSUS.twoOrMore + '通り', 'Right: ' + CENSUS.twoOrMore) : U('ちがいます。正解は' + CENSUS.twoOrMore + '通りです。', 'Not quite. The answer is ' + CENSUS.twoOrMore + '.')),
+        h('b', { class: 'result-head' }, state.answer4 === 'skip' ? U('答え：' + CENSUS.twoOrMore + '通り', 'Answer: ' + CENSUS.twoOrMore) : right ? U('○ 正解：' + CENSUS.twoOrMore + '通り', '○ Right: ' + CENSUS.twoOrMore) : U('× ちがいます。正解は' + CENSUS.twoOrMore + '通りです。', '× Not quite. The answer is ' + CENSUS.twoOrMore + '.')),
         h('ul', { class: 'lost-list' },
           h('li', null, U('部屋の扉を1枚でも開けられるのは' + CENSUS.someRoom + '通り', CENSUS.someRoom + ' open at least one room door')),
           h('li', null, U('2枚以上開けられるのは' + CENSUS.twoOrMore + '通り。そのうち配った鍵は' + handedMulti + '本（支配人の鍵と、1階・2階の鍵）', CENSUS.twoOrMore + ' open two or more. ' + handedMulti + ' of them were handed out (the manager’s key and the floor 1 and floor 2 keys)')),
           h('li', null, h('b', null, U('残りの' + unintended + '通りは、だれにも配っていないのに2枚以上の扉を開けてしまう', 'The other ' + unintended + ', never handed out, still open two or more doors')))),
         h('div', { class: 'pros-cons' }, h('p', { class: 'pro' }, h('b', null, U('よい点', 'Good')), h('span', null, U('1本で何枚も開く鍵を作れるので、清掃係や支配人の鍵が成り立つ', 'One key can open many doors, which is what the cleaners’ and the manager’s keys need'))),
           h('p', { class: 'con' }, h('b', null, U('困る点', 'Bad')), h('span', null, U('配っていない' + unintended + '通りの刻みでも、2枚以上の扉が開いてしまう', 'Even the ' + unintended + ' keys nobody was given open two or more doors')))));
-    } else fill('step4-result', h('span', { class: 'small' }, U('数を選ぶと、答えと地図が出ます。', 'Choose a number, and the answer and the map appear.')));
+    } else { $('step4-result').dataset.mark = 'none'; fill('step4-result', h('span', { class: 'small' }, U('数を選ぶと、答えと地図が出ます。', 'Choose a number, and the answer and the map appear.'))); }
     // Table.
     const current = C.keyOfCuts(state.cuts);
     C.KEYS.forEach(k => {

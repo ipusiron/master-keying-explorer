@@ -314,3 +314,13 @@ button[aria-pressed=true],button[aria-selected=true],button[role=radio][aria-che
 /* Pictures of whole locks: larger on a wide screen, one under the other in step 5. */
 @media(min-width:600px){.pins-frame,.lock-count .pins-frame{max-width:600px}.lock-counts{grid-template-columns:minmax(0,1fr)}}
 .card-figure.pair-frame{max-width:200px}
+
+/* The result after an answer: right (green, ○), wrong (red-brown, ×), or shown without answering. */
+:root{--right-text:#06604f;--wrong-soft:#fbe9e2}
+:root[data-theme="dark"]{--right-text:#8fe3d2;--wrong-soft:#3d2620}
+.step-result[data-mark=right],.quiz-right{border-left:4px solid var(--accent);background:var(--soft);padding:.5rem .75rem;border-radius:0 8px 8px 0}
+.step-result[data-mark=wrong],.quiz-wrong{border-left:4px solid var(--warn);background:var(--wrong-soft);padding:.5rem .75rem;border-radius:0 8px 8px 0}
+.step-result[data-mark=right] .result-head,.quiz-right .result-head{color:var(--right-text)}
+.step-result[data-mark=wrong] .result-head,.quiz-wrong .result-head{color:var(--warn)}
+.result-head{font-weight:700}
+@media(forced-colors:active){.step-result[data-mark=wrong],.quiz-wrong{border-left-style:dashed}}

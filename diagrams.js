@@ -202,7 +202,9 @@
 
     const keyX = X(core.TIP * (insertion - 1));
     const interactive = state.keyInteractive !== false && !rotated;
-    const keyGroup = keyShape(svg, state.cuts, keyX, base, sx, sy, { existing: previousKey, draggable: !still, interactive: interactive && !still });
+    // A still picture with the key out shows no key at all.
+    const noKey = still && insertion === 0;
+    const keyGroup = noKey ? el(svg, 'g', { 'data-part': 'no-key' }) : keyShape(svg, state.cuts, keyX, base, sx, sy, { existing: previousKey, draggable: !still, interactive: interactive && !still });
     if (previousKey) Array.from(svg.childNodes).forEach(function (node) { if (node !== previousKey) svg.insertBefore(node, previousKey); });
     const percent = Math.round(insertion * 100);
     const slider = {
@@ -479,18 +481,19 @@
   function renderLostBars(svg, state) {
     const en = state.lang === 'en';
     const rows = state.rows || [];
-    const ROW = 92, MAX = 9, X0 = 96, LEN = 250, W = 420;
+    const ROW = 122, MAX = 9, X0 = 100, LEN = 240, W = 420, PAD = 8;
     reset(svg, W, ROW * rows.length + 8, en ? 'Rekeying needed for each lost key' : '鍵をなくしたときの手間を3本で比べた図',
       rows.map(function (r) { return en ? r.name + ': ' + r.locks + ' room locks, ' + r.keys + ' keys' : r.name + '：錠前' + r.locks + 'つ、鍵' + r.keys + '本'; }).join(en ? '. ' : '。'));
     rows.forEach(function (r, i) {
-      const y = 8 + i * ROW;
+      const y = 20 + i * ROW;
       const g = el(svg, 'g', { opacity: r.current || !state.anyCurrent ? 1 : .42, 'data-row': i, 'data-current': String(Boolean(r.current)) });
-      if (r.current) el(g, 'rect', { x: 2, y: y - 4, width: W - 4, height: ROW - 6, rx: 10, fill: 'none', stroke: C.good, 'stroke-width': 4 });
-      text(g, 12, y + 22, r.name, { 'font-size': 22, 'font-weight': 700 });
-      [[r.locks, en ? 'Locks' : '錠前', '#a94025', '#6e2814', 32], [r.keys, en ? 'Keys' : '鍵', C.key, C.keyEdge, 58]].forEach(function (b) {
-        text(g, 12, y + b[4] + 18, b[1], { 'font-size': 20, fill: C.muted });
-        el(g, 'rect', { x: X0, y: y + b[4], width: n(LEN * b[0] / MAX), height: 22, rx: 4, fill: b[2], stroke: b[3], 'stroke-width': 1.5 });
-        text(g, X0 + LEN * b[0] / MAX + 8, y + b[4] + 19, String(b[0]), { 'font-size': 22, 'font-weight': 700 });
+      // The frame of the current row keeps PAD of room around everything in it.
+      if (r.current) el(g, 'rect', { x: 2, y: y - 18, width: W - 4, height: ROW - 6, rx: 10, fill: 'none', stroke: C.good, 'stroke-width': 4, 'data-part': 'bars-frame' });
+      text(g, 16, y + 22, r.name, { 'font-size': 22, 'font-weight': 700, 'data-part': 'bars-content' });
+      [[r.locks, en ? 'Locks' : '錠前', '#a94025', '#6e2814', 34], [r.keys, en ? 'Keys' : '鍵', C.key, C.keyEdge, 62]].forEach(function (b) {
+        text(g, 16, y + b[4] + 18, b[1], { 'font-size': 20, fill: C.muted, 'data-part': 'bars-content' });
+        el(g, 'rect', { x: X0, y: y + b[4], width: n(LEN * b[0] / MAX), height: 22, rx: 4, fill: b[2], stroke: b[3], 'stroke-width': 1.5, 'data-part': 'bars-content' });
+        text(g, X0 + LEN * b[0] / MAX + 8, y + b[4] + 19, String(b[0]), { 'font-size': 22, 'font-weight': 700, 'data-part': 'bars-content' });
       });
     });
   }
