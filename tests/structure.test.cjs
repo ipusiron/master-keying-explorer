@@ -1,0 +1,98 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const root = path.resolve(__dirname, '..');
+const read = name => fs.readFileSync(path.join(root, name), 'utf8');
+const SCRIPTS = ['core.js', 'diagrams.js', 'content.js', 'app.js'];
+
+test('index.html keeps a strict CSP, no referrer, and loads only local scripts in order', () => {
+  const html = read('index.html');
+  assert.match(html, /<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">/);
+  assert.match(html, /<meta name="referrer" content="no-referrer">/);
+  assert.deepEqual([...html.matchAll(/<script defer src="([^"]+)"><\/script>/g)].map(m => m[1]), SCRIPTS);
+  assert.doesNotMatch(html, /<script>|<style\b|\sstyle=|\son[a-z]+=/i);
+  assert.doesNotMatch(html, /https?:\/\/(?!ipusiron\.github\.io)[^"]*\.(js|css)/);
+});
+
+test('the scripts build the page without HTML strings, inline styles, network calls, or randomness', () => {
+  for (const name of SCRIPTS) {
+    const src = read(name);
+    for (const bad of [/\.innerHTML\b/, /\.outerHTML\b/, /insertAdjacentHTML/, /document\.write/, /\beval\(/, /new Function/, /\.style\b/, /setAttribute\(\s*'style'/, /Math\.random/, /\bfetch\(/, /XMLHttpRequest/, /WebSocket/, /sendBeacon/, /\bimport\(/]) {
+      assert.doesNotMatch(src, bad, name + ' uses ' + bad);
+    }
+  }
+});
+
+test('only the language, the theme, and the speed are saved', () => {
+  const app = read('app.js');
+  const saved = [...app.matchAll(/save\('([a-z]+)'\)/g)].map(m => m[1]);
+  assert.deepEqual([...new Set(saved)].sort(), ['lang', 'speed', 'theme']);
+  assert.equal((app.match(/localStorage\.setItem/g) || []).length, 1);
+});
+
+test('external links open safely', () => {
+  const app = read('app.js');
+  for (const m of app.matchAll(/target: '_blank'[^}]*\}/g)) assert.match(m[0], /rel: 'noopener noreferrer'/);
+});
+
+test('every id the app looks up is created by the app', () => {
+  const app = read('app.js');
+  const used = new Set([...app.matchAll(/\$\('([a-z0-9-]+)'\)/g)].map(m => m[1]));
+  const made = new Set([...app.matchAll(/id: '([a-z0-9-]+)'/g)].map(m => m[1]));
+  for (const m of app.matchAll(/btn\('([a-z0-9-]+)'/g)) made.add(m[1]);
+  for (const m of app.matchAll(/(?:svgEl|details|building)\('([a-z0-9-]+)'/g)) made.add(m[1]);
+  // Ids built from a prefix and a value (tabs, locks, keys, cuts, answers, rows).
+  const prefixed = ['tab-', 'panel-', 'lock-', 'key-', 'key-cuts-', 'cut-', 'step1-', 'answer-', 'count-', 'floors-', 'row-', 'door-', 'cell-'];
+  const missing = [...used].filter(id => id !== 'app' && !made.has(id) && !prefixed.some(p => id.startsWith(p) && made.has(id)));
+  assert.deepEqual(missing, []);
+});
+
+test('the master pin is magenta; the driver and key pins keep their colors', () => {
+  const d = read('diagrams.js');
+  assert.match(d, /master: '#d6336c', masterEdge: '#8c1d44'/);
+  assert.match(d, /upper: '#4788c2'/);
+  assert.match(d, /lower: '#e49a4b'/);
+  assert.doesNotMatch(d + read('style.css'), /#4f9a5b/i);
+});
+
+test('the style sheet covers dark mode, forced colors, print, reduced motion, and short tab names', () => {
+  const css = read('style.css');
+  for (const part of [':root[data-theme="dark"]', '@media(forced-colors:active)', '@media print', 'prefers-reduced-motion:reduce', '.tab-short', '.tab-long']) assert.ok(css.includes(part), part);
+});
+
+// The Japanese on screen: no space between Japanese and Latin letters or
+// digits, and none of the words this tool does not use.
+const japanese = () => SCRIPTS.map(name => [...read(name).matchAll(/'([^'\n]*[぀-ヿ一-鿿][^'\n]*)'/g)].map(m => m[1])).flat();
+test('Japanese text has no space next to Latin letters or digits', () => {
+  const bad = japanese().filter(s => /[぀-ヿ一-鿿　-〿！-～] [A-Za-z0-9]|[A-Za-z0-9] [぀-ヿ一-鿿]/.test(s));
+  assert.deepEqual(bad, []);
+});
+test('Japanese text avoids the words this tool does not use', () => {
+  const words = ['効く', '効い', '走る', '走っ', '照合', '突き合わせ', '断定', '構図', '落とし穴', '潰す', '潰し', '踏み込', '向き', 'おすすめ', '一致', '揃'];
+  const bad = japanese().filter(s => words.some(w => s.includes(w)));
+  assert.deepEqual(bad, []);
+});
+test('every Japanese string in the app has an English partner', () => {
+  const app = read('app.js');
+  // U('…', '…'): both sides are present.
+  for (const m of app.matchAll(/U\('([^']*)'\s*,\s*'([^']*)'\)/g)) assert.ok(m[2].length > 0, m[1]);
+  const help = require('../content.js');
+  assert.equal(help.help('ja').length, help.help('en').length);
+  help.help('ja').forEach((s, i) => assert.equal(s.items.length, help.help('en')[i].items.length, s.title));
+});
+test('English uses American spelling', () => {
+  const all = SCRIPTS.map(read).join('\n');
+  assert.doesNotMatch(all, /\b(colour|centre|behaviour|grey|favour|organis|recognis)\w*/i);
+});
+
+test('the repository holds no notes about how it was made and no local paths', () => {
+  const files = fs.readdirSync(root, { recursive: true }).filter(f => !String(f).startsWith('.git' + path.sep) && String(f) !== '.git' && /\.(js|cjs|css|html|md|json|svg|yml)$/.test(String(f)));
+  // Written as escapes so that this file passes its own check.
+  const words = [/[A-Z]:[\\/]/, new RegExp(['ipusiron', 'work'].join('-')), /\btmp[\\/]/, /\u6e1a/, /\u672c\u4eba/, /\u8a66\u4f5c/, /\u30d7\u30ed\u30c8\u30bf\u30a4\u30d7/, /\u751f\u5f92\u5f79/, /\u4f5c\u8005\u306e\u6307\u6458/];
+  for (const f of files) {
+    const text = fs.readFileSync(path.join(root, String(f)), 'utf8');
+    for (const w of words) assert.doesNotMatch(text, w, f + ' contains ' + w);
+  }
+});
