@@ -443,11 +443,15 @@ test('The review card of pin tumbler locks comes first, with a lock to lift, a l
   assert.match(app, /const PLAIN_CUTS = \[3, 1, 4, 2, 5\];/);
   assert.match(app, /plain: \{ sets: PLAIN_CUTS\.map\(c => \[c\]\), cuts: PLAIN_CUTS, insertion: 1 \}/);
   // The link out: a new tab, no referrer, a mark that says it leaves; the same for the other tools.
-  assert.match(app, /const extLink = \(url, label, cls\) => h\('a', \{ href: url, target: '_blank', rel: 'noopener noreferrer'/);
+  assert.match(app, /const extLink = \(url, label, name, cls\) => h\('a', \{ href: url, target: '_blank', rel: 'noopener noreferrer', class: cls \|\| null \}, label \|\| null, h\('span', \{ class: 'nowrap' \}, name, extIcon\(\)\)/);
   assert.match(app, /const PIN_TUMBLER_URL = 'https:\/\/ipusiron\.github\.io\/pin-tumbler-explorer\/';/);
-  assert.match(app, /extLink\(PIN_TUMBLER_URL, U\('ピンタンブラー錠のしくみをくわしく見る（Pin Tumbler Explorer）'/);
-  assert.match(app, /T\.others\(state\.lang\)\.map\(o => h\('li', null, extLink\(o\.url, o\.name\)/);
+  assert.match(app, /extLink\(PIN_TUMBLER_URL, U\('ピンタンブラー錠のしくみを\|くわしく見る', 'See how a pin tumbler lock works in detail '\), U\('（Pin Tumbler Explorer）', '\(Pin Tumbler Explorer\)'\)/);
+  assert.match(app, /T\.others\(state\.lang\)\.map\(o => h\('li', null, extLink\(o\.url, null, o\.name\)/);
   assert.equal(T.others('ja')[0].url, 'https://ipusiron.github.io/pin-tumbler-explorer/');
+  // The mark is drawn, not a font glyph; the review card opens lined up.
+  assert.match(app, /function extIcon\(\) \{/);
+  assert.doesNotMatch(app, /↗/);
+  assert.match(app, /U\('5本とも切れ目がシアラインにそろっているので、内筒が回ります。ピンをつまむと、ずれたときに内筒が止まるようすを確かめられます。'/);
   // From the first tab, a way to the review card.
   assert.match(app, /h\('a', \{ href: '#theory-01', class: 'card-link', 'data-card': '01', id: 'key-to-review' \}, U\('座学のカード01'/);
   assert.match(app, /\$\('key-to-review'\)\.addEventListener\('click', e => \{ e\.preventDefault\(\); showCard\('01'\); \}\);/);

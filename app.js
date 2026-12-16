@@ -375,7 +375,17 @@
     });
     return out;
   }
-  const extLink = (url, label, cls) => h('a', { href: url, target: '_blank', rel: 'noopener noreferrer', class: cls || null }, label, h('span', { class: 'ext-mark', 'aria-hidden': 'true' }, ' ↗'), h('span', { class: 'sr-only' }, U('（新しいタブで開く）', ' (opens in a new tab)')));
+  // The mark for a link that leaves the tool: a small box with an arrow out of it, drawn (not a font glyph).
+  function extIcon() {
+    const NS = 'http://www.w3.org/2000/svg', s = document.createElementNS(NS, 'svg');
+    for (const [k, v] of Object.entries({ class: 'ext-icon', viewBox: '0 0 24 24', 'aria-hidden': 'true', focusable: 'false' })) s.setAttribute(k, v);
+    const p = document.createElementNS(NS, 'path');
+    for (const [k, v] of Object.entries({ d: 'M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5', fill: 'none', stroke: 'currentColor', 'stroke-width': '2.4', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' })) p.setAttribute(k, v);
+    s.append(p);
+    return s;
+  }
+  // label: words that may break, then a name kept whole (with the mark after it).
+  const extLink = (url, label, name, cls) => h('a', { href: url, target: '_blank', rel: 'noopener noreferrer', class: cls || null }, label || null, h('span', { class: 'nowrap' }, name, extIcon()), h('span', { class: 'sr-only' }, U('（新しいタブで開く）', ' (opens in a new tab)')));
   const PIN_TUMBLER_URL = 'https://ipusiron.github.io/pin-tumbler-explorer/';
   function cardTable(t) {
     // Column widths follow what is in them: the longest piece that cannot break
@@ -412,8 +422,8 @@
             c.paragraphs.map(p => h('p', null, linked(p))),
             c.table ? cardTable(c.table) : null,
             c.note ? h('p', { class: 'small' }, linked(c.note)) : null,
-            c.figure === 'stacks:plain' ? h('p', { class: 'ext-row' }, extLink(PIN_TUMBLER_URL, U('ピンタンブラー錠のしくみをくわしく見る（Pin Tumbler Explorer）', 'See how a pin tumbler lock works in detail (Pin Tumbler Explorer)'), 'ext-button')) : null,
-            c.number === String(T.cardCount).padStart(2, '0') ? h('ul', { class: 'other-tools' }, T.others(state.lang).map(o => h('li', null, extLink(o.url, o.name), U('（' + o.kind + '）', ' (' + o.kind + ')')))) : null))));
+            c.figure === 'stacks:plain' ? h('p', { class: 'ext-row' }, extLink(PIN_TUMBLER_URL, U('ピンタンブラー錠のしくみを|くわしく見る', 'See how a pin tumbler lock works in detail '), U('（Pin Tumbler Explorer）', '(Pin Tumbler Explorer)'), 'ext-button')) : null,
+            c.number === String(T.cardCount).padStart(2, '0') ? h('ul', { class: 'other-tools' }, T.others(state.lang).map(o => h('li', null, extLink(o.url, null, o.name), U('（' + o.kind + '）', ' (' + o.kind + ')')))) : null))));
       }),
       h('section', { class: 'card', 'aria-labelledby': 'sources-title' }, h('h2', { id: 'sources-title' }, U('この模型と参考資料', 'This model and sources')),
         h('p', null, U('この模型は、5本のピンを持つ架空の錠前（鍵山の高さは1〜5）と、2階建ての架空のホテルです。数は模型の数で、実在の製品や建物のものではありません。', 'This model is a fictional lock with five pin stacks and cuts 1 to 5, in a fictional two-story hotel. Its numbers belong to the model, not to any real product or building.')),
@@ -606,6 +616,8 @@
   const keyed = id => Boolean(LAST[id]) && LAST[id].insertion === 1;
   function liftLineText(id) {
     const hint = U('ピンをつまんで上下に動かせます（矢印キーでも）。' + (keyed(id) ? '持ち上げるあいだは、鍵を抜いた状態で見せます。' : ''), 'Pick up a pin and move it up or down (or use the arrow keys).' + (keyed(id) ? ' While you hold a pin, the key is shown out of the lock.' : ''));
+    // The review card opens on the key in and every pin lined up.
+    if (!LIFT[id] && id === 'card-fig-01') return U('5本とも切れ目がシアラインにそろっているので、内筒が回ります。ピンをつまむと、ずれたときに内筒が止まるようすを確かめられます。', 'The breaks of all five pins are at the shear line, so the plug turns. Pick up a pin to see how the plug stops when one is off.');
     if (!LIFT[id]) return hint;
     const sets = setsOf(id), heights = LIFTABLE[id].map(k => lineHeight(id, k));
     if (LIFTABLE[id].length === 5 && heights.every((v, k) => C.liftedBreak(sets[k], v))) {
