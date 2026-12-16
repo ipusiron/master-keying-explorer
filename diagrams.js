@@ -184,7 +184,7 @@
     line(svg, X(0), Y(-2.9), X(140), Y(-2.9), { 'data-part': 'keyway-floor' });
     text(svg, 496, 86, en ? 'Housing' : '外筒', { 'font-size': LABEL, fill: C.muted, 'pointer-events': 'none' });
     text(svg, 496, 248, en ? 'Plug' : '内筒', { 'font-size': LABEL, 'pointer-events': 'none' });
-    text(svg, 366, 206, en ? 'Shear line' : 'シアライン', { 'font-size': LABEL, fill: C.shear, 'font-weight': en ? 400 : 700, 'pointer-events': 'none' });
+    if (!cropped) text(svg, 366, 206, en ? 'Shear line' : 'シアライン', { 'font-size': LABEL, fill: C.shear, 'font-weight': en ? 400 : 700, 'pointer-events': 'none' });
     if (rotated) {
       (en ? ['Pins shown', 'before turning'] : ['回す前の', 'ピンの位置']).forEach(function (content, i) {
         text(svg, 366, 124 + i * 30, content, { 'font-size': LABEL, fill: '#5b3c81', 'pointer-events': 'none', 'data-part': 'before-turning-note' });
@@ -473,14 +473,14 @@
     const core = root.MasterCore;
     const en = state.lang === 'en';
     const items = state.items || [];
-    const W = Math.max(460, 230 * items.length + 20), S = 11, top = 34;
+    const W = Math.max(460, 230 * items.length + 40), S = 11, top = 34;
     const Y = function (h) { return top + (24 - h) * S; };
     reset(svg, W, Y(-1) + 46, '', '');
     svg.removeAttribute('aria-labelledby');
     svg.querySelector(':scope > rect').setAttribute('fill', C.bg);
     line(svg, 8, Y(core.H), W - 8, Y(core.H), { stroke: C.shear, 'stroke-width': 2, 'stroke-dasharray': '7 5', 'data-part': 'stack-shear' });
     items.forEach(function (it, i) {
-      const x = 80 + i * 230;
+      const x = 120 + i * 230;
       const s = core.stack(it.cuts, it.lift);
       el(svg, 'rect', { x: x - 16, y: Y(24), width: 32, height: (24 - it.lift + 0.5) * S, rx: 3, fill: C.chamber, stroke: '#9aaeb7', 'stroke-width': 1 });
       el(svg, 'rect', { x: x - 30, y: Y(core.H), width: 60, height: (core.H - it.lift + 1) * S, fill: C.plug, opacity: .9 });

@@ -19,7 +19,8 @@
         'マスターキー：いくつかの錠前をまとめて開ける鍵。このツールでは、1つの階を開ける「階の鍵（清掃係）」と、全部を開ける「全館の鍵（支配人）」の2段です。',
         'マスターピン：下ピンと上ピンの間に挟む短いピン。ピンの切れ目が2か所になり、2通りの刻みでそろうようになります。',
         'シアライン：内筒と外筒の境の線。5組のピンのどれも、切れ目がこの線にそろうと内筒が回ります。',
-        '意図しない鍵：だれにも配っていないのに、ある扉を開けてしまう刻みの鍵。'
+        '意図しない鍵：だれにも配っていないのに、ある扉を開けてしまう刻みの鍵。',
+        '鍵違い：刻みの違う鍵を何通り作れるかの数。'
       ] },
       { title: 'タブの使い方', items: [
         '鍵で開ける（狭い画面のタブでは「鍵」）：最初は、101の錠前に全館の鍵を差した所から始まります。1で差す鍵をカードで選び、2で中を見る扉を建物の図で押すと、鍵がその錠前に入ります。鍵は全館の鍵・階の鍵・部屋の鍵・ほかの人の鍵の順に試し、最後に入口の扉を押してください。扉はTabキーで選び、EnterキーかSpaceキーで押せます。図の番号の丸を押すと、そのピンを正面から見た図になります。',
@@ -44,7 +45,8 @@
         'Master key: a key that opens several locks. This tool has two levels: the floor key (cleaner), which opens one floor, and the building key (manager), which opens everything.',
         'Master pin: a short pin between the key pin and the driver pin. It makes two breaks in the stack, so two different cuts line it up.',
         'Shear line: the line between the plug and the housing. When a break of every pin stack is at this line, the plug turns.',
-        'Unintended key: a key nobody was given that still opens some door.'
+        'Unintended key: a key nobody was given that still opens some door.',
+        'Key differs: how many keys with different cuts can be made.'
       ] },
       { title: 'How to use the tabs', items: [
         '“Open with a key” (the “Key” tab on a narrow screen): it starts with the building key in the lock of room 101. Choose a key card in step 1, then press a door in the building picture in step 2, and the key goes into that lock. Try the keys in order (building key, floor key, room key, someone else’s key), and press the entrance door last. You can reach a door with the Tab key and press it with Enter or Space. Select a numbered circle to see that pin from the front.',

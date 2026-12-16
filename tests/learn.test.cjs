@@ -158,7 +158,7 @@ test('What the book says: thin master pins slip into gaps (not "break"), the hot
 test('What a first-time reader needs: numbers, plug and housing, the entrance last, rekeying, the nine keys, a clue, and short tab names', () => {
   const app = read('app.js');
   for (const re of [/33333のような数字は、鍵の5か所の刻みの高さです（1が低く、5が高い）/, /内筒は鍵を差して回す筒、外筒はそのまわりの動かない筒です/, /境の線（シアライン）にそろうと内筒が回り、扉が開きます/,
-    /鍵を替えるには、先に「元に戻す」を押してください/, /押すたびに替わる/, /最後に入口の扉も押してみてください/, /入口は配った9本（客6・清掃係2・支配人1）のどれでも開く作りで、どのピンにもマスターピンが2つあります/, /図の緑の線の所が、そろった切れ目です/, /扉を替えたので、カードの「/, /そろうのは/,
+    /鍵を替えるには、先に「元に戻す」を押してください/, /押すたびに替わる/, /最後に入口の扉も押してみてください/, /入口は配った9本（客6・清掃係2・支配人1）のどれでも開く作りで、どのピンにもマスターピンが2つあります/, /図の緑の線の所が、そろった切れ目です/, /差しているのは' \+ keyName\(state\.cardNote\.key\) \+ 'のままです/, /そろうのは/,
     /鍵を少しずつ動かすと、下ピンが刻みの山と谷をたどって/, /「鍵で開ける」（タブの「鍵」）/, /錠前の中のピンを入れ替えて、なくした鍵では開かないようにすること/,
     /客の鍵にも階の刻み（前の2けたの/, /この建物には、鍵が9本あります（客/, /予想してから答えを見ます。手がかり：/, /考え方：2枚以上の部屋を開けるには、その刻みが、2つの部屋の錠前の両方で/, /どの表も、行が1・2番、列が4・5番の刻みです/,
     /段は、刻みの高さが何通りあるかの数です/, /前の2けた「11」が階、後ろの3けた「115」が部屋/, /このホテルはそのうち2階×3部屋を使っています/]) assert.match(app, re);
@@ -182,7 +182,7 @@ test('What a first-time reader needs: numbers, plug and housing, the entrance la
 test('The map is three 9 × 9 tables (by the cut at pin 3), so it fits a narrow screen', () => {
   const app = read('app.js'), css = read('style.css');
   assert.match(app, /C\.MAP_CUTS\.forEach\(\(cut3, b\) => grid\.append\(h\('div', \{ class: 'map-block', role: 'grid'/);
-  assert.match(css, /\.map-row\{display:grid;grid-template-columns:2\.6em repeat\(9,minmax\(0,1fr\)\)/);
+  assert.match(css, /\.map-row\{display:grid;grid-template-columns:3\.6em repeat\(9,minmax\(0,1fr\)\)/);
   assert.match(css, /\.map-cell\{[^}]*min-height:24px[^}]*aspect-ratio:1/);
   // Every one of the 243 keys is in exactly one cell.
   const pairs = []; for (const x of C.MAP_CUTS) for (const y of C.MAP_CUTS) pairs.push('' + x + y);
@@ -194,8 +194,8 @@ test('The map is three 9 × 9 tables (by the cut at pin 3), so it fits a narrow 
 test('A second reader: the key in the lock by name, all pins that fail, a notice by the cards, plain comparisons, and a map that marks its row and column', () => {
   const app = read('app.js'), ja = allText('ja');
   for (const re of [/を差しました。', 'You put/, /bad\.map\(p => p\.index \+ '番は刻み'/, /id: 'key-cards-why', class: 'notice'/, /鍵や扉を替えるには、先に「元に戻す」を押してください/,
-    /101を開けられる配った鍵は/, /配っていないのに2枚以上の部屋を開ける刻みは/, /予想してから答えを見ます/, /座学カード12の/, /function markAnswer/,
-    /その行と列の見出しが色付きになります/, /部屋を分ける役に立ちません/, /つの階×1つの階に/, /ピッキング（鍵を使わず、細い道具でピンをそろえて開けること）で開きやすい/]) assert.match(app, re);
+    /101を開けられる配った鍵は/, /state\.answer4 !== null \? '／' \+ list\.length/, /予想してから答えを見ます/, /くわしくは座学のカード12/, /function markAnswer/,
+    /その行と列の見出しが色付きになります/, /部屋を分ける役に立ちません/, /階分×1階あたり/, /ピッキング（鍵を使わず、細い道具でピンをそろえて開けること）で開きやすい/]) assert.match(app, re);
   assert.doesNotMatch(app, /quiz-feedback/);
   for (const re of [/下ピンが低い所にとどまるので/, /暗証番号を1けたずつ/, /何も刻んでいない鍵を差して回そうとすると/, /マスターリングは、内筒のまわりに筒をもう1つ重ね/, /偽の切れ目は、どの鍵にも使わない切れ目/]) assert.match(ja, re);
   assert.doesNotMatch(ja, /暗号で、鍵を1文字ずつ/);

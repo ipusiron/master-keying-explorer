@@ -177,6 +177,8 @@
         h('p', { id: 'key-result', class: 'pick-result', role: 'status' }),
         h('p', { id: 'key-next', class: 'small key-next' }),
         h('p', { class: 'small' }, U('内筒は鍵を差して回す筒、外筒はそのまわりの動かない筒です。5組のピンの切れ目が、内筒と外筒の境の線（シアライン）にそろうと内筒が回り、扉が開きます。', 'The plug is the cylinder you put the key in and turn; the housing is the part around it that does not move. When a break of each of the five pin stacks lines up with the line between them (the shear line), the plug turns and the door opens.')),
+        h('div', { class: 'legend legend-line', 'aria-hidden': 'true' },
+          h('span', { class: 'upper' }, U('上ピン', 'Driver pin')), h('span', { class: 'master' }, U('マスターピン', 'Master pin')), h('span', { class: 'lower' }, U('下ピン', 'Key pin')), h('span', { class: 'shear' }, U('シアライン', 'Shear line'))),
         h('div', { id: 'stage', class: 'stage', 'data-view': state.view },
           h('button', { type: 'button', id: 'view-toggle', class: 'view-toggle', role: 'switch', 'aria-checked': String(state.view === 'front'), 'aria-label': U('正面から見る', 'Front view') },
             h('span', { class: 'view-toggle-track' }, h('span', { 'data-view': 'side' }, U('横から', 'Side')), h('span', { 'data-view': 'front' }, U('正面から', 'Front')))),
@@ -726,7 +728,7 @@
       h('span', null, U(where + 'に' + (current ? kname.replace(/）$/, '・' + C.cutsText(state.cuts) + '）') : kname) + 'を差しました。', 'You put ' + (current ? 'the ' + kname.replace(/\)$/, ', ' + C.cutsText(state.cuts) + ')') : kname) + ' in ' + where + '. '),
         h('b', null, opened.length ? U('この鍵で開く扉は' + opened.length + '枚', 'This key opens ' + opened.length + (opened.length === 1 ? ' door' : ' doors')) : U('この鍵で開く扉はありません', 'This key opens no door')),
         opened.length ? U('（建物の図で開いている扉）です。', ' (the open doors in the picture).') : U('（建物の図の扉は全部閉じています）。', ' (every door in the picture is closed).'),
-        state.cardNote ? h('span', { class: 'card-note' }, U('扉を替えたので、カードの「' + (state.cardNote.card === 'room' ? '部屋の鍵' : '階の鍵') + '」は' + keyName(state.cardNote.now) + 'になりました。差しているのは' + keyName(state.cardNote.key) + '（ほかの人の鍵）です。', ' Since you changed the door, the “' + (state.cardNote.card === 'room' ? 'room key' : 'floor key') + '” card is now the ' + keyName(state.cardNote.now) + '. The key in the lock is the ' + keyName(state.cardNote.key) + ' (someone else’s key).')) : null));
+        state.cardNote ? h('span', { class: 'card-note' }, U('差しているのは' + keyName(state.cardNote.key) + 'のままです。', ' The key in the lock is still the ' + keyName(state.cardNote.key) + '.')) : null));
     // Diagrams.
     const stage = $('stage');
     stage.dataset.view = state.view;
@@ -884,7 +886,7 @@
       const list = C.unintendedKeys();
       const text = list[state.example], cuts = C.parseCuts(text);
       const opened = C.doorsOpenedBy(cuts), rooms = opened.filter(l => l !== C.ENTRANCE);
-      fill('step3-result', h('b', null, U('例' + (state.example + 1) + '／' + list.length + '（配っていないのに2枚以上の部屋を開ける刻みは' + list.length + '通り）：' + text + 'で、' + listJa(rooms) + 'の扉が開きます。', 'Example ' + (state.example + 1) + ' of ' + list.length + ' (' + list.length + ' keys nobody was given open two or more rooms): ' + text + ' opens the doors of ' + listEn(rooms) + '.')), U('だれにも配っていない刻みです。', ' Nobody was given this key.'));
+      fill('step3-result', h('b', null, U('例' + (state.example + 1) + (state.answer4 !== null ? '／' + list.length : '') + '：' + text + 'で、' + listJa(rooms) + 'の扉が開きます。', 'Example ' + (state.example + 1) + (state.answer4 !== null ? ' of ' + list.length : '') + ': ' + text + ' opens the doors of ' + listEn(rooms) + '.')), U('だれにも配っていない刻みです。', ' Nobody was given this key.'));
       paintBuilding('step3-building', opened, {}, U('建物の図。' + text + 'で開く扉：' + listJa(opened.map(lockName)), 'Building picture. Doors ' + text + ' opens: ' + listEn(opened.map(lockName))));
       fill('step3-table', h('thead', null, h('tr', null, h('th', { scope: 'col' }, U('番号', 'Pin')), rooms.map(r => h('th', { scope: 'col' }, U(r + 'でそろう刻み', 'Lines up in ' + r))), h('th', { scope: 'col' }, text))),
         h('tbody', null, [0, 1, 2, 3, 4].map(i => h('tr', null, h('th', { scope: 'row' }, String(i + 1)), rooms.map(r => h('td', null, or(C.lockCuts(r)[i]))), h('td', { class: 'cut-hit' }, String(cuts[i]) + ' ✓')))));
@@ -901,7 +903,7 @@
       fill('step4-result',
         h('b', null, state.answer4 === 'skip' ? U('答え：' + CENSUS.twoOrMore + '通り', 'Answer: ' + CENSUS.twoOrMore) : right ? U('正解：' + CENSUS.twoOrMore + '通り', 'Right: ' + CENSUS.twoOrMore) : U('ちがいます。正解は' + CENSUS.twoOrMore + '通りです', 'Not quite. The answer is ' + CENSUS.twoOrMore)),
         h('ul', { class: 'lost-list' },
-          h('li', null, U('部屋の扉を1枚でも開ける刻み：' + CENSUS.someRoom + '通り（243通りの残り' + (243 - CENSUS.someRoom) + '通りは入口だけ開く。座学カード12の' + fmt(CENSUS.byRooms[0]) + '通りは、この' + (243 - CENSUS.someRoom) + '通りと2,882通りを合わせた数）', 'Keys that open at least one room: ' + CENSUS.someRoom + ' (the other ' + (243 - CENSUS.someRoom) + ' of the 243 open only the entrance; the ' + fmt(CENSUS.byRooms[0]) + ' on card 12 are these ' + (243 - CENSUS.someRoom) + ' plus the 2,882)')),
+          h('li', null, U('部屋の扉を1枚でも開ける刻み：' + CENSUS.someRoom + '通り（243通りの残り' + (243 - CENSUS.someRoom) + '通りは入口だけ開く刻みです。部屋の扉を1枚も開けない刻みは、この' + (243 - CENSUS.someRoom) + '通りと2,882通りを合わせた' + fmt(CENSUS.byRooms[0]) + '通りです。くわしくは座学のカード12）', 'Keys that open at least one room: ' + CENSUS.someRoom + ' (the other ' + (243 - CENSUS.someRoom) + ' of the 243 open only the entrance. Keys that open no room are these ' + (243 - CENSUS.someRoom) + ' plus the 2,882: ' + fmt(CENSUS.byRooms[0]) + '. More on card 12 in Learn)')),
           h('li', null, U('2枚以上開ける刻み：' + CENSUS.twoOrMore + '通り（そのうち配ったのは、支配人の鍵と2本の階の鍵の' + handedMulti + '本）', 'Keys that open two or more rooms: ' + CENSUS.twoOrMore + ' (' + handedMulti + ' of them handed out: the manager’s key and the two floor keys)')),
           h('li', null, h('b', null, U('配っていないのに2枚以上開ける刻み：' + unintended + '通り', 'Keys nobody was given that open two or more rooms: ' + unintended)))),
         h('div', { class: 'pros-cons' }, h('p', { class: 'pro' }, h('b', null, U('よい点', 'Good')), h('span', null, U('1本で何枚も開ける鍵を作れるので、清掃係や支配人の鍵が成り立つ', 'One key can open many doors, which is what the cleaners’ and the manager’s keys need'))),
@@ -955,7 +957,7 @@
     if (state.floors) {
       const f = C.floorSplit(state.floors);
       show('floors', true, {
-        formula: U(f.floors + 'つの階×1つの階に' + f.rooms + '部屋＝' + f.total, f.floors + ' floors × ' + f.rooms + ' rooms per floor = ' + f.total),
+        formula: U(f.floors + '階分×1階あたり' + f.rooms + '部屋＝' + f.total, f.floors + ' floors × ' + f.rooms + ' rooms per floor = ' + f.total),
         sentence: U(state.floors + 'か所を階に使うと、階は' + f.floors + '通り、1階あたりの部屋は' + f.rooms + '部屋です。全部の部屋の数は32のままです。' + (state.floors === C.FLOOR_POSITIONS ? 'この数は分けられる上限で、このホテルはそのうち2階×3部屋を使っています。' : ''), 'With ' + state.floors + (state.floors === 1 ? ' place' : ' places') + ' for the floor, there are ' + f.floors + ' floors and ' + f.rooms + ' rooms on each. The rooms in all stay 32.' + (state.floors === C.FLOOR_POSITIONS ? ' That is the most it allows; this hotel uses 2 floors × 3 rooms of it.' : '')),
         pro: U('階ごとに清掃係の鍵を分けられる', 'Each floor can have its own cleaner’s key'), con: U('階を増やすと、1階あたりの部屋が減る', 'More floors means fewer rooms on each')
       });
