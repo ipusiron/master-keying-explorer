@@ -180,7 +180,7 @@ test('tags under doors are large enough to read: 11px or more where the picture 
 });
 test('steps 3 and 4 of "Keys and doors" state their aims first; their numbers come from the core', () => {
   const app = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');
-  for (const [aim, after] of [["step(3,", "id: 'cuts101'"], ["step(4,", "id: 'step4-q'"]]) {
+  for (const [aim, after] of [["step(3,", "svgEl('pins101'"], ["step(4,", "id: 'step4-q'"]]) {
     const s = app.indexOf(aim), a = app.indexOf("class: 'step-aim'", s), q = app.indexOf(after, s);
     assert.ok(s > 0 && a > s && a < q, aim);
   }
@@ -213,4 +213,45 @@ test('the count tab goes step by step: key differs, the manager key, thin master
     assert.doesNotMatch(src, /マスター(キー|ピン)を入れ/);
   }
   assert.deepEqual([5, 4, 2].map(C.countFor), [3125, 1024, 32]);
+});
+test('Pin pictures: the tags at the breaks are the cuts of each lock in the core, and with a key the lined-up tags are its cuts', () => {
+  for (const lock of ['101', '201', 'entrance']) {
+    const svg = new Node('svg');
+    D.renderLockPins(svg, { lang: 'ja', lock, counts: lock === 'entrance' });
+    const tags = svg.all().filter(n => n.attrs['data-part'] === 'break-tag');
+    const sets = C.lockCuts(lock);
+    for (let i = 0; i < 5; i += 1) assert.deepEqual(tags.filter(t => t.attrs['data-pin'] === String(i + 1)).map(t => Number(t.attrs['data-cut'])).sort(), sets[i], lock + ' pin ' + (i + 1));
+    if (lock === 'entrance') assert.deepEqual(svg.all().filter(n => n.attrs['data-part'] === 'pins-count').map(n => n.textContent), sets.map(s => s.length + '通り'));
+  }
+  // 33115 in 101 and in 201: every pin has exactly one lined-up tag, and it is the key's cut.
+  for (const lock of ['101', '201']) {
+    const svg = new Node('svg');
+    D.renderLockPins(svg, { lang: 'en', lock, cuts: C.parseCuts('33115') });
+    const lined = svg.all().filter(n => n.attrs['data-part'] === 'break-tag' && n.attrs['data-lined'] === 'true');
+    assert.deepEqual(lined.map(t => Number(t.attrs['data-cut'])), [3, 3, 1, 1, 5]);
+  }
+  // Tags of the building key's cut and of the other cuts have different colors.
+  const svg = new Node('svg');
+  D.renderLockPins(svg, { lang: 'ja', lock: '101' });
+  const color = Object.fromEntries(svg.all().filter(n => n.attrs['data-part'] === 'break-tag').map(t => [t.attrs['data-cut'], t.childNodes[0].attrs.fill]));
+  assert.notEqual(color['3'], color['1']);
+  assert.equal(color['1'], color['5']);
+});
+
+test('Count tab pictures: the floor and room bands follow the split, the numbers are the core’s, and a 3 in a room key opens 101', () => {
+  for (const n of [1, 2, 3, 4]) {
+    const svg = new Node('svg');
+    D.renderFloorSplit(svg, { lang: 'ja', floors: n });
+    const bands = svg.all().filter(x => x.attrs['data-part'] === 'split-band');
+    assert.deepEqual(bands.map(b => [b.attrs['data-band'], b.attrs['data-from'], b.attrs['data-to']]), [['floor', '1', String(n)], ['room', String(n + 1), '5']]);
+    const split = C.floorSplit(n);
+    assert.equal(svg.all().filter(x => x.attrs['data-part'] === 'split-room').length, split.floors * split.rooms);
+    assert.match(svg.all().find(x => x.attrs['data-part'] === 'split-floors').textContent, new RegExp('＝' + split.floors + '通り'));
+    assert.match(svg.all().find(x => x.attrs['data-part'] === 'split-rooms').textContent, new RegExp('＝' + split.rooms + '通り'));
+    assert.equal(svg.all().filter(x => x.attrs['data-used'] === 'true').length, n === C.FLOOR_POSITIONS ? 6 : 0);
+    assert.deepEqual(svg.all().filter(x => x.attrs['data-part'] === 'split-digit').map(x => Number(x.textContent)), C.keyById('101').cuts);
+  }
+  // The example in step 2: a room key using 3 at pin 1 would open 101 too.
+  assert.ok(C.opens([3, 1, 1, 1, 5], '101'));
+  assert.ok(C.lockCuts('101').every(set => set.includes(3)));
 });

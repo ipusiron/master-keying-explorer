@@ -371,7 +371,7 @@
   });
   const DOOR_X = Object.freeze({ entrance: 122, 101: 230, 102: 365, 103: 505, 201: 230, 202: 365, 203: 505 });
   // Tags under doors: large enough to read on a 320px screen.
-  const TAG_FONT = 29;
+  const TAG_FONT = 30;
   const DOOR_W = 52, DOOR_H = 84, HIT_W = 106;
   const FLOOR_TOP = Object.freeze({ 2: 64, 1: 250 });
   function doorFloor(id) { return id === 'entrance' || id.charAt(0) === '1' ? 1 : 2; }
@@ -390,11 +390,11 @@
     svg.setAttribute('role', still ? 'img' : 'group');
     svg.querySelector(':scope > rect').setAttribute('fill', 'transparent');
     el(svg, 'polygon', { points: '10,66 310,8 610,66', fill: B.roof, stroke: B.roofEdge, 'stroke-width': 3, 'stroke-linejoin': 'round' });
-    text(svg, 310, 54, 'HOTEL', { 'font-size': 28, 'font-weight': 700, 'text-anchor': 'middle', fill: '#ffffff', 'letter-spacing': 2 });
+    text(svg, 310, 54, 'HOTEL', { 'font-size': 30, 'font-weight': 700, 'text-anchor': 'middle', fill: '#ffffff', 'letter-spacing': 2 });
     el(svg, 'rect', { x: 30, y: 64, width: 560, height: 368 + EXTRA, fill: B.wall, stroke: B.wallEdge, 'stroke-width': 2.5 });
     line(svg, 30, 250, 590, 250, { stroke: B.wallEdge, 'stroke-width': 2.5 });
-    text(svg, 582, 98, en ? 'F2' : '2階', { 'font-size': 24, fill: B.muted, 'text-anchor': 'end' });
-    text(svg, 582, 284, en ? 'F1' : '1階', { 'font-size': 24, fill: B.muted, 'text-anchor': 'end' });
+    text(svg, 582, 98, en ? 'F2' : '2階', { 'font-size': still ? 30 : 24, fill: B.muted, 'text-anchor': 'end' });
+    text(svg, 582, 284, en ? 'F1' : '1階', { 'font-size': still ? 30 : 24, fill: B.muted, 'text-anchor': 'end' });
     [[125, 2], [295, 2], [435, 2], [565, 2], [565, 1]].forEach(function (w) {
       const y = FLOOR_TOP[w[1]] + 74;
       el(svg, 'rect', { x: w[0] - 20, y: y, width: 40, height: 40, fill: B.window, stroke: B.windowEdge, 'stroke-width': 2 });
@@ -425,7 +425,7 @@
         if (wide) line(g, cx, dTop, cx, dBottom, { stroke: B.closedEdge, 'stroke-width': 2 });
         (wide ? [cx - 8, cx + 8] : [x0 + w - 9]).forEach(function (kx) { el(g, 'circle', { cx: kx, cy: dTop + DOOR_H / 2, r: 3.5, fill: B.closedEdge }); });
       }
-      text(g, cx, top + 40, name, { 'font-size': still ? 28 : 26, 'font-weight': 700, 'text-anchor': 'middle', fill: picked ? B.pick : B.text, 'data-part': 'door-number' });
+      text(g, cx, top + 40, name, { 'font-size': still ? 30 : 26, 'font-weight': 700, 'text-anchor': 'middle', fill: picked ? B.pick : B.text, 'data-part': 'door-number' });
       if (picked) {
         el(g, 'rect', { x: cx - (wide ? 52 : 38), y: top + 12, width: wide ? 104 : 76, height: dBottom - top - 6, rx: 8, fill: 'none', stroke: B.pick, 'stroke-width': 6, 'data-part': 'door-picked' });
         const tag = en ? 'Lock shown' : '見ている錠前';
@@ -496,18 +496,108 @@
         line(svg, bx, Y(m.top), bx, Y(m.bottom), { stroke: C.masterEdge, 'stroke-width': 2 });
         line(svg, bx - 5, Y(m.top), bx + 5, Y(m.top), { stroke: C.masterEdge, 'stroke-width': 2 });
         line(svg, bx - 5, Y(m.bottom), bx + 5, Y(m.bottom), { stroke: C.masterEdge, 'stroke-width': 2 });
-        text(svg, bx + 10, Y(m.bottom) + 20, (en ? 'Length ' : '長さ') + (m.top - m.bottom), { 'font-size': 20, 'font-weight': 700, fill: C.masterEdge, 'data-part': 'stack-gap' });
+        text(svg, bx + 10, Y(m.bottom) + 20, (en ? 'Length ' : '長さ') + (m.top - m.bottom), { 'font-size': 22, 'font-weight': 700, fill: C.masterEdge, 'data-part': 'stack-gap' });
       }
       if (state.parts) {
-        const tag = function (y, words, color) { line(svg, x + 13, y, x + 30, y, { stroke: color, 'stroke-width': 1.4 }); text(svg, x + 34, y + 7, words, { 'font-size': 19, 'font-weight': 700, fill: color }); };
+        const tag = function (y, words, color) { line(svg, x + 13, y, x + 30, y, { stroke: color, 'stroke-width': 1.4 }); text(svg, x + 34, y + 7, words, { 'font-size': 22, 'font-weight': 700, fill: color }); };
         tag((Y(driver.top) + Y(driver.bottom)) / 2, en ? 'Driver pin' : '上ピン', C.upperEdge);
         tag((Y(m.top) + Y(m.bottom)) / 2, en ? 'Master pin' : 'マスターピン', C.masterEdge);
         tag((Y(s.parts[0].top) + Y(s.parts[0].bottom)) / 2 + 8, en ? 'Key pin' : '下ピン', C.lowerEdge);
       }
-      text(svg, x, Y(-1) + 32, it.title, { 'font-size': 20, 'text-anchor': 'middle', 'font-weight': 700, 'data-part': 'stack-title' });
+      text(svg, x, Y(-1) + 32, it.title, { 'font-size': 22, 'text-anchor': 'middle', 'font-weight': 700, 'data-part': 'stack-title' });
     });
-    text(svg, 10, 22, en ? 'Shear line: purple dashes' : '紫の点線：シアライン', { 'font-size': 18, fill: C.shear });
+    text(svg, 10, 24, en ? 'Shear line: purple dashes' : '紫の点線：シアライン', { 'font-size': 22, fill: C.shear });
   }
+  // The five pin stacks of one lock side by side, drawn as in the side view,
+  // with a tag at each break: the cut of a key that brings that break to the
+  // shear line. Tags of the building key's cut (3) and of the other cuts (1,
+  // 5) have different colors. With cuts given, the key's height is drawn
+  // under each stack and the break that lines up is marked green.
+  const TAG = Object.freeze({ gmk: '#075f76', other: '#8a5a12' });
+  function renderLockPins(svg, state) {
+    const core = root.MasterCore;
+    const en = state.lang === 'en';
+    const sets = core.lockCuts(state.lock);
+    const cuts = state.cuts || null;
+    const COL = 128, S = 20, TOP = 18, FS = 32;
+    const Y = function (h) { return TOP + (24 - h) * S; };
+    const H = Y(-1) + 44;
+    reset(svg, COL * 5, H, '', '');
+    svg.removeAttribute('aria-labelledby');
+    svg.setAttribute('data-lock', state.lock);
+    // Housing above the shear line, plug below it.
+    el(svg, 'rect', { x: 0, y: Y(24) - 4, width: COL * 5, height: Y(core.H) - Y(24) + 4, fill: C.housing });
+    el(svg, 'rect', { x: 0, y: Y(core.H), width: COL * 5, height: Y(-0.5) - Y(core.H), fill: C.plug });
+    sets.forEach(function (set, i) {
+      const x = i * COL + 26;
+      const lift = cuts ? cuts[i] : 0;
+      const s = core.stack(set, lift);
+      el(svg, 'rect', { x: x - 15, y: Y(24), width: 30, height: Y(-0.5) - Y(24), rx: 3, fill: C.chamber, stroke: '#9aaeb7', 'stroke-width': 1 });
+      if (cuts) el(svg, 'rect', { x: x - 15, y: Y(lift), width: 30, height: Y(-0.5) - Y(lift), fill: C.key, stroke: C.keyEdge, 'stroke-width': 1.5, opacity: .85, 'data-part': 'pins-key' });
+      const driver = s.parts[s.parts.length - 1];
+      spring(svg, x, Y(24), Y(driver.top), 8);
+      el(svg, 'rect', { x: x - 11, y: Y(driver.top), width: 22, height: core.TOP_LENGTH * S, rx: 2, fill: C.upper, stroke: C.upperEdge, 'stroke-width': 1.6 });
+      s.parts.slice(1, -1).forEach(function (p) { masterPin(svg, x, Y(p.bottom), Y(p.top), 11); });
+      keyPin(svg, x, Y(s.parts[0].top), Y(s.parts[0].bottom), 11);
+      // A tag at each break: break t lines up with cut set[m - t].
+      const m = set.length - 1;
+      for (let t = 0; t <= m; t += 1) {
+        const cut = set[m - t], y = Y(s.parts[t].top);
+        const lined = cuts && s.alignedBreak === t;
+        const color = cut === 3 ? TAG.gmk : TAG.other;
+        line(svg, x + 11, y, x + 22, y, { stroke: color, 'stroke-width': 2 });
+        const g = el(svg, 'g', { 'data-part': 'break-tag', 'data-pin': i + 1, 'data-cut': cut, 'data-lined': String(Boolean(lined)) });
+        el(g, 'rect', { x: x + 20, y: y - 16, width: 90, height: 32, rx: 5, fill: color, stroke: lined ? C.good : 'none', 'stroke-width': lined ? 4 : 0 });
+        text(g, x + 65, y + 10, (en ? 'Cut ' : '刻み') + cut, { 'font-size': FS, 'font-weight': 700, 'text-anchor': 'middle', fill: '#ffffff' });
+        if (lined) line(svg, x - 15, y, x + 15, y, { stroke: C.good, 'stroke-width': 4, 'data-part': 'pins-aligned' });
+      }
+      text(svg, x + 30, H - 12, state.counts ? (en ? set.length + ' ways' : set.length + '通り') : (en ? 'Pin ' + (i + 1) : (i + 1) + '番'), { 'font-size': FS, 'font-weight': 700, 'text-anchor': 'middle', 'data-part': 'pins-count' });
+    });
+    line(svg, 0, Y(core.H), COL * 5, Y(core.H), { stroke: C.shear, 'stroke-width': 2.5, 'stroke-dasharray': '8 5', 'data-part': 'pins-shear' });
+  }
+  // How the five places of a room key are shared between the floor and the
+  // room: the blade of the room 101 key with its cuts, a band for the floor
+  // places and a band for the room places, the two counts, and a grid of
+  // floors × rooms. With the split this hotel uses, its 2 floors × 3 rooms
+  // are drawn strong.
+  const BAND = Object.freeze({ floor: '#5b3c81', room: '#2e6b3a' });
+  function renderFloorSplit(svg, state) {
+    const core = root.MasterCore;
+    const en = state.lang === 'en';
+    const n = state.floors;
+    const split = core.floorSplit(n);
+    const cuts = core.keyById('101').cuts;
+    const W = 520, sx = 2.6, sy = sx * 8 / 3, kx = 170, base = 140, FS = 24;
+    reset(svg, W, 600, '', '');
+    svg.removeAttribute('aria-labelledby');
+    svg.setAttribute('data-floors', n);
+    keyShape(svg, cuts, kx, base, sx, sy, { small: true });
+    const px = function (i) { return kx + core.POSITIONS[i] * sx; };
+    cuts.forEach(function (c, i) { text(svg, px(i), 192, String(c), { 'font-size': 28, 'font-weight': 700, 'text-anchor': 'middle', 'data-part': 'split-digit' }); });
+    [['floor', 0, n], ['room', n, 5]].forEach(function (b) {
+      const x1 = px(b[1]) - 28, x2 = px(b[2] - 1) + 28;
+      const g = el(svg, 'g', { 'data-part': 'split-band', 'data-band': b[0], 'data-from': b[1] + 1, 'data-to': b[2] });
+      el(g, 'rect', { x: x1, y: 204, width: x2 - x1, height: 34, rx: 8, fill: BAND[b[0]] });
+      text(g, (x1 + x2) / 2, 228, b[0] === 'floor' ? (en ? 'Floor' : '階') : (en ? 'Room' : '部屋'), { 'font-size': FS, 'font-weight': 700, 'text-anchor': 'middle', fill: '#ffffff' });
+    });
+    text(svg, 12, 276, en ? 'Floor: 1 or 5, 2 ways × ' + n + ' = ' + split.floors : '階：1か5の2通り×' + n + 'か所＝' + split.floors + '通り', { 'font-size': FS, fill: BAND.floor, 'font-weight': 700, 'data-part': 'split-floors' });
+    text(svg, 12, 308, en ? 'Room: 2 ways × ' + (5 - n) + ' = ' + split.rooms : '部屋：2通り×' + (5 - n) + 'か所＝' + split.rooms + '通り', { 'font-size': FS, fill: BAND.room, 'font-weight': 700, 'data-part': 'split-rooms' });
+    // The grid: one row for each floor (the top floor on top), one square for each room.
+    const F = split.floors, R = split.rooms, top = 330, maxW = W - 24, maxH = 220;
+    const cell = Math.min(maxW / R, maxH / F, 44), gap = Math.max(2, cell * 0.12);
+    const gx = (W - cell * R) / 2;
+    const hotel = n === core.FLOOR_POSITIONS;
+    for (let f = 0; f < F; f += 1) for (let r = 0; r < R; r += 1) {
+      const used = hotel && f < 2 && r < 3;
+      el(svg, 'rect', { x: n2(gx + r * cell + gap / 2), y: n2(top + (F - 1 - f) * cell + gap / 2), width: n2(cell - gap), height: n2(cell - gap), rx: Math.min(4, cell / 6), fill: used ? BAND.room : '#e3e8e7', stroke: used ? '#173d1e' : '#9aaeb7', 'stroke-width': 1, 'data-part': 'split-room', 'data-used': String(used) });
+    }
+    const bottom = top + F * cell + 34;
+    text(svg, W / 2, bottom, en ? F + ' floors × ' + R + ' rooms per floor' : F + '階分×1階あたり' + R + '部屋', { 'font-size': FS, 'text-anchor': 'middle', 'font-weight': 700 });
+    if (hotel) text(svg, W / 2, bottom + 32, en ? 'Dark: the 2 floors × 3 rooms used' : '濃い四角：このホテルが使う2階×3部屋', { 'font-size': 24, 'text-anchor': 'middle', fill: BAND.room, 'font-weight': 700 });
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + n2(bottom + (hotel ? 46 : 16)));
+    svg.querySelector(':scope > rect').setAttribute('height', n2(bottom + 46));
+  }
+  function n2(v) { return Number(v.toFixed(2)); }
   // A small key for the key cards.
   function renderKeyIcon(svg) {
     reset(svg, 44, 28, '', '');
@@ -519,7 +609,7 @@
     el(svg, 'circle', { cx: 9, cy: 13, r: 3, fill: 'var(--surface, #ffffff)', stroke: C.keyEdge, 'stroke-width': 1 });
   }
 
-  const api = { renderSide: renderSide, renderFront: renderFront, renderBuilding: renderBuilding, renderLostBars: renderLostBars, renderStacks: renderStacks, renderKeyIcon: renderKeyIcon, COLORS: C, VIEW: VIEW };
+  const api = { renderSide: renderSide, renderFront: renderFront, renderBuilding: renderBuilding, renderLostBars: renderLostBars, renderStacks: renderStacks, renderLockPins: renderLockPins, renderFloorSplit: renderFloorSplit, renderKeyIcon: renderKeyIcon, COLORS: C, VIEW: VIEW };
   if (typeof module === 'object' && module.exports) module.exports = api;
   root.MasterDiagrams = api;
 }(typeof globalThis === 'object' ? globalThis : this));
