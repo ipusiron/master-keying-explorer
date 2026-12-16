@@ -234,15 +234,15 @@ button[aria-pressed=true],button[aria-selected=true],button[role=radio][aria-che
 }
 
 /* Doors tab: the building pictures, the lost-key lists, and the bars. */
-.building-small{max-width:440px}
+.building-small{max-width:400px}
 .step-note{font-size:.875rem;line-height:1.55;padding:.5rem .75rem;border:2px dashed #8a5a12;border-radius:8px}
 .step2-after{display:grid;gap:.6rem}
 .lost-list{margin:.3rem 0;padding-left:1.2rem;display:grid;gap:.15rem}
 .bars-head{font-size:.9375rem}
-.bars-frame{max-width:520px;border:1px solid var(--border);border-radius:10px;background:#fff;padding:.4rem}
+.bars-frame{max-width:300px;border:1px solid var(--border);border-radius:10px;background:#fff;padding:.4rem}
 .bars-svg{width:100%;height:auto}
 .step-aim{font-weight:700}
 .legend .note-mark::before{background:transparent;border:2px dashed #8a5a12}
 :root[data-theme="dark"] .step-note{border-color:#e0b25c}
 :root[data-theme="dark"] .building-frame{--bldg-note:#b07a1f}
-.step2-after .step-result-row{grid-template-columns:minmax(0,1fr)}.step2-after .building-small{max-width:560px}
+

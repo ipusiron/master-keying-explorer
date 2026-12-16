@@ -179,7 +179,6 @@
     m.pins.forEach(function (pin, i) {
       const x = X(pin.x);
       el(svg, 'rect', { x: x - 13, y: Y(core.CEILING) - 2, width: 26, height: 208, rx: 3, fill: C.chamber, stroke: '#9aaeb7', 'stroke-width': 1 });
-      if (i === selected && state.markSelected !== false) el(svg, 'rect', { x: x - 20, y: 101, width: 40, height: 231, rx: 7, fill: 'none', stroke: C.selected, 'stroke-width': 2, 'stroke-dasharray': '4 4' });
     });
     el(svg, 'rect', { x: X(0), y: Y(5.5), width: 140 * sx - 8, height: 66, fill: C.chamber, 'data-part': 'keyway-side' });
     line(svg, X(0), Y(-2.9), X(140), Y(-2.9), { 'data-part': 'keyway-floor' });
@@ -252,6 +251,12 @@
       text(svg, 930, at[i] + 7, item[0], { fill: item[2], 'font-size': 19, 'font-weight': 700, 'pointer-events': 'none', 'data-part': item[3] });
     });
     line(svg, -110, Y(10), 918, Y(10), { stroke: C.shear, 'stroke-width': 2, 'stroke-dasharray': '7 5', opacity: .9, 'pointer-events': 'none', 'data-part': 'shear-line-guide' });
+    // The frame around the pin shown in the front view is drawn last, over the
+    // key, and has no fill, so all of it shows and nothing under it is hidden.
+    if (state.markSelected !== false) {
+      const sx0 = X(m.pins[selected].x);
+      el(svg, 'rect', { x: sx0 - 20, y: 101, width: 40, height: 231, rx: 7, fill: 'none', stroke: C.selected, 'stroke-width': 2.5, 'stroke-dasharray': '5 4', 'pointer-events': 'none', 'data-part': 'selected-frame' });
+    }
     return m;
   }
 
@@ -365,6 +370,8 @@
     text: 'var(--bldg-text, #172e36)', muted: 'var(--bldg-muted, #5b6866)', leaf: '#f2c14e', leafEdge: '#7d5f0e', pick: 'var(--bldg-pick, #087767)', rekey: 'var(--bldg-rekey, #a94025)', note: 'var(--bldg-note, #8a5a12)'
   });
   const DOOR_X = Object.freeze({ entrance: 120, 101: 230, 102: 360, 103: 490, 201: 230, 202: 360, 203: 490 });
+  // Tags under doors: large enough to read on a 320px screen.
+  const TAG_FONT = 29;
   const DOOR_W = 52, DOOR_H = 84, HIT_W = 106;
   const FLOOR_TOP = Object.freeze({ 2: 64, 1: 250 });
   function doorFloor(id) { return id === 'entrance' || id.charAt(0) === '1' ? 1 : 2; }
@@ -375,13 +382,16 @@
     // a framed tag under a door: kind 'rekey' (red-brown) or 'note' (dashed).
     const still = Boolean(state.static), tags = state.tags || {};
     const focused = svg.contains(document.activeElement) ? document.activeElement.getAttribute('data-door') : null;
-    reset(svg, 620, 440, en ? 'Front of the hotel' : 'ホテルの正面の図',
+    // With tags the picture is a little taller: the entrance tag gets its own
+    // row below the tags of the rooms, so every tag can be large.
+    const tagged = Object.keys(tags).length > 0, EXTRA = tagged ? 44 : 0;
+    reset(svg, 620, 440 + EXTRA, en ? 'Front of the hotel' : 'ホテルの正面の図',
       en ? 'Two floors: rooms 201 to 203 above, and the entrance and rooms 101 to 103 below. Open doors open with the current key.' : '2階に201〜203、1階に入口と101〜103があります。開いている扉は、いまの鍵で開く扉です。');
     svg.setAttribute('role', still ? 'img' : 'group');
     svg.querySelector(':scope > rect').setAttribute('fill', 'transparent');
     el(svg, 'polygon', { points: '10,66 310,8 610,66', fill: B.roof, stroke: B.roofEdge, 'stroke-width': 3, 'stroke-linejoin': 'round' });
     text(svg, 310, 54, 'HOTEL', { 'font-size': 28, 'font-weight': 700, 'text-anchor': 'middle', fill: '#ffffff', 'letter-spacing': 2 });
-    el(svg, 'rect', { x: 30, y: 64, width: 560, height: 368, fill: B.wall, stroke: B.wallEdge, 'stroke-width': 2.5 });
+    el(svg, 'rect', { x: 30, y: 64, width: 560, height: 368 + EXTRA, fill: B.wall, stroke: B.wallEdge, 'stroke-width': 2.5 });
     line(svg, 30, 250, 590, 250, { stroke: B.wallEdge, 'stroke-width': 2.5 });
     text(svg, 582, 98, en ? 'F2' : '2階', { 'font-size': 24, fill: B.muted, 'text-anchor': 'end' });
     text(svg, 582, 284, en ? 'F1' : '1階', { 'font-size': 24, fill: B.muted, 'text-anchor': 'end' });
@@ -415,7 +425,7 @@
         if (wide) line(g, cx, dTop, cx, dBottom, { stroke: B.closedEdge, 'stroke-width': 2 });
         (wide ? [cx - 8, cx + 8] : [x0 + w - 9]).forEach(function (kx) { el(g, 'circle', { cx: kx, cy: dTop + DOOR_H / 2, r: 3.5, fill: B.closedEdge }); });
       }
-      text(g, cx, top + 40, name, { 'font-size': 26, 'font-weight': 700, 'text-anchor': 'middle', fill: picked ? B.pick : B.text, 'data-part': 'door-number' });
+      text(g, cx, top + 40, name, { 'font-size': still ? 28 : 26, 'font-weight': 700, 'text-anchor': 'middle', fill: picked ? B.pick : B.text, 'data-part': 'door-number' });
       if (picked) {
         el(g, 'rect', { x: cx - (wide ? 52 : 38), y: top + 12, width: wide ? 104 : 76, height: dBottom - top - 6, rx: 8, fill: 'none', stroke: B.pick, 'stroke-width': 6, 'data-part': 'door-picked' });
         const tag = en ? 'Lock shown' : '見ている錠前';
@@ -427,9 +437,10 @@
       if (t && !picked) {
         const rekey = t.kind === 'rekey', color = rekey ? B.rekey : B.note;
         el(g, 'rect', { x: cx - (wide ? 52 : 38), y: top + 12, width: wide ? 104 : 76, height: dBottom - top - 6, rx: 8, fill: 'none', stroke: color, 'stroke-width': rekey ? 6 : 4, 'stroke-dasharray': rekey ? 'none' : '10 6', 'data-part': 'door-tag-frame' });
-        const fs = 21, tw = Math.round(t.text.length * fs * (en ? .58 : 1) + (en ? 14 : 12));
-        el(g, 'rect', { x: cx - tw / 2, y: dBottom + 8, width: tw, height: 30, rx: 6, fill: color });
-        text(g, cx, dBottom + 30, t.text, { 'font-size': fs, 'font-weight': 700, 'text-anchor': 'middle', fill: '#ffffff', 'data-part': 'door-tag' });
+        const fs = TAG_FONT, tw = Math.round(t.text.length * fs * (en ? .58 : 1) + 10);
+        const ty = dBottom + 8 + (wide ? 44 : 0);
+        el(g, 'rect', { x: cx - tw / 2, y: ty, width: tw, height: 36, rx: 6, fill: color, 'data-part': 'door-tag-box' });
+        text(g, cx, ty + 27, t.text, { 'font-size': fs, 'font-weight': 700, 'text-anchor': 'middle', fill: '#ffffff', 'data-part': 'door-tag' });
       }
     });
     if (focused) { const again = svg.querySelector('[data-door="' + focused + '"]'); if (again) again.focus(); }
@@ -441,18 +452,18 @@
   function renderLostBars(svg, state) {
     const en = state.lang === 'en';
     const rows = state.rows || [];
-    const ROW = 118, MAX = 9, X0 = 150, LEN = 380;
-    reset(svg, 620, ROW * rows.length + 8, en ? 'Rekeying needed for each lost key' : '鍵をなくしたときの手間を3本で比べた図',
+    const ROW = 92, MAX = 9, X0 = 96, LEN = 250, W = 420;
+    reset(svg, W, ROW * rows.length + 8, en ? 'Rekeying needed for each lost key' : '鍵をなくしたときの手間を3本で比べた図',
       rows.map(function (r) { return en ? r.name + ': ' + r.locks + ' room locks, ' + r.keys + ' keys' : r.name + '：錠前' + r.locks + 'つ、鍵' + r.keys + '本'; }).join(en ? '. ' : '。'));
     rows.forEach(function (r, i) {
       const y = 8 + i * ROW;
       const g = el(svg, 'g', { opacity: r.current || !state.anyCurrent ? 1 : .42, 'data-row': i, 'data-current': String(Boolean(r.current)) });
-      if (r.current) el(g, 'rect', { x: 2, y: y - 4, width: 616, height: ROW - 8, rx: 10, fill: 'none', stroke: C.good, 'stroke-width': 4 });
-      text(g, 16, y + 28, r.name, { 'font-size': 26, 'font-weight': 700 });
-      [[r.locks, en ? 'Locks' : '錠前', '#a94025', '#6e2814', 40], [r.keys, en ? 'Keys' : '鍵', C.key, C.keyEdge, 74]].forEach(function (b) {
-        text(g, 16, y + b[4] + 22, b[1], { 'font-size': 24, fill: C.muted });
-        el(g, 'rect', { x: X0, y: y + b[4], width: n(LEN * b[0] / MAX), height: 28, rx: 4, fill: b[2], stroke: b[3], 'stroke-width': 1.5 });
-        text(g, X0 + LEN * b[0] / MAX + 10, y + b[4] + 23, String(b[0]), { 'font-size': 26, 'font-weight': 700 });
+      if (r.current) el(g, 'rect', { x: 2, y: y - 4, width: W - 4, height: ROW - 6, rx: 10, fill: 'none', stroke: C.good, 'stroke-width': 4 });
+      text(g, 12, y + 22, r.name, { 'font-size': 22, 'font-weight': 700 });
+      [[r.locks, en ? 'Locks' : '錠前', '#a94025', '#6e2814', 32], [r.keys, en ? 'Keys' : '鍵', C.key, C.keyEdge, 58]].forEach(function (b) {
+        text(g, 12, y + b[4] + 18, b[1], { 'font-size': 20, fill: C.muted });
+        el(g, 'rect', { x: X0, y: y + b[4], width: n(LEN * b[0] / MAX), height: 22, rx: 4, fill: b[2], stroke: b[3], 'stroke-width': 1.5 });
+        text(g, X0 + LEN * b[0] / MAX + 8, y + b[4] + 19, String(b[0]), { 'font-size': 22, 'font-weight': 700 });
       });
     });
   }

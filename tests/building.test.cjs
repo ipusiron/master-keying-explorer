@@ -118,9 +118,9 @@ test('the bars compare the three keys with the numbers from the core: locks 1, 3
   assert.deepEqual(groups.map(g => g.attrs['data-current']), ['false', 'true', 'false']);
   assert.deepEqual(groups.map(g => g.attrs.opacity), ['0.42', '1', '0.42']);
   // Bar lengths follow the numbers on one scale.
-  const widths = groups.map(g => g.childNodes.filter(n => n.tag === 'rect' && n.attrs.height === '28').map(r => Number(r.attrs.width)));
+  const widths = groups.map(g => g.childNodes.filter(n => n.tag === 'rect' && n.attrs.height === '22').map(r => Number(r.attrs.width)));
   assert.ok(widths[0][0] < widths[1][0] && widths[1][0] < widths[2][0]);
-  assert.equal(widths[2][1], 380);
+  assert.equal(widths[2][1], 250);
 });
 
 test('step 2 of "Keys and doors" states its aim first, and its choices come from the core', () => {
@@ -132,4 +132,49 @@ test('step 2 of "Keys and doors" states its aim first, and its choices come from
   assert.ok(aim > 0 && aim < question);
   // No old counts that included the entrance.
   assert.doesNotMatch(app, /\[1, 2, 4, 7/);
+});
+test('the dashed frame around the chosen pin is drawn after the key and has no fill, while the key moves and after turning', () => {
+  for (const [insertion, angle] of [[0, 0], [0.4, 0], [1, 0], [1, 35]]) for (const selected of [0, 2, 4]) {
+    const svg = new Node('svg');
+    D.renderSide(svg, { lang: 'ja', lock: '101', cuts: C.GMK, insertion, angle, selected, crop: false });
+    const order = svg.childNodes;
+    const key = order.findIndex(n => n.attrs['data-part'] === 'key-shape');
+    const frame = order.findIndex(n => n.attrs['data-part'] === 'selected-frame');
+    assert.ok(key >= 0 && frame > key, 'frame after the key');
+    const f = order[frame];
+    assert.equal(f.attrs.fill, 'none');
+    assert.equal(f.attrs['pointer-events'], 'none');
+    // Around the chosen pin, from the top of the chamber to below the blade.
+    assert.equal(Number(f.attrs.x) + 20, 492 + C.POSITIONS[selected] * 3);
+    assert.ok(Number(f.attrs.y) + Number(f.attrs.height) > 320);
+    // The marks at the shear line belong to the pins, which are drawn after the key too.
+    const pins = order.map((n, i) => [n, i]).filter(([n]) => n.attrs['data-pin']);
+    assert.ok(pins.every(([, i]) => i > key));
+  }
+});
+
+test('tags under doors are large enough to read: 11px or more where the picture is 250px wide', () => {
+  const svg = new Node('svg');
+  const lost = C.lostKey('mk1');
+  const tags = Object.fromEntries(lost.locks.map(l => [l, { text: '組み直す', kind: 'rekey' }]));
+  tags.entrance = { text: '開いたまま', kind: 'note' };
+  D.renderBuilding(svg, { lang: 'ja', lock: null, opened: C.doorsOpenedBy(C.keyById('mk1').cuts), static: true, tags });
+  const scale = 250 / 620;
+  const texts = svg.all().filter(n => n.attrs['data-part'] === 'door-tag');
+  assert.equal(texts.length, 4);
+  for (const t of texts) assert.ok(Number(t.attrs['font-size']) * scale >= 11, t.textContent);
+  // Tag boxes do not overlap one another, and stay inside the picture.
+  const boxes = svg.all().filter(n => n.attrs['data-part'] === 'door-tag-box').map(r => [Number(r.attrs.x), Number(r.attrs.y), Number(r.attrs.x) + Number(r.attrs.width), Number(r.attrs.y) + Number(r.attrs.height)]);
+  for (let i = 0; i < boxes.length; i++) {
+    assert.ok(boxes[i][0] >= 30 && boxes[i][2] <= 590 && boxes[i][3] <= Number(svg.attrs.viewBox.split(' ')[3]));
+    for (let j = i + 1; j < boxes.length; j++) {
+      const a = boxes[i], b = boxes[j];
+      assert.ok(!(a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3]), 'tags ' + i + ' and ' + j + ' overlap');
+    }
+  }
+  // English tags too.
+  const en = new Node('svg');
+  D.renderBuilding(en, { lang: 'en', lock: null, opened: [], static: true, tags: Object.assign({}, tags, Object.fromEntries(Object.entries(tags).map(([k, v]) => [k, { text: v.kind === 'rekey' ? 'Rekey' : 'Stays open', kind: v.kind }]))) });
+  const enBoxes = en.all().filter(n => n.attrs['data-part'] === 'door-tag-box').map(r => [Number(r.attrs.x), Number(r.attrs.x) + Number(r.attrs.width)]);
+  assert.ok(enBoxes.every(b => b[0] >= 30 && b[1] <= 590));
 });
