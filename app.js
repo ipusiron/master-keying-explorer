@@ -17,6 +17,11 @@
   // the core), and 7, every door counting the entrance.
   const STEP_KEYS = ['gmk', 'mk1', '101'];
   const ANSWERS = [...new Set([...STEP_KEYS.map(id => C.lostKey(id).locks.length), C.LOCKS.length])].sort((a, b) => a - b);
+  // Choices for the question in step 4, from the core: the keys handed out
+  // that open two or more rooms, the keys that open one room lock, the keys
+  // that open two or more rooms (the answer), and those that open any room.
+  const CENSUS = C.census();
+  const ANSWERS4 = [...new Set([C.KEYS.filter(k => k.kind !== 'change').length, C.openingCount('101'), CENSUS.twoOrMore, CENSUS.someRoom])].sort((a, b) => a - b);
   const read = (key, allowed, fallback) => {
     try { const v = localStorage.getItem(STORE + key); return allowed.includes(v) ? v : fallback; } catch (_) { return fallback; }
   };
@@ -32,7 +37,7 @@
     // At first the manager's key is all the way in the lock of room 101.
     insertion: 1, angle: 0, phase: null, selected: 2, view: 'side', note: null,
     open: { legend: false, slow: false, edit: false, table: false, map: false, doorsLegend: false, countMore: false, countWords: false },
-    step1: null, answer: null, example: -1, door: null,
+    step1: null, answer: null, example: -1, door: null, answer4: null,
     countStep: null, floors: C.FLOOR_POSITIONS
   };
   const DURATION = { in: { slow: 4000, normal: 1500, fast: 700 }, turn: { slow: 1600, normal: 800, fast: 400 } };
@@ -222,27 +227,37 @@
             h('h3', { class: 'bars-head' }, U('3本を比べる', 'The three keys compared')),
             h('p', { class: 'small' }, U('赤茶の棒：組み直す部屋の錠前の数／金の棒：作り直す鍵の数', 'Red-brown bar: room locks to rekey / Gold bar: keys to make again')),
             h('div', { class: 'bars-frame' }, svgEl('lost-bars', 'bars-svg')))),
-        step(3, U('配っていない刻みでも開く', 'Keys never handed out can open doors'),
-          h('p', null, U('101の扉は、客・清掃係・支配人の3本の鍵で開きます。でも、開く刻みはこの3本だけではありません。', 'The door of room 101 opens with three keys: the guest’s, the cleaner’s, and the manager’s. But these three are not the only keys that open it.')),
-          h('div', { class: 'step-buttons' }, btn('try-unintended', U('配っていない刻みを1つ試す', 'Try a key nobody was given')), btn('send-to-key', U('この刻みを「鍵で開ける」で差してみる', 'Put this key in under “Open with a key”'), 'link-button')),
-          h('div', { id: 'step3-result', class: 'step-result step-result-warn', role: 'status' })),
+        step(3, U('配っていない鍵でも開く', 'Keys nobody was given can open doors'),
+          h('p', { class: 'step-aim' }, U('マスターピンを組み込むと、配った鍵のほかにも開く刻みができます。配っていない鍵で扉が開くのは、マスターキーの困る点です。', 'With master pins built in, keys other than the ones handed out can open a lock too. A door that opens with a key nobody was given is a weak point of master keys.')),
+          h('p', null, U('101の錠前は、どのピンにも、そろう刻みが2つずつあります。', 'In the lock of room 101, every pin lines up with two different cuts.')),
+          h('div', { class: 'table-scroll' }, h('table', { id: 'cuts101', class: 'cuts-table' })),
+          h('p', { id: 'step3-count' }),
+          h('div', { class: 'step-buttons' }, btn('try-unintended', U('配っていない鍵の例を見る', 'Show a key nobody was given'))),
+          h('div', { id: 'step3-out', class: 'step3-out' },
+            h('p', { id: 'step3-result', class: 'step-result step-result-warn', role: 'status' }),
+            h('div', { class: 'step-result-row' }, building('step3-building'), h('div', { class: 'table-scroll' }, h('table', { id: 'step3-table', class: 'cuts-table' }))),
+            h('p', { id: 'step3-why', class: 'small' }),
+            h('div', { class: 'step-buttons' }, btn('send-to-key', U('この鍵を「鍵で開ける」の図で差して、ピンを見る', 'Put this key in the diagram under “Open with a key” and watch the pins'), 'link-button')))),
         step(4, U('全部の刻みで数える', 'Count every key'),
-          h('p', null, U('刻みは全部で3,125通りあります。そのうち、部屋の扉を1枚でも開けるのは133通り、2枚以上開けるのは43通りです。', 'There are 3,125 possible keys in all. Of these, 133 open at least one room door, and 43 open two or more.')),
-          h('div', { class: 'step-buttons' }, btn('show-map', U('地図で見る', 'See the map')))),
+          h('p', { class: 'step-aim' }, U('手順3のような刻みが、全部でいくつあるかを数えます。', 'Count how many keys like the one in step 3 there are in all.')),
+          h('p', null, U('刻みは全部で3,125通りあります。2か4を含む2,882通りは、どの扉も開けません。答えると、残りの243通り（1・3・5だけでできる刻み）を地図で見られます。', 'There are 3,125 possible keys. The 2,882 that contain a 2 or a 4 open no door. After you answer, the other 243 (made only of 1, 3, and 5) appear on a map.')),
+          h('div', { class: 'answer-row', role: 'group', 'aria-labelledby': 'step4-q' }, h('span', { id: 'step4-q' }, U('部屋の扉を2枚以上開けられる刻みはいくつ？', 'How many keys open two or more room doors?')),
+            ANSWERS4.map(v => btn('answer4-' + v, String(v), 'answer answer-wide')), btn('answer4-skip', U('答えずに見る', 'Just show me'))),
+          h('div', { id: 'step4-result', class: 'step-result', role: 'status' }),
+          h('div', { id: 'step4-after', class: 'step2-after' },
+            h('p', { class: 'small' }, U('1・3・5だけでできる243通りを並べた地図です。行は1・2番、列は3〜5番の刻みです。ますを押すと、その刻みで開く扉が下に出ます。入口は、この243通り全部で開きます。', 'This map shows the 243 keys made only of 1, 3, and 5. Rows are cuts 1 and 2; columns are cuts 3 to 5. Press a cell to see which doors that key opens. The entrance opens with all 243.')),
+            h('div', { class: 'legend map-legend' },
+              h('span', { class: 'm0' }, U('灰：部屋の扉を開けない', 'Gray: opens no room door')),
+              h('span', { class: 'm1' }, U('薄い緑：1枚', 'Light green: 1 door')),
+              h('span', { class: 'm2' }, U('橙：2枚', 'Orange: 2 doors')),
+              h('span', { class: 'm3' }, U('赤茶：3枚以上', 'Red-brown: 3 or more')),
+              h('span', { class: 'mk' }, U('白い点：配った9本', 'White dot: the nine keys handed out'))),
+            h('div', { class: 'map-wrap' }, h('div', { id: 'key-map', class: 'key-map', role: 'grid', 'aria-label': U('全部の刻みの地図', 'Map of every key') })),
+            h('div', { class: 'map-nav' }, btn('map-prev', '◀', 'icon-button', { 'aria-label': U('前のます', 'Previous cell') }), h('p', { id: 'map-line', class: 'map-line', role: 'status' }), btn('map-next', '▶', 'icon-button', { 'aria-label': U('次のます', 'Next cell') })))),
         details('doors-table', 'table', U('全部の鍵と扉の表（9本×7枚）', 'Table of every key and door (9 × 7)'),
           h('p', { class: 'small' }, U('鍵の名前を押すと、その鍵で開く扉がわかります。扉の名前を押すと、その扉を開ける鍵が光ります。', 'Press a key’s name to see which doors it opens. Press a door’s name to light up the keys that open it.')),
           h('div', { class: 'table-scroll', tabindex: 0, role: 'region', 'aria-label': U('鍵と扉の表', 'Table of keys and doors') }, h('table', { id: 'key-table', class: 'key-table' })),
           h('p', { id: 'table-line', class: 'table-line', role: 'status' })),
-        details('doors-map', 'map', U('全部の刻みの地図（243通り）', 'Map of every key (243)'),
-          h('p', { class: 'small' }, U('刻み1・3・5だけでできる243通りを並べました。行は1・2番、列は3〜5番の刻みです。2か4を含む2,882通りは、どの扉も開けません。入口は、この243通り全部で開きます。', 'These are the 243 keys made only of cuts 1, 3, and 5. Rows are cuts 1 and 2; columns are cuts 3 to 5. The other 2,882 keys contain a 2 or a 4 and open no door. The entrance opens with all 243.')),
-          h('div', { class: 'map-wrap' }, h('div', { id: 'key-map', class: 'key-map', role: 'grid', 'aria-label': U('全部の刻みの地図', 'Map of every key') })),
-          h('div', { class: 'map-nav' }, btn('map-prev', '◀', 'icon-button', { 'aria-label': U('前のます', 'Previous cell') }), h('p', { id: 'map-line', class: 'map-line', role: 'status' }), btn('map-next', '▶', 'icon-button', { 'aria-label': U('次のます', 'Next cell') })),
-          h('div', { class: 'legend map-legend' },
-            h('span', { class: 'm0' }, U('灰：部屋の扉を開けない', 'Gray: opens no room door')),
-            h('span', { class: 'm1' }, U('薄い緑：1枚', 'Light green: 1 door')),
-            h('span', { class: 'm2' }, U('橙：2枚', 'Orange: 2 doors')),
-            h('span', { class: 'm3' }, U('赤茶：3枚以上', 'Red-brown: 3 or more')),
-            h('span', { class: 'mk' }, U('白い点：配った9本', 'White dot: the nine keys handed out')))),
         details('doors-legend', 'doorsLegend', U('凡例（色と印）', 'Legend (colors and marks)'),
           h('div', { class: 'legend' },
             h('span', { class: 'opens-mark' }, U('開いた扉（黄）：選んだ鍵で開く扉', 'Open door (yellow): opens with the chosen key')),
@@ -357,7 +372,7 @@
       const rooms = C.doorsOpenedBy(cuts).filter(l => l !== C.ENTRANCE);
       state.lock = rooms[0] || '101'; setCuts(cuts); switchTab('key'); start('in');
     });
-    $('show-map').addEventListener('click', () => { state.open.map = true; $('doors-map').open = true; render(); $('doors-map').scrollIntoView({ block: 'start', behavior: reduced.matches ? 'auto' : 'smooth' }); const sel = document.querySelector('.map-cell[tabindex="0"]'); if (sel) sel.focus({ preventScroll: true }); });
+    [...ANSWERS4, 'skip'].forEach(v => $('answer4-' + v).addEventListener('click', () => { state.answer4 = v; render(); }));
     $('map-prev').addEventListener('click', () => stepMap(-1));
     $('map-next').addEventListener('click', () => stepMap(1));
     buildTable(); buildMap();
@@ -663,16 +678,43 @@
       D.renderLostBars($('lost-bars'), { lang: state.lang, anyCurrent: true, rows: ['101', 'mk1', 'gmk'].map(id => { const l = C.lostKey(id); return { name: cap(who(id)), locks: l.locks.length, keys: l.reissue.length, current: id === state.step1 }; }) });
     } else fill('step2-result', h('span', { class: 'small' }, k1 ? U('数を選ぶと、組み直す錠前と作り直す鍵が出ます。', 'Choose a number, and the locks to rekey and the keys to make again appear.') : ''));
     // Step 3.
-    setText('try-unintended', state.example < 0 ? U('配っていない刻みを1つ試す', 'Try a key nobody was given') : U('次の刻みを試す', 'Try the next one'));
-    $('send-to-key').hidden = state.example < 0;
+    const or = set => set.join(U('か', ' or '));
+    const pinHead = () => h('th', { scope: 'row' }, U('番号', 'Pin'));
+    fill('cuts101', h('tbody', null,
+      h('tr', null, pinHead(), [1, 2, 3, 4, 5].map(i => h('th', { scope: 'col' }, String(i)))),
+      h('tr', null, h('th', { scope: 'row' }, U('101でそろう刻み', 'Cuts that line up in 101')), C.lockCuts('101').map(s => h('td', null, or(s))))));
+    const n101 = C.openingCount('101'), given = C.keysOpening('101');
+    setText('step3-count', U('2×2×2×2×2＝' + n101 + '通りの刻みで開きます。配ったのは' + listJa(given.map(k => who(k.kind === 'gmk' ? 'gmk' : k.kind === 'mk' ? 'mk1' : '101').replace('の鍵', ''))) + 'の' + given.length + '本だけなので、残りの' + (n101 - given.length) + '通りは、だれにも配っていない刻みです。',
+      '2×2×2×2×2 = ' + n101 + ' keys open it. Only ' + given.length + ' of them were handed out (the guest’s, the cleaner’s, and the manager’s), so the other ' + (n101 - given.length) + ' are keys nobody was given.'));
+    setText('try-unintended', state.example < 0 ? U('配っていない鍵の例を見る', 'Show a key nobody was given') : U('次の例を見る', 'Show the next example'));
+    $('step3-out').hidden = state.example < 0;
     if (state.example >= 0) {
-      const text = C.unintendedKeys()[state.example];
-      const rooms = C.doorsOpenedBy(C.parseCuts(text)).filter(l => l !== C.ENTRANCE);
-      fill('step3-result', h('b', null, U(text + 'で、' + listJa(rooms) + 'が開きました。', text + ' opens ' + listEn(rooms) + '.')), U('だれにも配っていない刻みです。', ' Nobody was given this key.'), h('br'),
-        h('span', { class: 'small' }, text === '33115'
-          ? U('1・2番は支配人の鍵と同じ3、3〜5番は101と201の客の鍵と同じです。ピンごとに、どちらの切れ目でもそろうので開きます。', 'Cuts 1 and 2 are 3, like the manager’s key; cuts 3 to 5 match the guests’ keys of 101 and 201. Each pin lines up with either of its breaks, so the locks open.')
-          : U('どのピンの刻みも、開いた錠前それぞれでそろう2つの刻みのどちらかになっています。', 'Every cut is one of the two cuts that line up in each lock it opens.')));
-    } else fill('step3-result');
+      const list = C.unintendedKeys();
+      const text = list[state.example], cuts = C.parseCuts(text);
+      const opened = C.doorsOpenedBy(cuts), rooms = opened.filter(l => l !== C.ENTRANCE);
+      fill('step3-result', h('b', null, U('例' + (state.example + 1) + '／' + list.length + '：' + text + 'で、' + listJa(rooms) + 'の扉が開きます。', 'Example ' + (state.example + 1) + ' of ' + list.length + ': ' + text + ' opens the doors of ' + listEn(rooms) + '.')), U('だれにも配っていない刻みです。', ' Nobody was given this key.'));
+      paintBuilding('step3-building', opened, {}, U('建物の図。' + text + 'で開く扉：' + listJa(opened.map(lockName)), 'Building picture. Doors ' + text + ' opens: ' + listEn(opened.map(lockName))));
+      fill('step3-table', h('thead', null, h('tr', null, h('th', { scope: 'col' }, U('番号', 'Pin')), rooms.map(r => h('th', { scope: 'col' }, U(r + 'でそろう刻み', 'Lines up in ' + r))), h('th', { scope: 'col' }, text))),
+        h('tbody', null, [0, 1, 2, 3, 4].map(i => h('tr', null, h('th', { scope: 'row' }, String(i + 1)), rooms.map(r => h('td', null, or(C.lockCuts(r)[i]))), h('td', { class: 'cut-hit' }, String(cuts[i]) + ' ✓')))));
+      setText('step3-why', text === '33115'
+        ? U('1・2番の3は、どの部屋でも支配人の鍵の刻みです。3〜5番の115は、101の客の鍵とも201の客の鍵とも同じです。どのピンでも、表の刻みのどちらかに当たるので、両方の扉が開きます。', 'The 3s at pins 1 and 2 are the manager’s cuts, which line up in every room. The 115 at pins 3 to 5 matches the guest keys of both 101 and 201. Every pin hits one of the cuts in the table, so both doors open.')
+        : U('どのピンの刻みも、開いた錠前それぞれの表の刻みのどちらかに当たるので、それらの扉が開きます。', 'Every cut hits one of the cuts in the table for each of these locks, so their doors open.'));
+    }
+    // Step 4.
+    [...ANSWERS4, 'skip'].forEach(v => $('answer4-' + v).setAttribute('aria-pressed', String(state.answer4 === v)));
+    $('step4-after').hidden = state.answer4 === null;
+    if (state.answer4 !== null) {
+      const right = state.answer4 === CENSUS.twoOrMore, handedMulti = C.KEYS.filter(k => k.kind !== 'change').length;
+      const unintended = CENSUS.twoOrMore - handedMulti;
+      fill('step4-result',
+        h('b', null, state.answer4 === 'skip' ? U('答え：' + CENSUS.twoOrMore + '通り', 'Answer: ' + CENSUS.twoOrMore) : right ? U('正解：' + CENSUS.twoOrMore + '通り', 'Right: ' + CENSUS.twoOrMore) : U('ちがいます。正解は' + CENSUS.twoOrMore + '通りです', 'Not quite. The answer is ' + CENSUS.twoOrMore)),
+        h('ul', { class: 'lost-list' },
+          h('li', null, U('部屋の扉を1枚でも開ける刻み：' + CENSUS.someRoom + '通り', 'Keys that open at least one room: ' + CENSUS.someRoom)),
+          h('li', null, U('2枚以上開ける刻み：' + CENSUS.twoOrMore + '通り（そのうち配ったのは、支配人の鍵と2本の階の鍵の' + handedMulti + '本）', 'Keys that open two or more rooms: ' + CENSUS.twoOrMore + ' (' + handedMulti + ' of them handed out: the manager’s key and the two floor keys)')),
+          h('li', null, h('b', null, U('配っていないのに2枚以上開ける刻み：' + unintended + '通り', 'Keys nobody was given that open two or more rooms: ' + unintended)))),
+        h('div', { class: 'pros-cons' }, h('p', { class: 'pro' }, h('b', null, U('よい点', 'Good')), h('span', null, U('1本で何枚も開ける鍵を作れるので、清掃係や支配人の鍵が成り立つ', 'One key can open many doors, which is what the cleaners’ and the manager’s keys need'))),
+          h('p', { class: 'con' }, h('b', null, U('困る点', 'Bad')), h('span', null, U('配っていない' + unintended + '通りの刻みも、2枚以上の扉を開けてしまう', 'The ' + unintended + ' keys nobody was given also open two or more doors')))));
+    } else fill('step4-result', h('span', { class: 'small' }, U('数を選ぶと、答えと地図が出ます。', 'Choose a number, and the answer and the map appear.')));
     // Table.
     const current = C.keyOfCuts(state.cuts);
     C.KEYS.forEach(k => {

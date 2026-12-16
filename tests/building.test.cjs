@@ -178,3 +178,24 @@ test('tags under doors are large enough to read: 11px or more where the picture 
   const enBoxes = en.all().filter(n => n.attrs['data-part'] === 'door-tag-box').map(r => [Number(r.attrs.x), Number(r.attrs.x) + Number(r.attrs.width)]);
   assert.ok(enBoxes.every(b => b[0] >= 30 && b[1] <= 590));
 });
+test('steps 3 and 4 of "Keys and doors" state their aims first; their numbers come from the core', () => {
+  const app = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');
+  for (const [aim, after] of [["step(3,", "id: 'cuts101'"], ["step(4,", "id: 'step4-q'"]]) {
+    const s = app.indexOf(aim), a = app.indexOf("class: 'step-aim'", s), q = app.indexOf(after, s);
+    assert.ok(s > 0 && a > s && a < q, aim);
+  }
+  // Step 3: in 101, two cuts line up at each pin, 2^5 = 32 keys open it, 3 were handed out, 29 were not.
+  assert.deepEqual(C.lockCuts('101').map(s => s.length), [2, 2, 2, 2, 2]);
+  assert.equal(C.openingCount('101') - C.keysOpening('101').length, 29);
+  // The first example opens 101 and 201, and every cut is one of each lock's cuts.
+  const first = C.parseCuts(C.unintendedKeys()[0]);
+  for (const r of ['101', '201']) C.lockCuts(r).forEach((set, i) => assert.ok(set.includes(first[i])));
+  // Step 4: the choices include the answer, 43; 40 of the 43 were never handed out.
+  const census = C.census();
+  const answers = [...new Set([C.KEYS.filter(k => k.kind !== 'change').length, C.openingCount('101'), census.twoOrMore, census.someRoom])].sort((a, b) => a - b);
+  assert.deepEqual(answers, [3, 32, 43, 133]);
+  assert.equal(census.twoOrMore - C.KEYS.filter(k => k.kind !== 'change').length, 40);
+  // The map is part of step 4 now, not a fold of its own.
+  assert.doesNotMatch(app, /details\('doors-map'/);
+  assert.match(app, /id: 'step4-after'[\s\S]*id: 'key-map'/);
+});
