@@ -32,7 +32,7 @@
   };
   const DURATION = { in: { slow: 4000, normal: 1500, fast: 700 }, turn: { slow: 1600, normal: 800, fast: 400 } };
   const TURN = 35;
-  let raf = 0, last = null, drag = null;
+  let raf = 0, last = null, drag = null, buildingSig = '';
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const wide = matchMedia('(min-width: 1024px)');
   const small = matchMedia('(max-width: 359px)');
@@ -133,6 +133,8 @@
         h('div', { class: 'dialog-head' }, h('h2', { id: 'help-title' }, U('使い方', 'Help')), btn('help-close', '×', 'icon-button', { 'aria-label': U('ヘルプを閉じる', 'Close help') })),
         h('div', { class: 'help-sections' }, T.help(state.lang).map(sec => h('section', null, h('h3', null, sec.title), h('ul', null, sec.items.map(item => h('li', null, item))))))));
     $('speed').value = state.speed;
+    buildingSig = '';
+    ['gmk', 'floor', 'room', 'other'].forEach(w => D.renderKeyIcon($('key-icon-' + w)));
     bind();
     render();
   }
@@ -140,26 +142,26 @@
   const details = (id, openKey, summary, ...body) => h('details', { id, open: state.open[openKey] ? true : null, 'data-open-key': openKey }, h('summary', null, summary), h('div', { class: 'fold' }, ...body));
 
   function keyPanel() {
-    const floorsRow = (floor, rooms) => [h('span', { class: 'floor-label floor-' + floor, 'aria-hidden': 'true' }, U(floor + '階', 'F' + floor)), ...rooms.map(id => btn('lock-' + id, id, 'lock-button lock-' + id))];
+    const stepHead = (n, id, text) => h('h2', { class: 'pick-step', id }, h('span', { class: 'pick-num', 'aria-hidden': 'true' }, String(n)), h('span', null, h('span', { class: 'sr-only' }, U('手順' + n + '：', 'Step ' + n + ': ')), text));
     return h('section', { id: 'panel-key', class: 'panel', role: 'tabpanel', 'aria-labelledby': 'tab-key' },
       h('div', { class: 'card flow' },
-        h('p', { class: 'guide' }, U('支配人の鍵1本で、全部の扉が開きます。鍵を替えると、同じ101の錠前がほかの鍵でも開くことがわかります。ピンのどこがシアラインにそろうかを見てください。', 'The manager’s one key opens every door. Change the key, and you will see that the same lock of room 101 opens with other keys too. Watch which break of each pin lines up with the shear line.')),
+        h('p', { class: 'guide' }, U('支配人の鍵1本で、全部の扉が開きます。1で差す鍵を選び、2で中を見る扉を建物の図で押すと、その錠前のピンが下の図に出ます。鍵を替えると、同じ101の錠前がほかの鍵でも開くことがわかります。', 'The manager’s one key opens every door. Choose a key in step 1, then press a door in the building picture in step 2, and the pins of that lock appear in the diagram below. Change the key, and you will see that the same lock of room 101 opens with other keys too.')),
         h('div', { class: 'key-top' },
-          h('div', { class: 'lock-pick', role: 'group', 'aria-labelledby': 'lock-pick-label' },
-            h('span', { id: 'lock-pick-label', class: 'pick-label' }, U('錠前（扉を|押して選ぶ）', 'Lock (press a door)')),
-            h('div', { class: 'building' }, floorsRow('2', ['201', '202', '203']), floorsRow('1', ['101', '102', '103']), btn('lock-entrance', U('入口', 'Entrance'), 'lock-button lock-entrance'))),
           h('div', { class: 'key-pick', role: 'group', 'aria-labelledby': 'key-pick-label' },
-            h('span', { id: 'key-pick-label', class: 'pick-label' }, U('鍵', 'Key')),
-            h('div', { class: 'key-grid' }, ['gmk', 'floor', 'room', 'other'].map(which => h('button', { type: 'button', id: 'key-' + which, class: 'key-choice' },
-              h('span', { class: 'key-choice-name' }, {
-                room: U('部屋の鍵|（客）', 'Room key (guest)'), floor: U('階の鍵|（清掃係）', 'Floor key (cleaner)'),
-                gmk: U('全館の鍵|（支配人）', 'Building key (manager)'), other: U('ほかの人の鍵', 'Someone else’s key')
-              }[which]), h('small', { id: 'key-cuts-' + which })))))),
+            stepHead(1, 'key-pick-label', U('差す鍵を選ぶ', 'Choose the key to put in')),
+            h('div', { class: 'key-grid' }, ['gmk', 'floor', 'room', 'other'].map(which => h('button', { type: 'button', id: 'key-' + which, class: 'key-card' },
+              svgEl('key-icon-' + which, 'key-icon'),
+              h('span', { class: 'key-card-text' }, h('strong', { id: 'key-name-' + which }), h('small', { id: 'key-sub-' + which }),
+                which === 'other' ? h('span', { class: 'sr-only' }, U('（押すたびに替わる）', ' (changes each time you press it)')) : null))))),
+          h('div', { class: 'door-pick' },
+            stepHead(2, 'door-pick-label', U('中を見る扉を、建物の図で押す', 'Press the door whose lock you want to see')),
+            h('div', { class: 'building-frame' }, svgEl('building', 'building-svg')),
+            h('p', { class: 'small building-legend' }, U('開いた扉（黄）：いまの鍵で開く／閉じた扉（灰）：開かない／太い緑の枠：中を見ている錠前', 'Open door (yellow): opens with this key / Closed door (gray): does not / Thick green frame: the lock shown below')))),
+        h('p', { id: 'key-result', class: 'pick-result', role: 'status' }),
         h('div', { id: 'stage', class: 'stage', 'data-view': state.view },
           h('button', { type: 'button', id: 'view-toggle', class: 'view-toggle', role: 'switch', 'aria-checked': String(state.view === 'front'), 'aria-label': U('正面から見る', 'Front view') },
             h('span', { class: 'view-toggle-track' }, h('span', { 'data-view': 'side' }, U('横から', 'Side')), h('span', { 'data-view': 'front' }, U('正面から', 'Front')))),
           svgEl('side', 'stage-side'), svgEl('front', 'stage-front')),
-        h('p', { id: 'opens-line', class: 'opens-line' }),
         h('div', { id: 'key-status', class: 'status status-fixed', role: 'status' },
           h('div', { class: 'status-head' }, h('strong', { id: 'key-title' }), h('span', { id: 'key-tag', class: 'custom-key' })),
           h('p', { id: 'key-body' }),
@@ -176,7 +178,7 @@
             h('span', { class: 'aligned-line' }, U('緑の線：シアラインにそろった切れ目', 'Green line: break lined up with the shear line')),
             h('span', { class: 'aligned-mark' }, U('緑の丸：そろったピン', 'Green circle: lined-up pin')),
             h('span', { class: 'blocked-mark' }, U('赤茶の×：内筒を止めているピン', 'Red-brown ×: pin stopping the plug')),
-            h('span', { class: 'opens-mark' }, U('黄：いまの刻みで開く扉', 'Yellow: door the current key opens')))),
+            h('span', { class: 'opens-mark' }, U('建物の図の開いた扉（黄）：いまの鍵で開く扉', 'Open door (yellow) in the building: opens with the current key')))),
         details('key-slow', 'slow', U('鍵の位置と速さ', 'Key position and speed'),
           h('div', { class: 'progress-control' }, h('label', { class: 'progress-label', for: 'insertion' }, h('span', null, U('鍵の位置', 'Key position')), h('output', { id: 'insertion-value' }, '0%')),
             h('input', { id: 'insertion', type: 'range', min: 0, max: 1000, step: 1, value: 0 })),
@@ -186,7 +188,7 @@
         details('key-edit', 'edit', U('自分で鍵を作る', 'Make your own key'),
           h('p', { class: 'small' }, U('5か所の刻みを1〜5で選びます。数字が大きいほど、その刻みは高くなります。数字を変えると、鍵は錠前の外に戻ります。', 'Choose each of the five cuts from 1 to 5. A larger number makes that cut higher. Changing a number moves the key back outside the lock.')),
           h('div', { class: 'edit-grid' }, [0, 1, 2, 3, 4].map(i => h('label', null, U((i + 1) + '番', 'Cut ' + (i + 1)), h('input', { id: 'cut-' + i, type: 'number', min: 1, max: 5, step: 1, inputmode: 'numeric', value: state.cuts[i] })))),
-          h('p', { class: 'small' }, U('選んだ刻みで開く扉は、図の下の行と、建物の図（黄）と、「鍵と扉」の地図にも出ます。', 'The doors the chosen key opens are shown in the line below the diagram, in the building picture (yellow), and on the map in “Keys and doors.”'))),
+          h('p', { class: 'small' }, U('作った鍵で開く扉は、建物の図（開いた扉）と、その下の結果の行と、「鍵と扉」の地図にも出ます。', 'The doors your key opens are shown in the building picture (open doors), in the result line below it, and on the map in “Keys and doors.”'))),
         h('p', { class: 'small' }, U('図の中の番号の丸を押すと、そのピンを正面（鍵を入れる側）から見た図に替わります。マスターピンが内筒と一緒に回るか、外筒の側に残るかが見えます。', 'Select a numbered circle in the diagram to see that pin from the front (the side where the key goes in). You can see whether the master pin turns with the plug or stays in the housing.'))));
   }
 
@@ -292,8 +294,12 @@
     });
     document.querySelectorAll('details[data-open-key]').forEach(d => d.addEventListener('toggle', () => { state.open[d.dataset.openKey] = d.open; }));
     // Key tab.
-    C.LOCKS.forEach(lock => $('lock-' + lock).addEventListener('click', () => { if (busy()) return; state.lock = lock; state.otherIndex = 0; keyOut(); render(); }));
-    ['room', 'floor', 'gmk', 'other'].forEach(which => $('key-' + which).addEventListener('click', () => {
+    // Step 2: a door in the building picture (mouse, touch, Enter, or Space).
+    const pickDoor = e => { const g = e.target.closest('[data-door]'); if (g) chooseLock(g.getAttribute('data-door')); };
+    $('building').addEventListener('click', pickDoor);
+    $('building').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pickDoor(e); } });
+    // Step 1: a key card. The key goes into the lock that is shown.
+    ['gmk', 'floor', 'room', 'other'].forEach(which => $('key-' + which).addEventListener('click', () => {
       if (busy()) return;
       const ch = choices(state.lock);
       let id;
@@ -302,7 +308,7 @@
         id = otherKey();
       } else id = ch[which];
       setCuts(C.keyById(id).cuts);
-      render();
+      start('in');
     }));
     $('key-action').addEventListener('click', () => {
       if (state.phase === 'in' || state.phase === 'out') { stop(); render(); return; }
@@ -396,6 +402,16 @@
     state.cuts = C.validateCuts(cuts);
     state.insertion = 0; state.angle = 0; state.view = 'side';
   }
+  // Show another lock with the same key. If that key is now "someone else's
+  // key" for this lock, the fourth card shows it, so one card stays pressed.
+  function chooseLock(lock) {
+    if (busy()) return;
+    state.lock = lock;
+    const cur = C.keyOfCuts(state.cuts), others = choices(lock).others;
+    state.otherIndex = cur && others.includes(cur.id) ? others.indexOf(cur.id) : 0;
+    keyOut();
+    start('in');
+  }
   function keyOut() { stop(); state.insertion = 0; state.angle = 0; state.view = 'side'; }
   const busy = () => state.angle > 0 || state.phase === 'turn' || state.phase === 'back';
   const sample = () => C.sample(state.lock, state.cuts, state.insertion);
@@ -478,10 +494,6 @@
     if (state.tab === 'count') renderCount();
   }
 
-  function doorChips(cuts, cls) {
-    const doors = C.doorsOpenedBy(cuts);
-    return { doors, closed: C.LOCKS.filter(l => !doors.includes(l)), chips: doors.map(l => h('span', { class: cls || 'door-chip' }, lockName(l))) };
-  }
 
   function renderKey() {
     const m = sample();
@@ -489,20 +501,29 @@
     const ch = choices(state.lock);
     const current = C.keyOfCuts(state.cuts);
     const opened = C.doorsOpenedBy(state.cuts);
-    C.LOCKS.forEach(lock => {
-      const b = $('lock-' + lock);
-      b.setAttribute('aria-pressed', String(lock === state.lock));
-      b.dataset.opens = String(opened.includes(lock));
-      b.setAttribute('aria-label', lockName(lock) + (opened.includes(lock) ? U('（いまの刻みで開く）', ' (the current key opens it)') : ''));
-      b.setAttribute('aria-disabled', String(busy()));
-    });
-    const ids = { room: ch.room, floor: ch.floor, gmk: 'gmk', other: otherKey() };
+    // Step 1: the four key cards. The room and floor cards follow the lock shown.
+    const owner = k => k.kind === 'gmk' ? U('支配人', 'Manager') : k.kind === 'mk' ? U('清掃係', 'Cleaner') : U('客', 'Guest');
+    const ownerOf = k => k.kind === 'mk' ? U(k.floor + '階の清掃係', 'Floor ' + k.floor + ' cleaner') : U(k.room + 'の客', 'Room ' + k.room + ' guest');
+    const ids = { gmk: 'gmk', floor: ch.floor, room: ch.room, other: otherKey() };
     Object.entries(ids).forEach(([which, id]) => {
       const k = C.keyById(id);
       $('key-' + which).setAttribute('aria-pressed', String(Boolean(current) && current.id === id));
       $('key-' + which).setAttribute('aria-disabled', String(busy()));
-      setText('key-cuts-' + which, which === 'other' ? (k.kind === 'mk' ? U(k.floor + '階：', 'F' + k.floor + ': ') : k.room + U('：', ': ')) + C.cutsText(k.cuts) : C.cutsText(k.cuts));
+      setText('key-name-' + which, which === 'other' ? U('ほかの人の鍵', 'Someone else’s key') : cap(keyName(id)));
+      setText('key-sub-' + which, (which === 'other' ? ownerOf(k) : owner(k)) + U('・', ' · ') + C.cutsText(k.cuts));
     });
+    // Step 2: the building. Redrawn only when what it shows changes, so a
+    // door keeps keyboard focus while the key moves.
+    const sig = [state.lang, state.lock, C.cutsText(state.cuts), busy()].join('|');
+    if (buildingSig !== sig) { buildingSig = sig; D.renderBuilding($('building'), { lang: state.lang, lock: state.lock, opened }); $('building').setAttribute('aria-labelledby', 'door-pick-label'); }
+    $('building').querySelectorAll('[data-door]').forEach(g => g.setAttribute('aria-disabled', String(busy())));
+    // The result of steps 1 and 2 in one line.
+    const kname = current ? keyName(current.id) : U('配っていない刻み（' + C.cutsText(state.cuts) + '）の鍵', 'a key nobody was given (' + C.cutsText(state.cuts) + ')');
+    const where = state.lock === C.ENTRANCE ? U('入口の錠前', 'the entrance lock') : U(state.lock + 'の錠前', 'the lock of room ' + state.lock);
+    fill('key-result', h('span', { class: 'pick-num pick-num-result', 'aria-hidden': 'true' }, '3'),
+      h('span', null, U(where + 'に' + kname + 'を差しました。', 'You put ' + (current ? 'the ' : '') + kname + ' in ' + where + '. '),
+        h('b', null, opened.length ? U('この鍵で開く扉は' + opened.length + '枚', 'This key opens ' + opened.length + (opened.length === 1 ? ' door' : ' doors')) : U('この鍵で開く扉はありません', 'This key opens no door')),
+        opened.length ? U('（建物の図で開いている扉）です。', ' (the open doors in the picture).') : U('（建物の図の扉は全部閉じています）。', ' (every door in the picture is closed).')));
     // Diagrams.
     const stage = $('stage');
     stage.dataset.view = state.view;
@@ -511,10 +532,6 @@
     const ds = { lang: state.lang, lock: state.lock, cuts: state.cuts, insertion: state.insertion, angle: state.angle, selected: state.selected, crop: !wide.matches, tall: small.matches, showBlockers: state.insertion === 1 && !moving && !m.allAligned, keyInteractive: !busy(), tight: tightFront.matches && !wide.matches };
     D.renderSide($('side'), ds);
     D.renderFront($('front'), ds);
-    // The doors the current key opens (S6).
-    const oc = doorChips(state.cuts);
-    fill('opens-line', h('b', null, U('この刻み（' + C.cutsText(state.cuts) + '）で開く扉：' + oc.doors.length + '枚', 'Doors this key (' + C.cutsText(state.cuts) + ') opens: ' + oc.doors.length)), oc.chips,
-      oc.closed.length ? h('span', { class: 'closed' }, oc.closed.length === C.LOCKS.length ? U('どの扉も開かない', 'It opens no door') : U(listJa(oc.closed.map(lockName)) + 'は開かない', listEn(oc.closed.map(lockName)) + ' stay closed')) : null);
     // Status.
     const label = (current ? cap(keyRole(current.id)) : U('配っていない刻み', 'A key never handed out'));
     setText('key-tag', C.cutsText(state.cuts));

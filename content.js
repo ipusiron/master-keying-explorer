@@ -20,7 +20,7 @@
         '意図しない鍵：だれにも配っていないのに、ある扉を開けてしまう刻みの鍵。'
       ] },
       { title: 'タブの使い方', items: [
-        '鍵で開ける：最初は、101の錠前に全館の鍵を差した所から始まります。鍵のボタンを全館の鍵・階の鍵・部屋の鍵・ほかの人の鍵の順に替えて、「鍵を入れる」を押します。最後に建物の図で入口を選んでください。図の番号の丸を押すと、そのピンを正面から見た図になります。',
+        '鍵で開ける：最初は、101の錠前に全館の鍵を差した所から始まります。1で差す鍵をカードで選び、2で中を見る扉を建物の図で押すと、鍵がその錠前に入ります。鍵は全館の鍵・階の鍵・部屋の鍵・ほかの人の鍵の順に試し、最後に入口の扉を押してください。扉はTabキーで選び、EnterキーかSpaceキーで押せます。図の番号の丸を押すと、そのピンを正面から見た図になります。',
         '鍵と扉：手順1から順に押します。手順2では、組み直す錠前の数を先に答えてから答えを見ます。',
         '鍵違いを数える：大きな数字を左から順に押すと、作れる部屋の鍵の数が減る理由が出ます。'
       ] },
@@ -44,7 +44,7 @@
         'Unintended key: a key nobody was given that still opens some door.'
       ] },
       { title: 'How to use the tabs', items: [
-        '“Open with a key”: it starts with the building key in the lock of room 101. Change the key in the order of the buttons (building key, floor key, room key, someone else’s key) and press “Insert key.” Last, choose the entrance in the building picture. Select a numbered circle to see that pin from the front.',
+        '“Open with a key”: it starts with the building key in the lock of room 101. Choose a key card in step 1, then press a door in the building picture in step 2, and the key goes into that lock. Try the keys in order (building key, floor key, room key, someone else’s key), and press the entrance door last. You can reach a door with the Tab key and press it with Enter or Space. Select a numbered circle to see that pin from the front.',
         '“Keys and doors”: press the steps in order from step 1. In step 2, answer how many locks to rekey before you see the answer.',
         '“Count the keys”: press the large numbers from left to right to see why fewer room keys can be made.'
       ] },
