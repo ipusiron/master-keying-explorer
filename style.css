@@ -326,7 +326,7 @@ button[aria-pressed=true],button[aria-selected=true],button[role=radio][aria-che
 @media(forced-colors:active){.step-result[data-mark=wrong],.quiz-wrong{border-left-style:dashed}}
 #cuts101{max-width:600px}
 .lift-bar{display:flex;max-width:600px}.lift-line{--ll:5;margin:0;max-width:600px;min-height:calc(var(--ll)*1.45em);font-size:.8125rem;line-height:1.45;font-weight:700;color:var(--text)}@media(min-width:390px){.lift-line{--ll:4}}@media(min-width:600px){.lift-line{--ll:3}}
-.lift-target{fill:transparent;cursor:grab;touch-action:none}.lift-target[data-dragging=true]{cursor:grabbing}.lift-target:focus{outline:none}.lift-target:focus-visible{stroke:var(--focus);stroke-width:4}
+.lift-target{fill:transparent;cursor:grab;touch-action:none}.lift-target[data-dragging=true]{cursor:grabbing}.lift-target:focus{outline:none}.lift-ring{fill:none;stroke:none;pointer-events:none}.lift-target:focus-visible+.lift-ring{stroke:var(--focus);stroke-width:3}
 @media(max-width:359px){.step{padding:.75rem .5rem}}
 .view-switch{display:flex;flex-wrap:wrap;gap:.4rem}.view-button{flex:1 1 7rem;min-height:44px;font-weight:700;border-color:var(--accent);color:var(--accent)}.view-button[aria-pressed=true]{background:var(--accent);color:var(--on-accent)}
 .view4-stack{display:grid;min-width:0}.view4-stack>.view4-panel{grid-area:1/1;display:grid;gap:.5rem;align-content:start;min-width:0}.view4-panel[data-off=true]{visibility:hidden}
@@ -341,3 +341,6 @@ button[aria-pressed=true],button[aria-selected=true],button[role=radio][aria-che
 @media(max-width:599px){.pins-frame,.lock-count .pins-frame{max-width:380px}}
 .map-example{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem;margin:0;font-size:.875rem}.ex-part{padding:.05rem .4rem;border:1px solid var(--border);border-radius:6px;background:var(--surface)}.ex-key{background:var(--soft)}
 .map-block-axes{margin:0;font-size:.75rem;color:var(--muted)}.map-step{min-height:44px;padding:0 .6rem;font-weight:700;white-space:nowrap;font-size:.8125rem}
+.pair-frame{max-width:340px}@media(min-width:600px){.pair-frame{max-width:400px}}.theory-card .card-figure.pair-frame{max-width:300px}
+@media(max-width:359px){.card{padding:.75rem .5rem}.lock-count{padding:.5rem .15rem}}
+@media(max-width:359px){main{padding-left:.4rem;padding-right:.4rem}.tabs{margin:0 -.4rem;padding:.2rem .4rem}}

@@ -84,13 +84,14 @@ test('Lifting by hand: which pictures, the slider for each pin, the keys, and th
   assert.match(app, /setPointerCapture/);
   assert.match(app, /addEventListener\('touchstart', e => \{ if \(e\.target\.closest && e\.target\.closest\('\[data-lift-pin\]'\)\) e\.preventDefault\(\); \}, \{ passive: false \}\)/);
   assert.match(css, /\.lift-target\{fill:transparent;cursor:grab;touch-action:none\}/);
-  assert.match(css, /\.lift-target:focus-visible\{stroke:var\(--focus\);stroke-width:4\}/);
+  assert.match(css, /\.lift-target:focus-visible\+\.lift-ring\{stroke:var\(--focus\);stroke-width:3\}/);
+  assert.match(app, /x: x - 16, y: 100, width: 32, height: 214, rx: 5, class: 'lift-ring'/);
   // Let go at a break and the pin stays; anywhere else the spring takes it down (at once with less motion).
   assert.match(app, /if \(!LIFT\[id\] \|\| set\.includes\(from\) \|\| from === C\.REST_LIFT\)/);
   assert.match(app, /if \(reduced\.matches\) \{ setLift\(id, i, C\.REST_LIFT, false\); return; \}/);
   // A target 72 units wide: at least 44px where the picture is narrowest (the closer view on small screens).
   assert.match(app, /width: 72, height: 240, class: 'lift-target'/);
-  assert.match(app, /view: '488 40 392 370'/);
+  assert.match(app, /view: '486 40 432 370'/);
   assert.match(app, /const narrowFig = matchMedia\('\(max-width: 599px\)'\)/);
 });
 
@@ -182,17 +183,15 @@ test('Round 17: resting pins, the two-pin pictures, all five lined up, and the t
   }
   // A key going in lifts the pins smoothly: the tip of the blade comes down to the resting height.
   assert.equal(C.profile(C.GMK).at(-1).y, C.REST_LIFT);
-  // The two-pin pictures: cut so that no third pin shows, names under the pins instead of numbers.
-  assert.match(app, /const PAIR_VIEW = '478 40 194 370';/);
-  const [vx, , vw] = '478 40 194 370'.split(' ').map(Number);
-  assert.ok(492 + C.POSITIONS[2] * 3 - 13 >= vx + vw, 'pin 3 is out of the window');
-  assert.ok(492 + C.POSITIONS[1] * 3 + 36 <= vx + vw, 'pin 2, its marks, and its place to take hold of are in');
+  // The two-pin pictures: a lock of two pins of its own, names under the pins instead of numbers.
+  assert.match(app, /const PAIR = \{ pinCount: 2, masterLengths: true \};/);
+  assert.doesNotMatch(app, /PAIR_VIEW/);
   assert.match(app, /lines: \[U\('101の', 'Lock 101'\), U\('1番', 'pin 1'\)\], name: U\('101の1番'/);
   assert.match(app, /lines: \[U\('その部屋の', 'Room lock'\), U\('1番', 'pin 1'\)\], name: U\('その部屋の1番'/);
-  assert.match(app, /lines: \[U\('差2', 'Gap 2'\), U\('（1と3）', '\(1 and 3\)'\)\]/);
-  assert.match(app, /lines: \[U\('差1', 'Gap 1'\), U\('（2と3）', '\(2 and 3\)'\)\]/);
+  assert.match(app, /lines: \[U\('差2', 'Gap 2'\), U\('（1と3）', '\(1 and 3\)'\), U\('長さ2', 'length 2'\)\]/);
+  assert.match(app, /lines: \[U\('差1', 'Gap 1'\), U\('（2と3）', '\(2 and 3\)'\), U\('長さ1', 'length 1'\)\]/);
   const svg = new Node('svg');
-  D.renderSide(svg, { lang: 'ja', lock: '101', sets: [[1, 3], [3], [1, 3], [1, 3], [3, 5]], cuts: C.GMK, insertion: 0, angle: 0, selected: 2, crop: true, static: true, splitMarks: true, view: '478 40 194 370', pinNames: [['101の', '1番'], ['その部屋の', '1番'], ['', ''], ['', ''], ['', '']] });
+  D.renderSide(svg, { lang: 'ja', lock: '101', sets: [[1, 3], [3], [1, 3], [1, 3], [3, 5]], cuts: C.GMK, insertion: 0, angle: 0, selected: 2, crop: true, static: true, splitMarks: true, pinCount: 2, pinNames: [['101の', '1番'], ['その部屋の', '1番'], ['', ''], ['', ''], ['', '']] });
   assert.ok(!svg.all().some(n => n.attrs['data-part'] === 'pin-number'));
   assert.deepEqual(svg.all().filter(n => n.attrs['data-part'] === 'pin-name').slice(0, 4).map(n => n.textContent), ['101の', '1番', 'その部屋の', '1番']);
   // All five lined up: one line with the key it matches and the door it opens.
@@ -243,4 +242,51 @@ test('Round 17: step 4 and the table of cells, step 2, and the quiz', () => {
     const longest = qs.filter(q => { const L = q.choices.map(c => c.replace(/\|/g, '').length); const m = Math.max(...L); return L[q.correct] === m && L.filter(x => x === m).length === 1; }).length;
     assert.ok(longest * 3 <= qs.length, lang + ': ' + longest + ' of ' + qs.length);
   }
+});
+
+test('Round 18: a lock of two pins is drawn whole, large enough, with its names clear', () => {
+  const draw = (o) => { const svg = new Node('svg'); D.renderSide(svg, Object.assign({ lang: 'ja', lock: '101', cuts: [3, 3, 1, 1, 5], insertion: 1, angle: 0, selected: 0, crop: true, static: true, splitMarks: true, markSelected: false, pinCount: 2, masterLengths: true, pinNames: [['a', 'b'], ['c', 'd']] }, o)); return svg; };
+  const box = n => [Number(n.attrs.x), Number(n.attrs.y), Number(n.attrs.x) + Number(n.attrs.width), Number(n.attrs.y) + Number(n.attrs.height)];
+  const hit = (p, q) => p[0] < q[2] && q[0] < p[2] && p[1] < q[3] && q[1] < p[3];
+  const textBox = (n, ascii) => { const s = Number(n.attrs['font-size']), x = Number(n.attrs.x), y = Number(n.attrs.y), w = [...n.textContent].length * s * (ascii ? 0.56 : 1); const x0 = n.attrs['text-anchor'] === 'end' ? x - w : x; return [x0, y - 1.1 * s, x0 + w, y + 0.45 * s]; };
+  const pairSets = [[[1, 3], [3]], [[1, 3], [2, 3]], [[1, 3], [1, 3]]].map(s => s.concat(C.lockCuts('101').slice(2)));
+  for (const lang of ['ja', 'en']) for (const sets of pairSets) for (const o of [{ insertion: 1 }, { insertion: 0 }, { lifts: [3, 3, -2, -2, -2] }, { lifts: [1, 2, -2, -2, -2] }, { lifts: [-2, 5, -2, -2, -2] }]) {
+    const svg = draw(Object.assign({ lang, sets }, o));
+    const [vx, vy, vw, vh] = svg.attrs.viewBox.split(' ').map(Number);
+    const view = [vx, vy, vx + vw, vy + vh];
+    // Only two pins, and the box of the lock closes inside the picture on both sides.
+    assert.equal(svg.all().filter(n => n.attrs['data-part'] === 'pins-chamber').length, 2);
+    for (const part of ['housing-side', 'plug-side']) { const b = box(svg.all().find(n => n.attrs['data-part'] === part)); assert.ok(b[0] >= view[0] && b[2] <= view[2] && b[1] >= view[1] && b[3] <= view[3], part); }
+    // The key stops at the far wall.
+    if (o.insertion === 1 && !o.lifts) assert.ok(svg.all().some(n => n.tag === 'clipPath'));
+    // Names of the breaks, the housing and the plug: inside the picture, off the shear line, the pins, the marks, and each other.
+    const sy = Number(svg.all().find(n => n.attrs['data-part'] === 'shear-line-guide').attrs.y1);
+    const names = svg.all().filter(n => ['split-name', 'housing-label', 'plug-label', 'pin-name'].includes(n.attrs['data-part']));
+    const boxes = names.map(n => textBox(n, lang === 'en'));
+    const chambers = svg.all().filter(n => n.attrs['data-part'] === 'pins-chamber').map(box);
+    const marks = svg.all().filter(n => n.attrs['data-part'] === 'split-mark').map(m => [Math.min(Number(m.attrs.x1), Number(m.attrs.x2)), Number(m.attrs.y1) - 1.25, Math.max(Number(m.attrs.x1), Number(m.attrs.x2)), Number(m.attrs.y1) + 1.25]);
+    boxes.forEach((b, i) => {
+      const what = lang + ' ' + JSON.stringify(sets[1]) + ' ' + JSON.stringify(o) + ' ' + names[i].textContent;
+      assert.ok(b[0] >= view[0] && b[2] <= view[2] && b[1] >= view[1] && b[3] <= view[3], what + ' outside');
+      if (names[i].attrs['data-part'] !== 'pin-name') assert.ok(!hit(b, [view[0], sy - 1, view[2], sy + 1]), what + ' on the shear line');
+      chambers.forEach(c => assert.ok(!hit(b, c), what + ' on a pin'));
+      marks.forEach(m => assert.ok(!hit(b, m), what + ' on a mark'));
+      boxes.forEach((q, j) => { if (j > i) assert.ok(!hit(b, q), what + ' / ' + names[j].textContent); });
+    });
+    // "Upper" and "lower" sit to the left of pin 1, not between the pins.
+    for (const n of svg.all().filter(n => n.attrs['data-part'] === 'split-name')) assert.ok(textBox(n, lang === 'en')[2] <= chambers[0][0], 'left of pin 1');
+    // The master pins show their lengths.
+    assert.deepEqual(svg.all().filter(n => n.attrs['data-part'] === 'master-length').map(n => Number(n.attrs['data-length'])), sets.slice(0, 2).filter(s => s.length > 1).map(s => s[1] - s[0]));
+  }
+  // Large enough: up to 340px on a narrow screen and 400px from 600px; the frame fits the picture.
+  assert.match(css, /\.pair-frame\{max-width:340px\}@media\(min-width:600px\)\{\.pair-frame\{max-width:400px\}\}/);
+});
+
+test('A still picture drawn again without its key keeps no piece of the old key', () => {
+  const svg = new Node('svg');
+  const o = { lang: 'ja', lock: '101', cuts: [3, 3, 1, 1, 5], insertion: 1, angle: 0, selected: 0, crop: true, static: true, splitMarks: true, markSelected: false, pinCount: 2 };
+  D.renderSide(svg, o);
+  assert.ok(svg.all().some(n => n.attrs['data-part'] === 'key-shape'));
+  D.renderSide(svg, Object.assign({}, o, { lifts: [-2, 3, -2, -2, -2] }));
+  assert.ok(!svg.all().some(n => n.attrs['data-part'] === 'key-shape'));
 });

@@ -157,9 +157,9 @@
     $('speed').value = state.speed;
     buildingSig = '';
     ['gmk', 'floor', 'room', 'other'].forEach(w => D.renderKeyIcon($('key-icon-' + w)));
-    pinPicture('three-figure', { sets: [[1, 3], [3]].concat(C.lockCuts('101').slice(2)), cuts: [3, 3, 1, 1, 5], insertion: 1, view: PAIR_VIEW });
+    pinPicture('three-figure', { sets: [[1, 3], [3]].concat(C.lockCuts('101').slice(2)), cuts: [3, 3, 1, 1, 5], insertion: 1, ...PAIR });
     $('three-figure').setAttribute('aria-label', U('鍵山の高さが3の鍵は、切れ目が2つある101の錠前の1番でも、切れ目が1つのその部屋の錠前の1番でも、シアラインにそろう', 'A key with cut 3 lines up pin 1 both in lock 101, which has breaks for 1 and 3, and in that room’s lock'));
-    pinPicture('gap-figure', { sets: [[1, 3], [2, 3]].concat(C.lockCuts('101').slice(2)), cuts: [1, 2, 1, 1, 5], insertion: 1, view: PAIR_VIEW });
+    pinPicture('gap-figure', { sets: [[1, 3], [2, 3]].concat(C.lockCuts('101').slice(2)), cuts: [1, 2, 1, 1, 5], insertion: 1, ...PAIR });
     $('gap-figure').setAttribute('aria-label', U('マスターピンの長さは、2つの切れ目をそろえる鍵山の高さの差です。差が2なら長さ2、差が1なら長さ1の薄いピンになります。', 'A master pin is as long as the gap between its two cuts: a gap of 2 gives a pin 2 long, a gap of 1 a thin pin 1 long.'));
     bind();
     render();
@@ -484,7 +484,7 @@
     // cut 1 (left) and with cut 3 (right), cut out of the side view.
     const STACKS = {
       one: { lock: '101', cuts: C.GMK, insertion: 0, crop: false, view: '790 70 270 330' },
-      pair: { sets: [[1, 3], [1, 3]].concat(C.lockCuts('101').slice(2)), cuts: [1, 3, 1, 1, 5], insertion: 1, view: PAIR_VIEW }
+      pair: { sets: [[1, 3], [1, 3]].concat(C.lockCuts('101').slice(2)), cuts: [1, 3, 1, 1, 5], insertion: 1, ...PAIR }
     };
     T.cards(state.lang).forEach(c => {
       if (!c.figure) return;
@@ -500,16 +500,16 @@
   // ---------- Behavior ----------
   // A picture of pins drawn by the side view of "Open with a key": a still
   // picture with a short line at each break.
-  // Two pins, cut so that nothing of a third pin shows.
-  const PAIR_VIEW = '478 40 194 370';
+  // Two pins drawn as a lock of their own (the housing and plug close after them).
+  const PAIR = { pinCount: 2, masterLengths: true };
   function pinPicture(id, opts) {
     // Whole locks: on a wide screen the picture is larger, so its labels are drawn
     // smaller and keep about the size of the text. Cut-out pins keep their size.
-    const big = !opts.view && figWide.matches;
+    const big = !opts.view && !opts.pinCount && figWide.matches;
     LAST[id] = opts;
     // On the narrowest screens a whole lock that can be lifted is cut a little
     // closer, so each pin keeps 44px or more to take hold of.
-    const close = !opts.view && LIFTABLE[id] && narrowFig.matches ? { view: '488 40 392 370' } : {};
+    const close = !opts.view && !opts.pinCount && LIFTABLE[id] && narrowFig.matches ? { view: '486 40 432 370' } : {};
     const names = PIN_NAMES[id] ? { pinNames: PIN_NAMES[id]().map(p => p.lines) } : {};
     const lifts = LIFT[id] ? LIFT[id].lifts : null;
     D.renderSide($(id), Object.assign({ lang: state.lang, lock: '101', angle: 0, selected: 2, crop: true, static: true, splitMarks: true, markSelected: false, labelScale: big ? 0.55 : 1 }, opts, close, names, lifts ? { lifts, insertion: 0 } : {}));
@@ -531,7 +531,7 @@
   // The two-pin pictures name their pins under them, and the sentences use the same names.
   const PIN_NAMES = {
     'three-figure': () => [{ lines: [U('101の', 'Lock 101'), U('1番', 'pin 1')], name: U('101の1番', 'Lock 101, pin 1') }, { lines: [U('その部屋の', 'Room lock'), U('1番', 'pin 1')], name: U('その部屋の1番', 'The room lock, pin 1') }],
-    'gap-figure': () => [{ lines: [U('差2', 'Gap 2'), U('（1と3）', '(1 and 3)')], name: U('差2（1と3）のピン', 'The gap-2 pin (1 and 3)') }, { lines: [U('差1', 'Gap 1'), U('（2と3）', '(2 and 3)')], name: U('差1（2と3）のピン', 'The gap-1 pin (2 and 3)') }]
+    'gap-figure': () => [{ lines: [U('差2', 'Gap 2'), U('（1と3）', '(1 and 3)'), U('長さ2', 'length 2')], name: U('差2（1と3）のピン', 'The gap-2 pin (1 and 3)') }, { lines: [U('差1', 'Gap 1'), U('（2と3）', '(2 and 3)'), U('長さ1', 'length 1')], name: U('差1（2と3）のピン', 'The gap-1 pin (2 and 3)') }]
   };
   const pinLabel = (id, i) => PIN_NAMES[id] ? PIN_NAMES[id]()[i].name : U((i + 1) + '番', 'Pin ' + (i + 1));
   let lifting = null;
@@ -592,6 +592,10 @@
       for (const [k, v] of Object.entries(attrs)) r.setAttribute(k, String(v));
       if (lifting && lifting.id === id && lifting.i === i) r.setAttribute('data-dragging', 'true');
       svg.append(r);
+      // The ring shown on focus: as wide as the pin chamber, so it covers no other pin or name.
+      const ring = document.createElementNS(SVGNS, 'rect');
+      for (const [k, v] of Object.entries({ x: x - 16, y: 100, width: 32, height: 214, rx: 5, class: 'lift-ring', 'aria-hidden': 'true' })) ring.setAttribute(k, String(v));
+      svg.append(ring);
     }
   }
   function setLift(id, i, value, focus) {

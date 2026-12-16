@@ -123,7 +123,7 @@ test('the help follows the same order: the building key first, the entrance last
 test('part names in the diagrams stay off the shear line', () => {
   const d = read('diagrams.js');
   // Side view: the dotted line ends at x 918; the names start at x 930 and keep 30 apart.
-  assert.match(d, /line\(svg, -110, Y\(10\), 918, Y\(10\)/);
+  assert.match(d, /line\(svg, few \? x0 - 22 : -110, Y\(10\), few \? right \+ 6 : 918, Y\(10\)/);
   assert.match(d, /text\(svg, 930, at\[i\] \+ 7/);
   assert.match(d, /const GAP = 30;/);
   // Front view: the dotted line ends at cx + 104 = 354; the master pin name starts at 362,

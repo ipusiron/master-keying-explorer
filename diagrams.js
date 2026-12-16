@@ -154,10 +154,16 @@
   // splitMarks: a short line at each break (named upper and lower on pin 1).
   // sets: the cuts of each pin, for pins taken from different locks.
   // view: a window of its own (a viewBox string).
+  // pinCount: a lock of fewer pins (the first ones), drawn whole: the housing and
+  // the plug close after the last pin, the key is cut off at the far wall, the
+  // names of the housing and plug go outside on the right, and the names of the
+  // breaks of pin 1 go to its left.
+  // masterLengths: a bracket along each master pin, for its length.
   function renderSide(svg, state) {
     const core = root.MasterCore;
     const en = state.lang === 'en';
-    const previousKey = svg.querySelector('[data-part="key-shape"]');
+    // A still picture is drawn afresh each time, so no old key stays in it.
+    const previousKey = state.static ? null : svg.querySelector('[data-part="key-shape"]');
     const insertion = clamp(state.insertion, 0, 1);
     // lifts: pins lifted by hand (no key drawn).
     const lifted = Array.isArray(state.lifts);
@@ -170,6 +176,11 @@
     const x0 = 492, base = 300, sx = 3, sy = 8;
     const selected = Math.round(clamp(state.selected, 0, 4));
     const X = function (x) { return x0 + x * sx; };
+    const count = Math.max(1, Math.min(5, Math.round(Number(state.pinCount) || 5)));
+    const few = count < 5;
+    // Inside width of the lock: the whole blade for five pins; up to 24 past the last pin for fewer.
+    const LOCK_W = few ? (core.POSITIONS[count - 1] + 24) * sx : 140 * sx;
+    const right = x0 + LOCK_W;
     const Y = function (y) { return base - y * sy; };
     const background = reset(svg, 1000, 430,
       en ? 'Five pin stacks seen from the side' : '5本のピンを横から見た図',
@@ -177,23 +188,32 @@
     svg.setAttribute('role', 'group');
     const cropped = state.crop !== false;
     const tall = cropped && Boolean(state.tall);
-    svg.setAttribute('viewBox', state.view || (tall ? VIEW.tall : cropped ? VIEW.crop : VIEW.full));
+    svg.setAttribute('viewBox', state.view || (few ? (x0 - 22) + ' 40 ' + (LOCK_W + 22 + 104) + ' 380' : tall ? VIEW.tall : cropped ? VIEW.crop : VIEW.full));
     svg.setAttribute('data-window', cropped ? 'crop' : 'full');
     background.setAttribute('x', '-110');
     background.setAttribute('width', '1170');
     svg.setAttribute('data-key-scale-x', sx);
     svg.setAttribute('data-key-travel', core.TIP);
     svg.setAttribute('data-key-x', n(X(core.TIP * (insertion - 1))));
-    el(svg, 'rect', { x: X(0), y: 96, width: 140 * sx, height: 244, rx: 12, fill: C.housing, stroke: C.stroke, 'stroke-width': 2, 'data-part': 'housing-side' });
-    el(svg, 'rect', { x: X(0), y: Y(10), width: 140 * sx, height: 108, fill: C.plug, stroke: C.stroke, 'stroke-width': 1.4, 'data-part': 'plug-side' });
-    m.pins.forEach(function (pin, i) {
+    el(svg, 'rect', { x: X(0), y: 96, width: LOCK_W, height: 244, rx: 12, fill: C.housing, stroke: C.stroke, 'stroke-width': 2, 'data-part': 'housing-side' });
+    el(svg, 'rect', { x: X(0), y: Y(10), width: LOCK_W, height: 108, fill: C.plug, stroke: C.stroke, 'stroke-width': 1.4, 'data-part': 'plug-side' });
+    const pins = m.pins.slice(0, count);
+    pins.forEach(function (pin, i) {
       const x = X(pin.x);
       el(svg, 'rect', { x: x - 13, y: Y(core.CEILING) - 2, width: 26, height: 208, rx: 3, fill: C.chamber, stroke: '#9aaeb7', 'stroke-width': 1, 'data-part': 'pins-chamber' });
     });
-    el(svg, 'rect', { x: X(0), y: Y(5.5), width: 140 * sx - 8, height: 66, fill: C.chamber, 'data-part': 'keyway-side' });
-    line(svg, X(0), Y(-2.9), X(140), Y(-2.9), { 'data-part': 'keyway-floor' });
-    text(svg, 496, 86, en ? 'Housing' : '外筒', { 'font-size': LABEL * LS, fill: C.muted, 'pointer-events': 'none', 'data-part': 'housing-label' });
-    text(svg, 496, 248, en ? 'Plug' : '内筒', { 'font-size': LABEL * LS, 'pointer-events': 'none', 'data-part': 'plug-label' });
+    el(svg, 'rect', { x: X(0), y: Y(5.5), width: LOCK_W - 8, height: 66, fill: C.chamber, 'data-part': 'keyway-side' });
+    line(svg, X(0), Y(-2.9), right, Y(-2.9), { 'data-part': 'keyway-floor' });
+    if (few) {
+      // Outside on the right, each with a short leader to its part.
+      line(svg, right - 14, 150, right + 8, 150, { stroke: C.muted, 'stroke-width': 1.5, 'pointer-events': 'none' });
+      text(svg, right + 12, 158, en ? 'Housing' : '外筒', { 'font-size': LABEL * LS, fill: C.muted, 'pointer-events': 'none', 'data-part': 'housing-label' });
+      line(svg, right - 14, 300, right + 8, 300, { stroke: C.text, 'stroke-width': 1.5, 'pointer-events': 'none' });
+      text(svg, right + 12, 308, en ? 'Plug' : '内筒', { 'font-size': LABEL * LS, 'pointer-events': 'none', 'data-part': 'plug-label' });
+    } else {
+      text(svg, 496, 86, en ? 'Housing' : '外筒', { 'font-size': LABEL * LS, fill: C.muted, 'pointer-events': 'none', 'data-part': 'housing-label' });
+      text(svg, 496, 248, en ? 'Plug' : '内筒', { 'font-size': LABEL * LS, 'pointer-events': 'none', 'data-part': 'plug-label' });
+    }
     if (!cropped) text(svg, 366, 206, en ? 'Shear line' : 'シアライン', { 'font-size': LABEL, fill: C.shear, 'font-weight': en ? 400 : 700, 'pointer-events': 'none' });
     if (rotated) {
       (en ? ['Pins shown', 'before turning'] : ['回す前の', 'ピンの位置']).forEach(function (content, i) {
@@ -214,10 +234,17 @@
       'aria-label': en ? 'Key ' + state.cuts.join('') + '. Drag it, or use the left and right arrow keys.' : '鍵（' + state.cuts.join('') + '）。ドラッグか、左右の矢印キーで動かす',
       'aria-disabled': String(!interactive)
     };
+    if (few && !noKey) {
+      // The key is cut off at the far wall of the shorter lock.
+      const clipId = 'side-clip-' + (svg.id || 'x');
+      const clip = el(svg, 'clipPath', { id: clipId });
+      el(clip, 'rect', { x: -400, y: 0, width: right - 2 + 400, height: 430 });
+      keyGroup.setAttribute('clip-path', 'url(#' + clipId + ')');
+    }
     if (!still) Object.keys(slider).forEach(function (name) { keyGroup.setAttribute(name, String(slider[name])); });
     else keyGroup.setAttribute('aria-hidden', 'true');
 
-    m.pins.forEach(function (pin, i) {
+    pins.forEach(function (pin, i) {
       const x = X(pin.x);
       const group = el(svg, 'g', { 'data-pin': i + 1, 'pointer-events': 'none', 'data-aligned': String(pin.aligned) });
       const blocked = Boolean(state.showBlockers) && !pin.aligned;
@@ -228,6 +255,11 @@
       pin.parts.slice(1, -1).forEach(function (p) { masterPin(group, x, Y(p.bottom), Y(p.top), 9); });
       const kp = pin.parts[0];
       keyPin(group, x, Y(kp.top), Y(kp.bottom), 9);
+      // A bracket in the gap left of the pin, as long as its master pin.
+      if (state.masterLengths) pin.parts.slice(1, -1).forEach(function (p) {
+        const top = Y(p.top), bottom = Y(p.bottom);
+        el(group, 'path', { d: 'M' + (x - 9) + ' ' + n(top) + 'H' + (x - 12) + 'V' + n(bottom) + 'H' + (x - 9), fill: 'none', stroke: C.masterEdge, 'stroke-width': 2, 'data-part': 'master-length', 'data-length': n(p.top - p.bottom) });
+      });
       if (pin.aligned) line(group, x - 13, Y(10) + 1, x + 13, Y(10) + 1, { stroke: C.good, 'stroke-width': 4, 'data-part': 'aligned-break' });
       if (blocked) crossBadge(group, x + 23, Y(10), 10, 'blocking-mark');
       const note = pin.aligned ? (en ? ' (lined up)' : '（そろっている）') : blocked ? (en ? ' (stopping the plug)' : '（内筒を止めている）') : '';
@@ -240,19 +272,20 @@
       const ok = pin.aligned && insertion === 1;
       // pinNames: a name of two short lines under each pin, in place of its number.
       const named = Array.isArray(state.pinNames) && state.pinNames[i];
-      if (named) state.pinNames[i].forEach(function (words, k) { text(target, x, 362 + k * 20, words, { 'text-anchor': 'middle', 'font-size': en ? 14 : 15, 'font-weight': 700, 'data-part': 'pin-name' }); });
+      if (named) state.pinNames[i].forEach(function (words, k) { text(target, x, 358 + k * 24, words, { 'text-anchor': 'middle', 'font-size': en ? 14 : 15, 'font-weight': 700, 'data-part': 'pin-name' }); });
       if (!Array.isArray(state.pinNames)) el(target, 'circle', { cx: x, cy: 367, r: 17 * LS, fill: ok ? C.good : C.bg, stroke: blocked ? C.blocked : ok ? C.good : C.selected, 'stroke-width': blocked ? 3.5 : i === selected && !still ? 3 : 1.4, 'data-part': 'pin-number' });
       if (state.splitMarks) {
         // A short line at each split, right of the chamber. On pin 1 the
         // splits are named (upper and lower) when there are two of them.
         const splits = pin.parts.slice(0, -1).map(function (p) { return Y(p.top); });
-        splits.forEach(function (y, t) { line(svg, x + 13, y, x + 24, y, { stroke: C.text, 'stroke-width': 2.5, 'pointer-events': 'none', 'data-part': 'split-mark', 'data-pin': i + 1 }); });
+        const left = few && i === 0, mx0 = left ? x - 24 : x + 13, mx1 = left ? x - 13 : x + 24;
+        splits.forEach(function (y, t) { line(svg, mx0, y, mx1, y, { stroke: C.text, 'stroke-width': 2.5, 'pointer-events': 'none', 'data-part': 'split-mark', 'data-pin': i + 1 }); });
         if (i === 0 && splits.length === 2) {
           // Each name sits right of its mark and moves with it as the pin
           // moves. Where that would touch the shear line or the other name, it
           // steps aside, and a short leader joins it to its mark. The box of a
           // glyph reaches about 1.1 fs above its baseline and 0.45 fs below it.
-          const fs = 20 * LS, shear = Y(core.H), GAP = 4, NX = x + 31;
+          const fs = 20 * LS, shear = Y(core.H), GAP = 4, NX = left ? x - 28 : x + 31;
           const box = function (b) { return [b - 1.1 * fs, b + 0.45 * fs]; };
           const beside = function (y) { return y + 0.33 * fs; };
           const clear = function (b, other) {
@@ -276,9 +309,9 @@
           const pair = cost(a1, a2) <= cost(b1, b2) ? [a1, a2] : [b1, b2];
           const name = function (b, markY, words) {
             const mid = b - 0.33 * fs;
-            if (Math.abs(mid - markY) > 2) line(svg, x + 24, markY, NX - 2, mid, { stroke: C.text, 'stroke-width': 1.5, 'pointer-events': 'none', 'data-part': 'split-leader' });
+            if (Math.abs(mid - markY) > 2) line(svg, left ? x - 24 : x + 24, markY, left ? NX + 2 : NX - 2, mid, { stroke: C.text, 'stroke-width': 1.5, 'pointer-events': 'none', 'data-part': 'split-leader' });
             // A rim of the color behind the name lifts it off the picture.
-            text(svg, NX, b, words, { 'font-size': fs, 'font-weight': 700, 'pointer-events': 'none', 'data-part': 'split-name', 'data-mark-y': n(markY), stroke: b < shear ? C.housing : C.plug, 'stroke-width': 4, 'stroke-linejoin': 'round', 'paint-order': 'stroke' });
+            text(svg, NX, b, words, { 'font-size': fs, 'font-weight': 700, 'text-anchor': left ? 'end' : 'start', 'pointer-events': 'none', 'data-part': 'split-name', 'data-mark-y': n(markY), stroke: b < shear ? C.housing : C.plug, 'stroke-width': 4, 'stroke-linejoin': 'round', 'paint-order': 'stroke' });
           };
           name(pair[0], splits[1], en ? 'U' : '上');
           name(pair[1], splits[0], en ? 'L' : '下');
@@ -308,7 +341,7 @@
       el(svg, 'polyline', { points: [x5 + 10, n(item[1]), 916, n(item[1]), 925, n(at[i])].join(' ').replace(/(\S+) (\S+)/g, '$1,$2'), fill: 'none', stroke: item[2], 'stroke-width': 1.2, 'pointer-events': 'none' });
       text(svg, 930, at[i] + 7, item[0], { fill: item[2], 'font-size': 19, 'font-weight': 700, 'pointer-events': 'none', 'data-part': item[3] });
     });
-    line(svg, -110, Y(10), 918, Y(10), { stroke: C.shear, 'stroke-width': 2, 'stroke-dasharray': '7 5', opacity: .9, 'pointer-events': 'none', 'data-part': 'shear-line-guide' });
+    line(svg, few ? x0 - 22 : -110, Y(10), few ? right + 6 : 918, Y(10), { stroke: C.shear, 'stroke-width': 2, 'stroke-dasharray': '7 5', opacity: .9, 'pointer-events': 'none', 'data-part': 'shear-line-guide' });
     // The frame around the pin shown in the front view is drawn last, over the
     // key, and has no fill, so all of it shows and nothing under it is hidden.
     if (state.markSelected !== false) {
