@@ -38,6 +38,8 @@
     insertion: 1, angle: 0, phase: null, selected: 2, view: 'side', note: null,
     open: { legend: false, slow: false, edit: false, table: false, map: false, doorsLegend: false, countMore: false, countWords: false },
     step1: null, answer: null, example: -1, door: null, answer4: null,
+    // Questions: wrong choices so far, whether solved, and whether the first choice was right.
+    quiz: T.quiz('ja').map(() => ({ wrong: [], right: false, first: null })),
     // The count tab: which steps have been counted, and the places for the floor.
     counted: [false, false, false], countLocks: false, floors: null
   };
@@ -134,8 +136,7 @@
           h('button', { type: 'button', role: 'tab', id: 'tab-' + id, 'aria-controls': 'panel-' + id, 'aria-selected': String(state.tab === id), tabindex: state.tab === id ? 0 : -1, 'aria-label': plain(U(ja, en)) },
             h('span', { class: 'tab-long', 'aria-hidden': 'true' }, U(ja, en)), h('span', { class: 'tab-short', 'aria-hidden': 'true' }, U(sja, sen))))),
         keyPanel(), doorsPanel(), countPanel(),
-        h('section', { id: 'panel-learn', class: 'panel', role: 'tabpanel', 'aria-labelledby': 'tab-learn' }, h('div', { class: 'card' }, h('p', null, T.learnSoon(state.lang)))),
-        h('section', { id: 'panel-quiz', class: 'panel', role: 'tabpanel', 'aria-labelledby': 'tab-quiz' }, h('div', { class: 'card' }, h('p', null, T.quizSoon(state.lang))))),
+        learnPanel(), quizPanel()),
       h('footer', null, h('p', null, '© 2026 IPUSIRON'), h('div', { class: 'footer-links' },
         h('a', { href: 'https://hackinglab.online/', target: '_blank', rel: 'noopener noreferrer' }, U('ハッキング・ラボ・オンライン', 'Hacking Lab Online')),
         h('span', { class: 'footer-separator', 'aria-hidden': 'true' }),
@@ -303,6 +304,135 @@
             h('li', null, U('チェンジキー：1つの部屋だけを開ける鍵。このツールでは部屋の鍵と呼びます。', 'Change key: a key that opens one room only. This tool calls it the room key.'))))));
   }
 
+  // "Learn": the cards in their groups, then this model and the sources.
+  // A {NN} in a paragraph links to card NN.
+  function linked(text) {
+    const out = [];
+    text.split(/(\{\d\d\})/).forEach(part => {
+      const m = part.match(/^\{(\d\d)\}$/);
+      if (m) out.push(h('a', { href: '#theory-' + m[1], class: 'card-link', 'data-card': m[1] }, U('カード' + m[1], 'card ' + m[1])));
+      else if (part) out.push(part);
+    });
+    return out;
+  }
+  function cardTable(t) {
+    return h('div', { class: 'table-scroll' }, h('table', { class: 'card-table' }, t[0] ? h('caption', null, t[0]) : null,
+      h('thead', null, h('tr', null, t[1].map(c => h('th', { scope: 'col' }, c)))),
+      h('tbody', null, t[2].map(row => h('tr', null, row.map((c, k) => k ? h('td', null, c) : h('th', { scope: 'row' }, c)))))));
+  }
+  function learnPanel() {
+    const cards = T.cards(state.lang), total = T.questionCount;
+    let first = 0;
+    return h('section', { id: 'panel-learn', class: 'panel', role: 'tabpanel', 'aria-labelledby': 'tab-learn' },
+      h('p', { class: 'guide' }, U('図と短い文で、マスターキーの仕組みと弱点を説明します。読んだことは、', 'Short texts, tables, and pictures explain how master keying works and where it is weak. Check what you have read with the '),
+        h('a', { href: '#panel-quiz', class: 'quiz-jump', id: 'learn-to-quiz' }, U('「確認問題」の' + total + '問', total + ' questions in “Quiz”')), U('で確かめられます。', '.')),
+      T.groups(state.lang).map((g, gi) => {
+        const part = cards.slice(first, first + g.count); first += g.count;
+        return h('section', { class: 'theory-group', 'aria-labelledby': 'theory-group-' + (gi + 1) },
+          h('h2', { id: 'theory-group-' + (gi + 1) }, g.title), g.lead ? h('p', { class: 'small' }, g.lead) : null,
+          h('div', { class: 'cards-grid' }, part.map(c => h('article', { class: 'card theory-card', id: 'theory-' + c.number, tabindex: -1 },
+            h('h3', null, h('span', { class: 'kicker' }, c.number), ' ', c.title),
+            h('a', { class: 'quiz-back', id: 'theory-back-' + c.number, href: '#panel-quiz', hidden: true }),
+            c.figure ? h('div', { class: 'building-frame card-figure' }, svgEl('card-fig-' + c.number, 'building-svg')) : null,
+            c.paragraphs.map(p => h('p', null, linked(p))),
+            c.table ? cardTable(c.table) : null,
+            c.note ? h('p', { class: 'small' }, linked(c.note)) : null,
+            c.number === String(T.cardCount).padStart(2, '0') ? h('ul', { class: 'other-tools' }, T.others(state.lang).map(o => h('li', null, h('a', { href: o.url, target: '_blank', rel: 'noopener noreferrer' }, o.name), U('（' + o.kind + '）', ' (' + o.kind + ')')))) : null))));
+      }),
+      h('section', { class: 'card', 'aria-labelledby': 'sources-title' }, h('h2', { id: 'sources-title' }, U('この模型と参考資料', 'This model and sources')),
+        h('p', null, U('この模型は、5組のピンと刻み1〜5を持つ架空の錠前と、2階建ての架空のホテルです。数は模型の数で、実在の製品や建物のものではありません。', 'This model is a fictional lock with five pin stacks and cuts 1 to 5, in a fictional two-story hotel. Its numbers belong to the model, not to any real product or building.')),
+        h('p', { class: 'small' }, U('カードでは、この模型で数えたことと、資料に書かれていることを分けて書いています。部屋の鍵からマスターキーを割り出す手順は扱いません。', 'The cards keep apart what was counted in this model and what the sources say. They do not cover how to work out a master key from a room key.')),
+        h('ul', { class: 'reference-list' }, T.sources(state.lang).map(s => h('li', null, s.url ? h('a', { href: s.url, target: '_blank', rel: 'noopener noreferrer' }, s.title) : s.title)))));
+  }
+  // "Quiz": the questions in their groups, then the score.
+  function quizPanel() {
+    const qs = T.quiz(state.lang);
+    let first = 0;
+    return h('section', { id: 'panel-quiz', class: 'panel', role: 'tabpanel', 'aria-labelledby': 'tab-quiz' },
+      h('p', { class: 'guide', id: 'quiz-title', tabindex: -1 }, U('「座学」のカードの内容を、' + qs.length + '問で確かめます。3つの中から1つ選んでください。まちがえても、何度でも選び直せます。', 'These ' + qs.length + ' questions check what the cards in “Learn” explain. Choose one of the three answers. If you get one wrong, you can choose again as many times as you like.')),
+      T.quizGroups(state.lang).map((g, gi) => {
+        const start = first; first += g.count;
+        return h('section', { class: 'theory-group', 'aria-labelledby': 'quiz-group-' + (gi + 1) }, h('h2', { id: 'quiz-group-' + (gi + 1) }, g.title),
+          h('div', { class: 'card quiz' }, qs.slice(start, start + g.count).map((q, k) => {
+            const i = start + k;
+            return h('fieldset', { class: 'quiz-item', id: 'quiz-q-' + i, tabindex: -1, 'data-result': 'none' },
+              h('legend', null, U('問' + (i + 1) + '　', 'Q' + (i + 1) + '. '), q.question),
+              h('div', { class: 'quiz-options' }, q.choices.map((c, j) => h('button', { type: 'button', class: 'quiz-option', id: 'quiz-opt-' + i + '-' + j, 'aria-pressed': 'false', 'data-mark': 'none' },
+                h('span', { class: 'quiz-mark', id: 'quiz-mark-' + i + '-' + j, 'aria-hidden': 'true' }), h('span', { class: 'quiz-choice' }, c), h('span', { class: 'sr-only', id: 'quiz-note-' + i + '-' + j })))),
+              h('div', { class: 'quiz-result' },
+                h('p', { class: 'quiz-wait' }, U('答えを選ぶと、ここに結果が出ます。', 'The result appears here after you choose.')),
+                h('p', { class: 'quiz-right' }, h('b', null, U('正解です。', 'Correct. ')), q.reason),
+                h('p', { class: 'quiz-wrong' }, h('span', null, U('ちがいます。カード' + q.card + 'を読んで、もう一度選んでください。', 'Not quite. Read card ' + q.card + ', then choose again.')), ' ',
+                  h('a', { class: 'quiz-review', id: 'quiz-review-' + i, href: '#theory-' + q.card, 'data-card': q.card, 'data-question': i }, U('カード' + q.card + 'を読む', 'Read card ' + q.card)))),
+              h('p', { class: 'quiz-feedback sr-only', id: 'quiz-feedback-' + i, role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true' }));
+          })));
+      }),
+      h('div', { class: 'card quiz-end' }, h('p', { id: 'quiz-score', role: 'status' }), btn('quiz-reset', U('最初からやり直す', 'Start the questions over'))));
+  }
+  // Go to a card in "Learn"; from a question, leave a way back to it.
+  function showCard(number, fromQuestion) {
+    switchTab('learn');
+    document.querySelectorAll('.quiz-back').forEach(a => { a.hidden = true; });
+    if (fromQuestion !== undefined) {
+      const back = $('theory-back-' + number);
+      back.hidden = false; back.dataset.question = String(fromQuestion);
+      back.textContent = U('問' + (fromQuestion + 1) + 'へ戻る', 'Back to Q' + (fromQuestion + 1));
+    }
+    const card = $('theory-' + number);
+    card.scrollIntoView({ block: 'start', behavior: reduced.matches ? 'auto' : 'smooth' });
+    card.focus({ preventScroll: true });
+  }
+  function answerQuiz(i, j) {
+    const q = T.quiz(state.lang)[i], s = state.quiz[i];
+    if (s.right) return;
+    if (s.first === null) s.first = j === q.correct;
+    if (j === q.correct) s.right = true; else if (!s.wrong.includes(j)) s.wrong.push(j);
+    renderQuiz(i, j);
+  }
+  function renderQuiz(only, chosen) {
+    const qs = T.quiz(state.lang);
+    qs.forEach((q, i) => {
+      if (only !== undefined && only !== i) return;
+      const s = state.quiz[i];
+      $('quiz-q-' + i).dataset.result = s.right ? 'right' : s.wrong.length ? 'wrong' : 'none';
+      q.choices.forEach((c, j) => {
+        const b = $('quiz-opt-' + i + '-' + j);
+        const mark = s.right && j === q.correct ? 'right' : s.wrong.includes(j) ? 'wrong' : 'none';
+        b.dataset.mark = mark;
+        b.setAttribute('aria-pressed', String(s.right && j === q.correct));
+        b.setAttribute('aria-disabled', String(s.right));
+        setText('quiz-mark-' + i + '-' + j, mark === 'right' ? '○' : mark === 'wrong' ? '×' : '');
+        setText('quiz-note-' + i + '-' + j, mark === 'right' ? U('（正解）', ' (correct)') : mark === 'wrong' ? U('（まちがい）', ' (wrong)') : '');
+      });
+      if (chosen !== undefined) setText('quiz-feedback-' + i, s.right ? U('正解です。', 'Correct.') : U('ちがいます。', 'Not quite.'));
+    });
+    const firstRight = state.quiz.filter(s => s.first === true).length, done = state.quiz.filter(s => s.right).length;
+    setText('quiz-score', U('正解した問題：' + done + '／' + qs.length + '問。1回目で正解：' + firstRight + '問。', 'Answered: ' + done + ' of ' + qs.length + '. Right the first time: ' + firstRight + '.'));
+  }
+  function bindLearnQuiz() {
+    $('panel-learn').addEventListener('click', e => {
+      const link = e.target.closest('[data-card]'), back = e.target.closest('.quiz-back');
+      if (back) { e.preventDefault(); const q = Number(back.dataset.question); switchTab('quiz'); const f = $('quiz-q-' + q); f.scrollIntoView({ block: 'center', behavior: reduced.matches ? 'auto' : 'smooth' }); f.focus({ preventScroll: true }); return; }
+      if (link) { e.preventDefault(); showCard(link.dataset.card); return; }
+      if (e.target.closest('#learn-to-quiz')) { e.preventDefault(); switchTab('quiz'); $('quiz-title').focus(); }
+    });
+    $('panel-quiz').addEventListener('click', e => {
+      const opt = e.target.closest('.quiz-option');
+      if (opt) { const [, i, j] = opt.id.match(/quiz-opt-(\d+)-(\d+)/); answerQuiz(Number(i), Number(j)); return; }
+      const review = e.target.closest('.quiz-review');
+      if (review) { e.preventDefault(); showCard(review.dataset.card, Number(review.dataset.question)); }
+    });
+    $('quiz-reset').addEventListener('click', () => { state.quiz = T.quiz('ja').map(() => ({ wrong: [], right: false, first: null })); document.querySelectorAll('.quiz-feedback').forEach(p => { p.textContent = ''; }); renderQuiz(); $('quiz-title').focus(); });
+    T.cards(state.lang).forEach(c => {
+      if (!c.figure) return;
+      const cuts = C.parseCuts(c.figure.split(':')[1]);
+      D.renderBuilding($('card-fig-' + c.number), { lang: state.lang, lock: null, opened: C.doorsOpenedBy(cuts), static: true });
+      $('card-fig-' + c.number).setAttribute('aria-label', c.figureLabel);
+      $('card-fig-' + c.number).removeAttribute('aria-labelledby');
+    });
+    renderQuiz();
+  }
+
   // ---------- Behavior ----------
   function bind() {
     $('language').addEventListener('click', () => { stop(); state.lang = state.lang === 'ja' ? 'en' : 'ja'; save('lang'); const f = document.activeElement && document.activeElement.id; shell(); if (f && $(f)) $(f).focus(); });
@@ -376,7 +506,7 @@
     [...ANSWERS4, 'skip'].forEach(v => $('answer4-' + v).addEventListener('click', () => { state.answer4 = v; render(); }));
     $('map-prev').addEventListener('click', () => stepMap(-1));
     $('map-next').addEventListener('click', () => stepMap(1));
-    buildTable(); buildMap();
+    buildTable(); buildMap(); bindLearnQuiz();
     // Count tab.
     [0, 1, 2].forEach(i => $('count-' + i).addEventListener('click', () => { state.counted[i] = true; render(); }));
     $('count-lock').addEventListener('click', () => { state.countLocks = true; render(); });
