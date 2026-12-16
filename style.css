@@ -293,7 +293,7 @@ button[aria-pressed=true],button[aria-selected=true],button[role=radio][aria-che
 @media(min-width:1050px){.cards-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(hover:hover){button.quiz-option[aria-disabled=true]:not([aria-pressed=true]):hover{background:var(--surface)}}
 @media(forced-colors:active){.quiz-option[data-mark=wrong]{border-style:dashed}}
-.key-card-note{font-size:.6875rem;color:var(--muted)}.key-next{font-weight:700;color:var(--text)}.stack-frame{max-width:420px;border:1px solid var(--border);border-radius:10px;background:#fff;overflow:hidden}.stack-svg{width:100%;height:auto}
+.key-card-note{font-size:.6875rem;color:var(--muted)}.key-next{font-weight:700;color:var(--text)}.stack-frame{max-width:340px;border:1px solid var(--border);border-radius:10px;background:#fff;overflow:hidden}.stack-svg{width:100%;height:auto}
 
 .notice{padding:.45rem .7rem;border-left:4px solid var(--warn);background:var(--warn-soft);font-weight:700;font-size:.875rem}
 .card-note{display:block;margin-top:.3rem;font-weight:700}
@@ -304,6 +304,6 @@ button[aria-pressed=true],button[aria-selected=true],button[role=radio][aria-che
 .map-row-label[data-hl=true],.map-col-label[data-hl=true]{background:var(--text);color:var(--surface);border-radius:3px;font-weight:700}
 
 .legend-line{font-size:.8125rem;gap:.2rem .8rem}
-.pins-frame{max-width:640px}.pins-frame .stack-svg{forced-color-adjust:none}.pins-tag{display:inline-block;padding:0 .4em;border-radius:4px;color:#fff;font-weight:700}.pins-tag-gmk{background:#075f76}.pins-tag-other{background:#8a5a12}.pins-title{font-weight:700;color:var(--text)}
-.split-frame{max-width:520px}.split-frame .stack-svg{forced-color-adjust:none}.lock-count .pins-frame{max-width:none}
+.pins-frame{max-width:290px}.pins-frame .stack-svg{forced-color-adjust:none}.pins-tag{display:inline-block;padding:0 .4em;border-radius:4px;color:#fff;font-weight:700}.pins-tag-gmk{background:#075f76}.pins-tag-other{background:#8a5a12}.pins-title{font-weight:700;color:var(--text)}
+.split-frame{max-width:360px}.split-frame .stack-svg{forced-color-adjust:none}.lock-count .pins-frame{max-width:290px}
 .answer-row>span{word-break:keep-all;overflow-wrap:anywhere}

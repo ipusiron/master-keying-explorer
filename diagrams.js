@@ -393,8 +393,8 @@
     text(svg, 310, 54, 'HOTEL', { 'font-size': 30, 'font-weight': 700, 'text-anchor': 'middle', fill: '#ffffff', 'letter-spacing': 2 });
     el(svg, 'rect', { x: 30, y: 64, width: 560, height: 368 + EXTRA, fill: B.wall, stroke: B.wallEdge, 'stroke-width': 2.5 });
     line(svg, 30, 250, 590, 250, { stroke: B.wallEdge, 'stroke-width': 2.5 });
-    text(svg, 582, 98, en ? 'F2' : '2階', { 'font-size': still ? 30 : 24, fill: B.muted, 'text-anchor': 'end' });
-    text(svg, 582, 284, en ? 'F1' : '1階', { 'font-size': still ? 30 : 24, fill: B.muted, 'text-anchor': 'end' });
+    if (!still) text(svg, 588, 98, en ? 'F2' : '2階', { 'font-size': 24, fill: B.muted, 'text-anchor': 'end' });
+    if (!still) text(svg, 588, 284, en ? 'F1' : '1階', { 'font-size': 24, fill: B.muted, 'text-anchor': 'end' });
     [[125, 2], [295, 2], [435, 2], [565, 2], [565, 1]].forEach(function (w) {
       const y = FLOOR_TOP[w[1]] + 74;
       el(svg, 'rect', { x: w[0] - 20, y: y, width: 40, height: 40, fill: B.window, stroke: B.windowEdge, 'stroke-width': 2 });
@@ -519,41 +519,48 @@
     const en = state.lang === 'en';
     const sets = core.lockCuts(state.lock);
     const cuts = state.cuts || null;
-    const COL = 128, S = 20, TOP = 18, FS = 32;
+    // One column per pin: the chamber, and to its right the round badges.
+    // Two breaks are 2 steps (2 × S) apart, so badges of radius R never touch.
+    const COL = 84, S = 17, TOP = 12, FS = 22, R = 16, X0 = 28;
+    const W = X0 + COL * 4 + 62;
     const Y = function (h) { return TOP + (24 - h) * S; };
-    const H = Y(-1) + 44;
-    reset(svg, COL * 5, H, '', '');
+    const H = Y(-1) + 34;
+    reset(svg, W, H, '', '');
     svg.removeAttribute('aria-labelledby');
     svg.setAttribute('data-lock', state.lock);
     // Housing above the shear line, plug below it.
-    el(svg, 'rect', { x: 0, y: Y(24) - 4, width: COL * 5, height: Y(core.H) - Y(24) + 4, fill: C.housing });
-    el(svg, 'rect', { x: 0, y: Y(core.H), width: COL * 5, height: Y(-0.5) - Y(core.H), fill: C.plug });
+    el(svg, 'rect', { x: 0, y: Y(24) - 4, width: W, height: Y(core.H) - Y(24) + 4, fill: C.housing });
+    el(svg, 'rect', { x: 0, y: Y(core.H), width: W, height: Y(-0.5) - Y(core.H), fill: C.plug });
     sets.forEach(function (set, i) {
-      const x = i * COL + 26;
+      const x = X0 + i * COL;
       const lift = cuts ? cuts[i] : 0;
       const s = core.stack(set, lift);
-      el(svg, 'rect', { x: x - 15, y: Y(24), width: 30, height: Y(-0.5) - Y(24), rx: 3, fill: C.chamber, stroke: '#9aaeb7', 'stroke-width': 1 });
-      if (cuts) el(svg, 'rect', { x: x - 15, y: Y(lift), width: 30, height: Y(-0.5) - Y(lift), fill: C.key, stroke: C.keyEdge, 'stroke-width': 1.5, opacity: .85, 'data-part': 'pins-key' });
+      el(svg, 'rect', { x: x - 15, y: Y(24), width: 30, height: Y(-0.5) - Y(24), rx: 3, fill: C.chamber, stroke: '#9aaeb7', 'stroke-width': 1, 'data-part': 'pins-chamber' });
+      if (cuts) {
+        // A piece of the key's blade: a cut with a flat bottom at the key's height.
+        const top = Y(lift);
+        el(svg, 'polygon', { points: [x - 15, top - 7, x - 5, top, x + 5, top, x + 15, top - 7, x + 15, Y(-0.5), x - 15, Y(-0.5)].map(n).join(' ').replace(/(\S+) (\S+)/g, '$1,$2'), fill: C.key, stroke: C.keyEdge, 'stroke-width': 1.5, 'data-part': 'pins-key' });
+      }
       const driver = s.parts[s.parts.length - 1];
       spring(svg, x, Y(24), Y(driver.top), 8);
       el(svg, 'rect', { x: x - 11, y: Y(driver.top), width: 22, height: core.TOP_LENGTH * S, rx: 2, fill: C.upper, stroke: C.upperEdge, 'stroke-width': 1.6 });
       s.parts.slice(1, -1).forEach(function (p) { masterPin(svg, x, Y(p.bottom), Y(p.top), 11); });
       keyPin(svg, x, Y(s.parts[0].top), Y(s.parts[0].bottom), 11);
-      // A tag at each break: break t lines up with cut set[m - t].
+      // A badge at each break: break t lines up with cut set[m - t].
       const m = set.length - 1;
       for (let t = 0; t <= m; t += 1) {
         const cut = set[m - t], y = Y(s.parts[t].top);
         const lined = cuts && s.alignedBreak === t;
         const color = cut === 3 ? TAG.gmk : TAG.other;
-        line(svg, x + 11, y, x + 22, y, { stroke: color, 'stroke-width': 2 });
+        line(svg, x + 11, y, x + 38 - R, y, { stroke: color, 'stroke-width': 2 });
         const g = el(svg, 'g', { 'data-part': 'break-tag', 'data-pin': i + 1, 'data-cut': cut, 'data-lined': String(Boolean(lined)) });
-        el(g, 'rect', { x: x + 20, y: y - 16, width: 90, height: 32, rx: 5, fill: color, stroke: lined ? C.good : 'none', 'stroke-width': lined ? 4 : 0 });
-        text(g, x + 65, y + 10, (en ? 'Cut ' : '刻み') + cut, { 'font-size': FS, 'font-weight': 700, 'text-anchor': 'middle', fill: '#ffffff' });
+        el(g, 'circle', { cx: x + 38, cy: y, r: R, fill: color, stroke: lined ? C.good : '#ffffff', 'stroke-width': lined ? 4 : 1.5 });
+        text(g, x + 38, y + 7, String(cut), { 'font-size': FS, 'font-weight': 700, 'text-anchor': 'middle', fill: '#ffffff' });
         if (lined) line(svg, x - 15, y, x + 15, y, { stroke: C.good, 'stroke-width': 4, 'data-part': 'pins-aligned' });
       }
-      text(svg, x + 30, H - 12, state.counts ? (en ? set.length + ' ways' : set.length + '通り') : (en ? 'Pin ' + (i + 1) : (i + 1) + '番'), { 'font-size': FS, 'font-weight': 700, 'text-anchor': 'middle', 'data-part': 'pins-count' });
+      text(svg, x + 10, H - 10, state.counts ? (en ? set.length + ' ways' : set.length + '通り') : (en ? 'Pin ' + (i + 1) : (i + 1) + '番'), { 'font-size': FS, 'font-weight': 700, 'text-anchor': 'middle', 'data-part': 'pins-count' });
     });
-    line(svg, 0, Y(core.H), COL * 5, Y(core.H), { stroke: C.shear, 'stroke-width': 2.5, 'stroke-dasharray': '8 5', 'data-part': 'pins-shear' });
+    line(svg, 0, Y(core.H), W, Y(core.H), { stroke: C.shear, 'stroke-width': 2.5, 'stroke-dasharray': '8 5', 'data-part': 'pins-shear' });
   }
   // How the five places of a room key are shared between the floor and the
   // room: the blade of the room 101 key with its cuts, a band for the floor

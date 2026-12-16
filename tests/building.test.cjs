@@ -255,3 +255,17 @@ test('Count tab pictures: the floor and room bands follow the split, the numbers
   assert.ok(C.opens([3, 1, 1, 1, 5], '101'));
   assert.ok(C.lockCuts('101').every(set => set.includes(3)));
 });
+test('Pin pictures: every badge stays inside the picture, and no badge touches another badge or a pin chamber', () => {
+  for (const lock of ['101', '201', 'entrance']) for (const cuts of [null, C.parseCuts('33115'), C.parseCuts('55511')]) {
+    const svg = new Node('svg');
+    D.renderLockPins(svg, { lang: 'en', lock, cuts, counts: true });
+    const [, , W, H] = svg.attrs.viewBox.split(' ').map(Number);
+    const badges = svg.all().filter(n => n.attrs['data-part'] === 'break-tag').map(g => { const c = g.childNodes[0].attrs; return [Number(c.cx), Number(c.cy), Number(c.r)]; });
+    const chambers = svg.all().filter(n => n.attrs['data-part'] === 'pins-chamber').map(r => [Number(r.attrs.x), Number(r.attrs.x) + Number(r.attrs.width)]);
+    badges.forEach(([x, y, r], i) => {
+      assert.ok(x - r >= 0 && x + r <= W && y - r >= 0 && y + r <= H, lock + ' badge ' + i + ' outside');
+      badges.forEach(([x2, y2, r2], j) => { if (j > i) assert.ok(Math.hypot(x - x2, y - y2) >= r + r2, lock + ' badges ' + i + '/' + j); });
+      chambers.forEach(([a, b]) => assert.ok(x + r <= a || x - r >= b, lock + ' badge ' + i + ' on a chamber'));
+    });
+  }
+});

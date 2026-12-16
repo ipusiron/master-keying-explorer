@@ -248,14 +248,14 @@
           h('p', null, U('101の錠前は、どのピンにも、そろう刻みが2つずつあります。', 'In the lock of room 101, every pin lines up with two different cuts.')),
           h('p', { id: 'cuts101-why', class: 'small' }),
           h('div', { class: 'stack-frame pins-frame' }, svgEl('pins101', 'stack-svg')),
-          h('p', { class: 'small pins-legend' }, h('span', { class: 'pins-tag pins-tag-gmk' }, U('青緑の札', 'Teal tags')), U('：支配人の鍵の刻み（3）　', ': the manager’s cut (3)  '), h('span', { class: 'pins-tag pins-tag-other' }, U('茶の札', 'Brown tags')), U('：客や清掃係の鍵の刻み。札の刻みの鍵を差すと、その切れ目がシアライン（紫の点線）に来ます。', ': the guests’ and cleaners’ cuts. A key with the cut on a tag brings that break to the shear line (purple dashes).')),
+          h('p', { class: 'small pins-legend' }, U('丸の数字は、その切れ目をシアライン（紫の点線）にそろえる刻みです。', 'The number in a circle is the cut that brings that break to the shear line (purple dashes). '), h('span', { class: 'pins-tag pins-tag-gmk' }, U('青緑', 'Teal')), U('：支配人の鍵の刻み（3）　', ': the manager’s cut (3)  '), h('span', { class: 'pins-tag pins-tag-other' }, U('茶', 'Brown')), U('：客や清掃係の鍵の刻み。', ': the guests’ and cleaners’ cuts. '), h('span', { id: 'pins-key-note' }, U('黄：差した鍵の刃（刻みの高さ）。', 'Yellow: the blade of the key in the lock (the height of its cut).'))),
           h('p', { id: 'step3-count' }),
           h('div', { class: 'step-buttons' }, btn('try-unintended', U('配っていない鍵の例を見る', 'Show a key nobody was given'))),
           h('div', { id: 'step3-out', class: 'step3-out' },
             h('p', { id: 'step3-result', class: 'step-result step-result-warn', role: 'status' }),
-            h('div', { class: 'step-result-row' }, building('step3-building'), h('div', { class: 'table-scroll' }, h('table', { id: 'step3-table', class: 'cuts-table' }))),
             h('p', { id: 'pins-second-title', class: 'small pins-title' }),
             h('div', { class: 'stack-frame pins-frame' }, svgEl('pins-second', 'stack-svg')),
+            h('div', { class: 'step-result-row' }, building('step3-building'), h('div', { class: 'table-scroll' }, h('table', { id: 'step3-table', class: 'cuts-table' }))),
             h('p', { id: 'step3-why', class: 'small' }),
             h('div', { class: 'step-buttons' }, btn('send-to-key', U('この鍵を「鍵で開ける」（タブの「鍵」）で差して、ピンを見る', 'Put this key in under “Open with a key” (the “Key” tab) and watch the pins'), 'link-button')))),
         step(4, U('1本で何枚も開く刻みは、|いくつある？', 'How many keys open several doors?'),
@@ -317,7 +317,7 @@
         step(5, U('1つの錠前が開く刻みの数', 'How many keys open one lock'),
           h('p', null, U('今度は、1つの錠前を開けてしまう刻みの数を数えます。手順3の32は「部屋の鍵として配れる刻みの種類」で、ここで出る部屋の錠前の32は「1つの錠前を開ける刻みの数」です。同じ32でも意味が違います。', 'Now count how many keys open one lock. The 32 of step 3 is how many kinds of room keys can be handed out; the 32 for a room lock here is how many keys open one lock. The same number means two different things.')),
           h('div', { class: 'step-buttons' }, btn('count-lock', U('錠前ごとに数える', 'Count for each lock'))),
-          h('p', { id: 'count-locks-note', class: 'small' }, U('ピンの切れ目の札は、その刻みの鍵でそろうことを表します。ここでの32は「1つの錠前を開ける刻みの数」で、手順3の32（配れる部屋の鍵の種類）とは別の数です。', 'A tag at a break gives the cut of a key that lines it up. This 32 is how many keys open one lock; it is not the 32 of step 3 (how many kinds of room keys can be handed out).')),
+          h('p', { id: 'count-locks-note', class: 'small' }, U('丸の数字は、その切れ目をシアラインにそろえる刻みです。ここでの32は「1つの錠前を開ける刻みの数」で、手順3の32（配れる部屋の鍵の種類）とは別の数です。', 'The number in a circle is the cut that lines that break up. This 32 is how many keys open one lock; it is not the 32 of step 3 (how many kinds of room keys can be handed out).')),
           h('div', { id: 'count-locks', class: 'lock-counts' },
             lockBox('count-room', U('部屋の錠前', 'A room lock'), U(room + '通り', String(room)), '2×2×2×2×2', U(given + '本の鍵（客・清掃係・支配人）で開けられる', given + ' keys (guest, cleaner, manager) can open it'), U('配っていない' + (room - given) + '通りでも開く', (room - given) + ' keys nobody was given also open it')),
             lockBox('count-entrance', U('入口の錠前', 'The entrance lock'), U(C.openingCount(C.ENTRANCE) + '通り', String(C.openingCount(C.ENTRANCE))), '3×3×3×3×3', U('9本どれでも通れる', 'All nine keys get in'), U('合わない鍵や、ピッキング（鍵を使わず、細い道具でピンをそろえて開けること）で開きやすい', 'Easier to open with a wrong key or by picking (opening a lock without its key, by lining up the pins with thin tools)')))),
@@ -881,6 +881,7 @@
     // The pins of 101, with the example key in them once an example is shown.
     const exampleCuts = state.example >= 0 ? C.parseCuts(C.unintendedKeys()[state.example]) : null;
     D.renderLockPins($('pins101'), { lang: state.lang, lock: '101', cuts: exampleCuts });
+    $('pins-key-note').hidden = !exampleCuts;
     $('pins101').setAttribute('aria-label', U('101の錠前の5組のピン。どのピンにも切れ目が2か所あり、そろう刻みは', 'The five pin stacks of the lock of 101. Each has two breaks; the cuts that line up are ') + C.lockCuts('101').map((s, i) => U((i + 1) + '番が' + s.join('か'), 'pin ' + (i + 1) + ': ' + s.join(' or '))).join(U('、', ', ')) + (exampleCuts ? U('。いまは' + C.cutsText(exampleCuts) + 'を差している', '. The key ' + C.cutsText(exampleCuts) + ' is in it') : '') + U('。', '.'));
     const n101 = C.openingCount('101'), given = C.keysOpening('101');
     // Which keys give the cut other than 3 at each pin of 101.
@@ -900,7 +901,7 @@
       const second = rooms.find(r => r !== '101') || null;
       $('pins-second-title').hidden = !second; $('pins-second').parentNode.hidden = !second;
       if (second) {
-        setText('pins-second-title', U('同じ鍵を' + second + 'の錠前に差したところ（上の図は101の錠前）', 'The same key in the lock of ' + second + ' (the picture above is the lock of 101)'));
+        setText('pins-second-title', U('同じ鍵を' + second + 'の錠前に差したところ（上の図は101の錠前）。この錠前でも5組ともそろうので、' + second + 'も開きます。', 'The same key in the lock of ' + second + ' (the picture above is the lock of 101). All five stacks line up here too, so ' + second + ' opens as well.'));
         D.renderLockPins($('pins-second'), { lang: state.lang, lock: second, cuts });
         $('pins-second').setAttribute('aria-label', U(second + 'の錠前に' + text + 'を差した図。5組ともそろう', 'The lock of ' + second + ' with ' + text + ': all five stacks line up'));
       }
