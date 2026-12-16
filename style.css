@@ -152,7 +152,7 @@ input[type=range]{width:100%;min-height:44px;margin:0;accent-color:var(--accent)
 .step-buttons{display:flex;flex-wrap:wrap;gap:.5rem}
 .step-buttons button{font-weight:700;border-color:var(--accent);color:var(--accent);word-break:keep-all;overflow-wrap:anywhere}
 .link-button{border-style:dashed}
-.table-scroll{position:relative;overflow-x:auto;max-width:100%;border:1px solid var(--border);border-radius:8px}
+.table-scroll{position:relative;overflow-x:auto;max-width:100%;border:0}
 .key-table{border-collapse:collapse;font-size:.8125rem;min-width:100%}
 .key-table th,.key-table td{border-bottom:1px solid var(--border);padding:.1rem .2rem;text-align:center;white-space:nowrap}
 .key-table thead th{background:var(--soft)}
@@ -263,7 +263,7 @@ button[aria-pressed=true],button[aria-selected=true],button[role=radio][aria-che
 .kicker{font-size:.875rem;letter-spacing:.08em;color:var(--muted)}
 .card-figure{max-width:360px}.theory-card .card-figure{border:0;border-radius:0;padding:0;background:transparent}
 .card-table{border-collapse:collapse;font-size:.8125rem;min-width:100%}
-.card-table-wrap{border:0;border-radius:0}.card-table caption{text-align:left;font-size:.75rem;font-weight:700;color:var(--muted);padding:0 0 .4rem;word-break:keep-all}
+.card-table caption{text-align:left;font-size:.75rem;font-weight:700;color:var(--muted);padding:0 0 .4rem;word-break:keep-all}
 .card-table th,.card-table td{border:1px solid var(--border);padding:.4rem .6rem;text-align:left;vertical-align:top;word-break:keep-all;overflow-wrap:normal}
 .card-table thead th{background:var(--soft)}
 .theory-card p a,.quiz-review,.guide a,.quiz-jump{display:inline-block;padding:.75rem .2rem;margin:-.75rem -.2rem;font-weight:700}

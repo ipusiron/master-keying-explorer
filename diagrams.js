@@ -189,8 +189,8 @@
     });
     el(svg, 'rect', { x: X(0), y: Y(5.5), width: 140 * sx - 8, height: 66, fill: C.chamber, 'data-part': 'keyway-side' });
     line(svg, X(0), Y(-2.9), X(140), Y(-2.9), { 'data-part': 'keyway-floor' });
-    text(svg, 496, 86, en ? 'Housing' : '外筒', { 'font-size': LABEL * LS, fill: C.muted, 'pointer-events': 'none' });
-    text(svg, 496, 248, en ? 'Plug' : '内筒', { 'font-size': LABEL * LS, 'pointer-events': 'none' });
+    text(svg, 496, 86, en ? 'Housing' : '外筒', { 'font-size': LABEL * LS, fill: C.muted, 'pointer-events': 'none', 'data-part': 'housing-label' });
+    text(svg, 496, 248, en ? 'Plug' : '内筒', { 'font-size': LABEL * LS, 'pointer-events': 'none', 'data-part': 'plug-label' });
     if (!cropped) text(svg, 366, 206, en ? 'Shear line' : 'シアライン', { 'font-size': LABEL, fill: C.shear, 'font-weight': en ? 400 : 700, 'pointer-events': 'none' });
     if (rotated) {
       (en ? ['Pins shown', 'before turning'] : ['回す前の', 'ピンの位置']).forEach(function (content, i) {
@@ -242,9 +242,33 @@
         const splits = pin.parts.slice(0, -1).map(function (p) { return Y(p.top); });
         splits.forEach(function (y, t) { line(svg, x + 13, y, x + 24, y, { stroke: C.text, 'stroke-width': 2.5, 'pointer-events': 'none', 'data-part': 'split-mark', 'data-pin': i + 1 }); });
         if (i === 0 && splits.length === 2) {
-          const fs = 20 * LS;
-          text(svg, x + 27, splits[1] - 3, en ? 'U' : '上', { 'font-size': fs, 'font-weight': 700, 'pointer-events': 'none', 'data-part': 'split-name' });
-          text(svg, x + 27, splits[0] + fs, en ? 'L' : '下', { 'font-size': fs, 'font-weight': 700, 'pointer-events': 'none', 'data-part': 'split-name' });
+          // Each name goes as near its mark as it can without touching the
+          // shear line or the other name. The box of a glyph reaches about
+          // 1.1 fs above its baseline and 0.45 fs below it.
+          const fs = 20 * LS, shear = Y(core.H), GAP = 4;
+          const box = function (b) { return [b - 1.1 * fs, b + 0.45 * fs]; };
+          const clear = function (b, other) {
+            const r = box(b);
+            if (r[1] > shear - 1 - GAP && r[0] < shear + 1 + GAP) return false;
+            if (r[0] < 44 || r[1] > 400) return false;
+            if (other !== null) { const o = box(other); if (r[1] > o[0] - GAP && r[0] < o[1] + GAP) return false; }
+            return true;
+          };
+          const place = function (want, other, keepAbove) {
+            for (let d = 0; d <= 120; d += 1) for (const b of [want - d, want + d]) {
+              if (keepAbove !== null && (keepAbove ? b > other - 1.55 * fs : b < other + 1.55 * fs)) continue;
+              if (clear(b, other)) return b;
+            }
+            return want;
+          };
+          const upperAt = place(splits[1] - 3, null, null);
+          const lowerAt = place(splits[0] + 3 + 1.1 * fs, upperAt, false);
+          // A rim of the color behind the name lifts it off the picture.
+          const name = function (b, words) {
+            text(svg, x + 27, b, words, { 'font-size': fs, 'font-weight': 700, 'pointer-events': 'none', 'data-part': 'split-name', stroke: b < shear ? C.housing : C.plug, 'stroke-width': 4, 'stroke-linejoin': 'round', 'paint-order': 'stroke' });
+          };
+          name(upperAt, en ? 'U' : '上');
+          name(lowerAt, en ? 'L' : '下');
         }
       }
       text(target, x, 367 + 8 * LS, String(i + 1), { 'text-anchor': 'middle', 'font-size': LABEL * LS, 'font-weight': 700, fill: ok ? '#ffffff' : blocked ? C.blocked : C.text });

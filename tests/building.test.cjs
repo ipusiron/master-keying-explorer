@@ -274,13 +274,42 @@ test('Pin pictures: a short line at every break and no number badges; "upper" an
     const [lower, upper] = marksOf(svg).filter(m => m.attrs['data-pin'] === '1').map(m => Number(m.attrs.y1));
     const [up, low] = namesOf(svg);
     assert.ok(upper < lower);
-    assert.ok(Number(up.attrs.y) <= upper && Number(low.attrs.y) - Number(low.attrs['font-size']) >= lower - 0.5);
+    assert.ok(Number(up.attrs.y) < Number(low.attrs.y) - Number(low.attrs['font-size']), 'upper stays above lower');
     const chambers = svg.all().filter(n => n.attrs['data-part'] === 'pins-chamber').map(r => Number(r.attrs.x)).sort((a, b) => a - b);
     assert.ok(Number(up.attrs.x) + Number(up.attrs['font-size']) <= chambers[1], 'clear of pin 2');
   }
   // No picture in the app asks for badges any more.
   const app = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');
   assert.doesNotMatch(app + fs.readFileSync(path.join(__dirname, '..', 'diagrams.js'), 'utf8'), /badges|break-tag|丸の数字/);
+});
+test('Pin pictures: the names "upper", "lower", "housing", and "plug" touch neither the shear line, the pins, nor the marks', () => {
+  // The box of a glyph reaches about 1.1 times its font size above the baseline and 0.45 below.
+  const textBox = (n, ascii) => { const s = Number(n.attrs['font-size']), x = Number(n.attrs.x), y = Number(n.attrs.y); return [x, y - 1.1 * s, x + [...n.textContent].length * s * (ascii ? 0.56 : 1), y + 0.45 * s]; };
+  const hit = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
+  const pairSets = [[[1, 3], [3]].concat(C.lockCuts('101').slice(2)), [[1, 3], [2, 3]].concat(C.lockCuts('101').slice(2))];
+  for (const lang of ['ja', 'en']) for (const labelScale of [1, 0.55]) {
+    const cases = [];
+    for (const lock of ['101', '102', '103', '201', '202', '203', 'entrance']) for (const [cuts, insertion] of [[C.GMK, 0], [C.parseCuts('33115'), 1], [C.parseCuts('11115'), 1], [C.parseCuts('55511'), 1], [C.GMK, 1]]) cases.push({ lock, cuts, insertion });
+    for (const sets of pairSets) for (const [cuts, insertion] of [[[3, 3, 1, 1, 5], 1], [[1, 2, 1, 1, 5], 1], [C.GMK, 0]]) cases.push({ sets, cuts, insertion });
+    for (const c of cases) {
+      const svg = picture(Object.assign({ lang, labelScale }, c));
+      const shearLine = svg.all().find(n => n.attrs['data-part'] === 'shear-line-guide');
+      const sy = Number(shearLine.attrs.y1), shear = [-110, sy - 1, 918, sy + 1];
+      const names = [...namesOf(svg), ...svg.all().filter(n => ['housing-label', 'plug-label'].includes(n.attrs['data-part']))];
+      const boxes = names.map(n => textBox(n, lang === 'en'));
+      const marks = marksOf(svg).map(m => [Number(m.attrs.x1), Number(m.attrs.y1) - 1.25, Number(m.attrs.x2), Number(m.attrs.y1) + 1.25]);
+      const chambers = svg.all().filter(n => n.attrs['data-part'] === 'pins-chamber').map(r => [Number(r.attrs.x), Number(r.attrs.y), Number(r.attrs.x) + Number(r.attrs.width), Number(r.attrs.y) + Number(r.attrs.height)]);
+      const where = lang + ' ' + labelScale + ' ' + JSON.stringify(c.lock || c.sets[1]) + ' ' + c.cuts.join('') + ' ' + c.insertion;
+      boxes.forEach((b, i) => {
+        assert.ok(!hit(b, shear), where + ' ' + names[i].textContent + ' on the shear line');
+        marks.forEach(m => assert.ok(!hit(b, m), where + ' ' + names[i].textContent + ' on a mark'));
+        chambers.forEach(ch => assert.ok(!hit(b, ch), where + ' ' + names[i].textContent + ' on a pin'));
+        boxes.forEach((o, j) => { if (j > i) assert.ok(!hit(b, o), where + ' names ' + i + '/' + j); });
+      });
+      // The rim behind "upper" and "lower" is drawn under the letters.
+      for (const n of namesOf(svg)) assert.equal(n.attrs['paint-order'], 'stroke');
+    }
+  }
 });
 test('Step 3 of "Keys and doors" goes from the pins (the lock) to the keys, with a table of the cut heights from the core', () => {
   const app = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');
@@ -317,7 +346,10 @@ test('Learning cards: no outer frame around the pictures and tables; the caption
   const css = fs.readFileSync(path.join(__dirname, '..', 'style.css'), 'utf8');
   assert.match(app, /h\('div', \{ class: 'table-scroll card-table-wrap' \}, h\('table', \{ class: 'card-table' \}, t\[0\] \? h\('caption'/);
   assert.match(css, /\.theory-card \.card-figure\{border:0;border-radius:0;padding:0;background:transparent\}/);
-  assert.match(css, /\.card-table-wrap\{border:0;border-radius:0\}/);
+  // No table in the tool has an outer frame: only the rules of the table.
+  assert.match(css, /\.table-scroll\{[^}]*border:0\}/);
+  assert.doesNotMatch(css, /\.table-scroll\{[^}]*border:1px/);
+  assert.doesNotMatch(css, /\.(table-scroll|card-table-wrap|key-table|cuts-table|card-table)\{[^}]*border-radius:[1-9]/);
   assert.match(css, /\.card-table caption\{[^}]*font-size:\.75rem[^}]*padding:0 0 \.4rem/);
   // The rules of the table stay.
   assert.match(css, /\.card-table th,\.card-table td\{border:1px solid var\(--border\)[^}]*word-break:keep-all;overflow-wrap:normal\}/);
