@@ -241,10 +241,13 @@ const badgesOf = svg => svg.all().filter(n => n.attrs['data-part'] === 'break-ta
 
 test('Pin pictures use the side view of "Open with a key", with nothing to press', () => {
   const app = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');
-  assert.match(app, /function pinPicture\(id, opts\) \{\n    D\.renderSide\(/);
+  assert.match(app, /function pinPicture\(id, opts\) \{[^}]*?D\.renderSide\(/);
   for (const id of ['pins101', 'pins-second', 'three-figure', 'gap-figure']) assert.match(app, new RegExp("pinPicture\\('" + id + "'"));
   assert.match(app, /pinPicture\(id \+ '-fig'/);
   assert.doesNotMatch(app + fs.readFileSync(path.join(__dirname, '..', 'diagrams.js'), 'utf8'), /renderLockPins/);
+  // The learning cards draw their pins the same way.
+  assert.doesNotMatch(app, /D\.renderStacks/);
+  assert.match(app, /if \(kind === 'stacks'\) pinPicture\(/);
   const svg = picture({});
   assert.ok(svg.all().some(n => n.attrs['data-part'] === 'housing-side') && svg.all().some(n => n.attrs['data-part'] === 'plug-side'));
   assert.ok(svg.all().some(n => n.attrs['data-part'] === 'key-blade'));
@@ -272,8 +275,8 @@ test('Pin pictures: the badges at the breaks are the cuts of each lock in the co
 
 test('Pin pictures: every badge stays inside the window, and no badge touches another badge or a pin chamber', () => {
   const [vx, vy, vw, vh] = '478 40 448 370'.split(' ').map(Number);
-  for (const lock of ['101', '201', 'entrance']) for (const [cuts, insertion] of [[C.GMK, 0], [C.parseCuts('33115'), 1], [C.parseCuts('55511'), 1]]) {
-    const svg = picture({ lock, cuts, insertion });
+  for (const badgeFont of [21, 11]) for (const lock of ['101', '201', 'entrance']) for (const [cuts, insertion] of [[C.GMK, 0], [C.parseCuts('33115'), 1], [C.parseCuts('55511'), 1]]) {
+    const svg = picture({ lock, cuts, insertion, badgeFont });
     assert.equal(svg.attrs.viewBox, '478 40 448 370');
     const bs = badgesOf(svg).map(g => { const c = g.childNodes[0].attrs; return [Number(c.cx), Number(c.cy), Number(c.r)]; });
     const chambers = svg.all().filter(n => n.attrs['data-part'] === 'pins-chamber').map(r => [Number(r.attrs.x), Number(r.attrs.x) + Number(r.attrs.width)]);

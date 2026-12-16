@@ -78,7 +78,7 @@
       ['刻みが低いか高いかで、|そろう切れ目が替わる', 'stacks:pair', [
         '刻みが低い（数字が小さい）鍵では、下ピンが低い所にとどまるので、下ピンとマスターピンを合わせた高さで、ちょうど上の切れ目（マスターピンと上ピンの間）がシアラインに来ます。',
         '刻みが高い鍵では、組が押し上げられ、下の切れ目（下ピンとマスターピンの間）がシアラインに来ます。1と3以外（2・4・5）では、どの切れ目もそろいません。'], '101の1番に刻み1と刻み3の鍵を差した図。刻み1では上の切れ目、刻み3では下の切れ目がシアラインにそろう',
-        ['この模型の101の錠前の1番', ['鍵の刻み', 'そろう切れ目'], [['1（客の鍵）', 'マスターピンと上ピンの間'], ['3（全館の鍵）', '下ピンとマスターピンの間'], ['2・4・5', 'そろわない']]], ''],
+        ['この模型の101の錠前の1番', ['鍵の刻み', 'そろう切れ目'], [['1（客の鍵）', 'マスターピンと上ピンの間'], ['3（全館の鍵）', '下ピンとマスターピンの間'], ['2・4・5', 'そろわない']]], '図の左は刻み1、右は刻み3の鍵を差した所です（どちらも101の1番と同じピン）。'],
       ['1つの錠前は|32通りの刻みで開く', '', [
         '5組のピンは、それぞれ別々にそろうかどうかが決まります。',
         'どの組も2通りでそろうので、2×2×2×2×2＝32通りの刻みで開きます。配ったのは、そのうち3本だけです。'], '',
@@ -187,7 +187,7 @@
       ['A low or a high cut lines up a different break', 'stacks:pair', [
         'With a low cut (a small number), the key pin stays low, so the key pin and the master pin together just reach the shear line: the upper break (between the master pin and the driver pin) lines up.',
         'With a high cut, the stack is pushed up, and the lower break (between the key pin and the master pin) comes to the shear line. With any cut but 1 and 3 (2, 4, or 5), no break lines up.'], 'Pin 1 of room 101 with cut 1 and with cut 3: the upper break lines up with cut 1, the lower break with cut 3',
-        ['Pin 1 of the lock of room 101 in this model', ['Cut of the key', 'Break that lines up'], [['1 (guest’s key)', 'Master pin and driver pin'], ['3 (building key)', 'Key pin and master pin'], ['2, 4, or 5', 'None']]], ''],
+        ['Pin 1 of the lock of room 101 in this model', ['Cut of the key', 'Break that lines up'], [['1 (guest’s key)', 'Master pin and driver pin'], ['3 (building key)', 'Key pin and master pin'], ['2, 4, or 5', 'None']]], 'In the picture, cut 1 is on the left and cut 3 on the right (both are pin 1 of 101).'],
       ['One lock opens with 32 keys', '', [
         'Each of the five pin stacks lines up or not on its own.',
         'Every stack lines up with two cuts, so 2×2×2×2×2 = 32 keys open the lock. Only 3 of them were handed out.'], '',

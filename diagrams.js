@@ -163,6 +163,8 @@
     const insertion = clamp(state.insertion, 0, 1);
     const m = state.sets ? core.sampleSets(state.sets, state.cuts, insertion) : core.sample(state.lock, state.cuts, insertion);
     const still = Boolean(state.static);
+    // Labels and numbers can be drawn smaller in a picture shown large.
+    const LS = Number(state.labelScale) || 1;
     const rotated = clamp(state.angle, 0, 35) > 0;
     const x0 = 492, base = 300, sx = 3, sy = 8;
     const selected = Math.round(clamp(state.selected, 0, 4));
@@ -189,8 +191,8 @@
     });
     el(svg, 'rect', { x: X(0), y: Y(5.5), width: 140 * sx - 8, height: 66, fill: C.chamber, 'data-part': 'keyway-side' });
     line(svg, X(0), Y(-2.9), X(140), Y(-2.9), { 'data-part': 'keyway-floor' });
-    text(svg, 496, 86, en ? 'Housing' : '外筒', { 'font-size': LABEL, fill: C.muted, 'pointer-events': 'none' });
-    text(svg, 496, 248, en ? 'Plug' : '内筒', { 'font-size': LABEL, 'pointer-events': 'none' });
+    text(svg, 496, 86, en ? 'Housing' : '外筒', { 'font-size': LABEL * LS, fill: C.muted, 'pointer-events': 'none' });
+    text(svg, 496, 248, en ? 'Plug' : '内筒', { 'font-size': LABEL * LS, 'pointer-events': 'none' });
     if (!cropped) text(svg, 366, 206, en ? 'Shear line' : 'シアライン', { 'font-size': LABEL, fill: C.shear, 'font-weight': en ? 400 : 700, 'pointer-events': 'none' });
     if (rotated) {
       (en ? ['Pins shown', 'before turning'] : ['回す前の', 'ピンの位置']).forEach(function (content, i) {
@@ -233,11 +235,11 @@
       });
       if (!still) el(target, 'rect', { x: x - 36, y: NUMBER_STRIP_TOP, width: 72, height: (tall ? 420 : 400) - NUMBER_STRIP_TOP, fill: 'transparent', 'pointer-events': 'all', 'aria-hidden': 'true' });
       const ok = pin.aligned && insertion === 1;
-      el(target, 'circle', { cx: x, cy: 367, r: 17, fill: ok ? C.good : C.bg, stroke: blocked ? C.blocked : ok ? C.good : C.selected, 'stroke-width': blocked ? 3.5 : i === selected && !still ? 3 : 1.4, 'data-part': 'pin-number' });
+      el(target, 'circle', { cx: x, cy: 367, r: 17 * LS, fill: ok ? C.good : C.bg, stroke: blocked ? C.blocked : ok ? C.good : C.selected, 'stroke-width': blocked ? 3.5 : i === selected && !still ? 3 : 1.4, 'data-part': 'pin-number' });
       if (state.badges) {
         // Badges to the right of the chamber, at least 2R apart, each with a
         // leader to its break. Break t lines up with cut cuts[m - t].
-        const R = 15, cx = x + 44, mm = pin.cuts.length - 1;
+        const BF = Number(state.badgeFont) || 21, R = Math.round(BF * 0.72), cx = x + 29 + R, mm = pin.cuts.length - 1;
         const items = pin.parts.slice(0, -1).map(function (p, t) { return { t: t, cut: pin.cuts[mm - t], y: Y(p.top) }; }).sort(function (a, b) { return a.y - b.y; });
         const ys = items.map(function (it) { return it.y; });
         for (let k = 1; k < ys.length; k += 1) if (ys[k] - ys[k - 1] < 2 * R + 2) ys[k] = ys[k - 1] + 2 * R + 2;
@@ -248,10 +250,10 @@
           line(svg, x + 13, it.y, cx - R, by, { stroke: color, 'stroke-width': 2, 'pointer-events': 'none' });
           const g = el(svg, 'g', { 'data-part': 'break-tag', 'data-pin': i + 1, 'data-cut': it.cut, 'data-lined': String(lined), 'pointer-events': 'none' });
           el(g, 'circle', { cx: cx, cy: n(by), r: R, fill: color, stroke: lined ? C.good : '#ffffff', 'stroke-width': lined ? 4 : 1.5 });
-          text(g, cx, by + 7.5, String(it.cut), { 'font-size': 21, 'font-weight': 700, 'text-anchor': 'middle', fill: '#ffffff' });
+          text(g, cx, by + BF * 0.36, String(it.cut), { 'font-size': BF, 'font-weight': 700, 'text-anchor': 'middle', fill: '#ffffff' });
         });
       }
-      text(target, x, 375, String(i + 1), { 'text-anchor': 'middle', 'font-size': LABEL, 'font-weight': 700, fill: ok ? '#ffffff' : blocked ? C.blocked : C.text });
+      text(target, x, 367 + 8 * LS, String(i + 1), { 'text-anchor': 'middle', 'font-size': LABEL * LS, 'font-weight': 700, fill: ok ? '#ffffff' : blocked ? C.blocked : C.text });
     });
     // The names of the three parts, led out to the right of pin 5 (shown in
     // the wide window only).

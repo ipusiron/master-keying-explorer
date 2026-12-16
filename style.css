@@ -310,3 +310,7 @@ button[aria-pressed=true],button[aria-selected=true],button[role=radio][aria-che
 
 .pair-frame{max-width:180px}
 @media(max-width:599px){.lock-count{padding:.5rem .35rem}}
+
+/* Pictures of whole locks: larger on a wide screen, one under the other in step 5. */
+@media(min-width:600px){.pins-frame,.lock-count .pins-frame{max-width:600px}.lock-counts{grid-template-columns:minmax(0,1fr)}}
+.card-figure.pair-frame{max-width:200px}

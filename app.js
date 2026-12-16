@@ -50,6 +50,8 @@
   let raf = 0, last = null, drag = null, buildingSig = '';
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const wide = matchMedia('(min-width: 1024px)');
+  // From this width the pictures of whole locks are drawn larger, with smaller badges.
+  const figWide = matchMedia('(min-width: 600px)');
   const small = matchMedia('(max-width: 359px)');
   const tightFront = matchMedia('(max-width: 389px)');
   const U = (ja, en) => state.lang === 'ja' ? ja : en;
@@ -359,7 +361,7 @@
           h('div', { class: 'cards-grid' }, part.map(c => h('article', { class: 'card theory-card', id: 'theory-' + c.number, tabindex: -1 },
             h('h3', null, h('span', { class: 'kicker' }, c.number), ' ', c.title),
             h('a', { class: 'quiz-back', id: 'theory-back-' + c.number, href: '#panel-quiz', hidden: true }),
-            c.figure ? h('div', { class: 'building-frame card-figure' }, svgEl('card-fig-' + c.number, 'building-svg')) : null,
+            c.figure ? h('div', { class: c.figure.startsWith('stacks') ? 'stack-frame pair-frame card-figure' : 'building-frame card-figure' }, svgEl('card-fig-' + c.number, c.figure.startsWith('stacks') ? 'stack-svg' : 'building-svg')) : null,
             c.paragraphs.map(p => h('p', null, linked(p))),
             c.table ? cardTable(c.table) : null,
             c.note ? h('p', { class: 'small' }, linked(c.note)) : null,
@@ -450,14 +452,16 @@
     $('quiz-reset').addEventListener('click', () => { state.quiz = T.quiz('ja').map(() => ({ wrong: [], right: false, first: null })); renderQuiz(); $('quiz-title').focus(); });
     // Card figures: the building with the doors a key opens, or pin stacks
     // drawn as in the side view (pin 1 of room 101: cuts 1 and 3).
+    // one: pin 5 of 101 with the names of its parts; pair: pin 1 of 101 with
+    // cut 1 (left) and with cut 3 (right), cut out of the side view.
     const STACKS = {
-      one: { parts: true, items: [{ cuts: [1, 3], lift: 1, title: U('101の1番', 'Pin 1 of 101') }] },
-      pair: { items: [{ cuts: [1, 3], lift: 1, title: U('刻み1：上の切れ目', 'Cut 1: upper break') }, { cuts: [1, 3], lift: 3, title: U('刻み3：下の切れ目', 'Cut 3: lower break') }] }
+      one: { lock: '101', cuts: C.GMK, insertion: 0, crop: false, badges: false, view: '790 70 270 330' },
+      pair: { sets: [[1, 3], [1, 3]].concat(C.lockCuts('101').slice(2)), cuts: [1, 3, 1, 1, 5], insertion: 1, view: PAIR_VIEW }
     };
     T.cards(state.lang).forEach(c => {
       if (!c.figure) return;
       const [kind, arg] = c.figure.split(':');
-      if (kind === 'stacks') D.renderStacks($('card-fig-' + c.number), Object.assign({ lang: state.lang }, STACKS[arg]));
+      if (kind === 'stacks') pinPicture('card-fig-' + c.number, STACKS[arg]);
       else D.renderBuilding($('card-fig-' + c.number), { lang: state.lang, lock: null, opened: C.doorsOpenedBy(C.parseCuts(arg)), static: true });
       $('card-fig-' + c.number).setAttribute('aria-label', c.figureLabel);
       $('card-fig-' + c.number).removeAttribute('aria-labelledby');
@@ -470,7 +474,10 @@
   // picture with a badge at each break (the cut that lines it up).
   const PAIR_VIEW = '478 40 224 370';
   function pinPicture(id, opts) {
-    D.renderSide($(id), Object.assign({ lang: state.lang, lock: '101', angle: 0, selected: 2, crop: true, static: true, badges: true, markSelected: false }, opts));
+    // Whole locks: on a wide screen the picture is larger, so its badges are drawn
+    // smaller and keep about the size of the text. Cut-out pins keep their size.
+    const badgeFont = opts.view ? 21 : figWide.matches ? 11 : 21;
+    D.renderSide($(id), Object.assign({ lang: state.lang, lock: '101', angle: 0, selected: 2, crop: true, static: true, badges: true, markSelected: false, badgeFont, labelScale: badgeFont === 11 ? 0.55 : 1 }, opts));
     $(id).setAttribute('role', 'img');
   }
   function bind() {
@@ -1003,6 +1010,6 @@
 
   addEventListener('keydown', e => { if (e.key === 'Escape' && drag) { drag = null; render(); } });
   document.addEventListener('visibilitychange', () => { if (document.hidden) { stop(); render(); } });
-  [wide, small, tightFront].forEach(q => q.addEventListener('change', () => { if (wide.matches && state.view === 'front' && state.angle === 0) state.view = 'side'; render(); }));
+  [wide, small, tightFront, figWide].forEach(q => q.addEventListener('change', () => { if (wide.matches && state.view === 'front' && state.angle === 0) state.view = 'side'; render(); }));
   shell();
 }());
