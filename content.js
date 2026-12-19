@@ -39,8 +39,8 @@
       { title: 'What this tool shows', items: [
         'How the manager’s one building key opens every door, and how one lock opens with three keys (the building key, a floor key, and a room key), shown by the moving pins.',
         'The shared entrance is built so that any of the nine keys handed out opens it. You can try this last, with the entrance lock.',
-        'Which doors one key opens, and how many room locks must be rekeyed and how many keys made again when one key is lost, as numbers you can check. The entrance opens with everyone’s key, so it is looked at apart.',
-        'In a table of every key, that some keys never handed out still open doors.'
+        'Which doors one key opens, and how many room locks must be rekeyed and how many keys made again when one key is lost, as numbers you can check. The entrance opens with everyone’s key, so it is considered separately.',
+        'That some keys never handed out still open doors, shown in a table of every key.'
       ] },
       { title: 'Words', items: [
         'Change key: a key that opens one room only. This tool calls it the room key (guest).',
@@ -54,9 +54,9 @@
       { title: 'How to use the tabs', items: [
         '“Open with a key” (the “Key” tab on a narrow screen): it starts with the building key in the lock of room 101. Choose a key card in step 1, then press a door in the building picture in step 2, and the key goes into that lock. Try the keys in order (building key, floor key, room key, someone else’s key), and press the entrance door last. You can reach a door with the Tab key and press it with Enter or Space. Select a numbered circle to see that pin from the front.',
         '“Keys and doors” (the “Doors” tab): press the steps in order from step 1. In step 2, first answer how many room locks to rekey when the key is lost; then see how many keys must be made again, and the guest’s, cleaner’s, and manager’s keys compared. After answering step 4, switch between “By number of doors” (bars and key tags) and “See the table.” Point at or press a cell of the table, and a bubble shows the doors that key opens.',
-        'Moving pins by hand: in the pin pictures of “Keys and doors” and “Count the keys,” pick up a pin and move it up or down (or use the arrow keys). It stops where a break reaches the shear line, so you can see that any of its breaks can line up. Think of a light turning force on the plug: let a pin go at the shear line, and the parts above it catch on the housing and stay while the parts below fall. Do it for all five pins, and the plug turns. Let it go anywhere else, and the spring takes it back down. The arrow keys move a pin and keep it there; Enter or Space lets it go; Home puts it back. “Put back” returns the picture.',
+        'Moving pins by hand: in the pin pictures of “Keys and doors” and “Count the keys,” pick up a pin and move it up or down (or use the arrow keys). It stops where a break reaches the shear line, so you can see that any of its breaks can line up. Think of a light turning force on the plug: let a pin go at the shear line, and the parts above it catch on the housing and stay while the parts below fall. Do it for all five pins, and the plug turns. Let it go anywhere else, and the spring takes it back down. The arrow keys move a pin and keep it there; Enter or Space lets it go; Home puts it back. “Put back” returns the picture to how it started.',
         '“Count the keys” (the “Count” tab): press the buttons of steps 1 to 5 in order to see why setting up master keys leaves fewer cuts for room keys, and what is good and bad about it.',
-        '“Learn” and “Quiz” (the “Learn” and “Quiz” tabs): read how the system works and where it is weak on the cards, then check it with the questions. From a question you got wrong, you can go to the card with the answer.'
+        '“Learn” and “Quiz” (the “Learn” and “Quiz” tabs): read on the cards how the system works and where it is weak, then check it with the questions. From a question you got wrong, you can go to the card with the answer.'
       ] },
       { title: 'What this tool does not cover', items: [
         'The locks, keys, and building in this tool are a fictional model. The numbers of cuts and keys belong to the model; they do not measure how secure any real lock or building is.',
@@ -198,7 +198,7 @@
         ['One pin stack, from the bottom', ['Part', 'What it does'], [['Key pin', 'Touches the key'], ['Master pin', 'Makes a second break'], ['Driver pin', 'Pushed by the spring, stops the plug']]], ''],
       ['A low or a high cut lines up a different break', 'stacks:pair', [
         'With a low cut (a small number), the key pin stays low, so the key pin and the master pin together just reach the shear line: the upper break (between the master pin and the driver pin) lines up.',
-        'With a high cut, the stack is pushed up, and the lower break (between the key pin and the master pin) comes to the shear line. In this pin 1 of 101, with any cut but 1 and 3 (2, 4, or 5), no break lines up.'], 'Pin 1 of room 101 with cut 1 and with cut 3: the upper break lines up with cut 1, the lower break with cut 3',
+        'With a high cut, the stack is pushed up, and the lower break (between the key pin and the master pin) comes to the shear line. At pin 1 of 101, with any cut but 1 and 3 (2, 4, or 5), no break lines up.'], 'Pin 1 of room 101 with cut 1 and with cut 3: the upper break lines up with cut 1, the lower break with cut 3',
         ['Pin 1 of the lock of room 101 in this model', ['Cut height', 'Break that lines up'], [['1 (guest’s key)', 'Master pin and driver pin'], ['3 (building key)', 'Key pin and master pin'], ['2, 4, or 5', 'None']]], 'In the picture, a key with cut height 1 is on the left and 3 on the right (both are pin 1 of 101).'],
       ['One lock opens with 32 keys', '', [
         'Each of the five pin stacks lines up or not on its own.',
@@ -216,7 +216,7 @@
         ['Ways to build levels', ['Way', 'How'], [['More breaks', 'Three or more breaks in one pin stack'], ['Keyway shapes', 'A different keyway shape for each group']]],
         'Blaze (2003) names both ways. The entrance of this model uses more breaks.'],
       ['An entrance every key opens (reverse master key system)', 'building:55115', [
-        'An entrance that every key opens is called a reverse master key system (a shared entrance key system, or abroad a maison key system). Despite its name, it is not really a master key system but a kind of keyed-alike system, where one key opens several locks.',
+        'An entrance that every key opens is called a reverse master key system (also called a shared entrance key system, and abroad a maison key system). Despite its name, it is not really a master key system but a kind of keyed-alike system, where one key opens several locks.',
         'Every pin of this model’s entrance has two master pins, so 3×3×3×3×3 = 243 keys open it.'], 'The building with the room 201 key: room 201 and the entrance are open', null,
         'Sources: IPUSIRON, Hacker no Gakko: Kagiake no Kyokasho; Wikipedia (Master keying).'],
       ['Cross keying', '', [
@@ -250,7 +250,7 @@
         'When a key with no cuts is put in and turned, the pins leave marks where they touch it. Some sources write that the lock is also weaker against impressioning, which finds the cuts from such marks.'], '',
         ['Places where a pin stack lines up', ['Lock', 'One pin stack'], [['No master', '1'], ['Room in this model', '2'], ['Entrance in this model', '3']]],
         'Sources: Blaze (2003), Wikipedia (Master keying), Lockwiki.'],
-      ['Master keys are known to be made by working them out', '', [
+      ['It is known that master keys can be worked out', '', [
         'A paper published in 2003 showed that one master-keyed lock and its room key are enough to make a master key for that system.',
         'The reason is that a lock answers only “turns” or “does not turn,” so the pin stacks can be checked one at a time. It is like a safe that tells you “right” or “wrong” for each digit of its code, one digit at a time: it can be opened quickly.'], '',
         ['What the lock answers', ['Key put in', 'Answer'], [['A key that opens it', 'Turns'], ['A key that does not', 'Does not turn']]], 'Source: Matt Blaze (2003). This tool does not cover how to work it out.'],
@@ -286,7 +286,7 @@
         ['The example in the guide', ['Role', 'What it opens'], [['Managers and the head of security', 'Everything'], ['IT staff', 'The server room'], ['Cleaners', 'The rooms (not cabinets or mailboxes)']]], 'Source: ASSA ABLOY, “Master Key Systems.”'],
       ['Where master keys are used', 'building:11333', [
         'In a hotel, for example, guests open their own rooms, cleaners the floors they look after, and the manager everything.',
-        'Offices also use them, with what each role may open set apart (see {23}).'], 'The building with the floor 1 key: the rooms of floor 1 and the entrance are open', null,
+        'Offices use them too, with the doors each role may open decided role by role (see {23}).'], 'The building with the floor 1 key: the rooms of floor 1 and the entrance are open', null,
         'Sources: IPUSIRON, Hacker no Gakko: Kagiake no Kyokasho; ASSA ABLOY.'],
       ['Compare with other locks', '', [
         'You can check how the pins of a pin tumbler lock move in Pin Tumbler Explorer.',
@@ -367,11 +367,11 @@
       ['What do sources say master pins do to picking?', ['Harder, since the pins get longer', 'No change, since the number of stacks is the same', 'Easier, since there are more places to line up'], 2, 'With more places to line up, the pins are easier to line up by picking too.', 15],
       ['In Blaze (2003), why can the pin stacks be checked one at a time?', ['Each pin lines up on its own; the lock only says whether it turns', 'A key has only five cuts, so every key looks almost the same to the lock', 'The master pins are thin, so the plug turns at any break'], 0, 'A lock answers only “turns” or “does not turn,” so the pin stacks can be checked one at a time.', 16],
       ['What does adding false cuts cost?', ['Easier to pick', 'Fewer key differs', 'The key gets stuck'], 1, 'Extra breaks that are not used leave fewer cuts for room keys.', 18],
-      ['Why does this model keep the cuts that line up 2 or more apart?', ['A gap of 1 would stop the building key from opening', 'A gap of 1 would leave no room keys', 'Thin master pins slip into gaps'], 2, 'Only 1 apart, the master pin is very thin and can slip into the gap between the plug and the housing. A key whose cuts differ a little also opens the lock more easily.', 19],
+      ['Why does this model keep the cuts that line up 2 or more apart?', ['A gap of 1 would stop the building key from opening', 'A gap of 1 would leave no room keys', 'Thin master pins slip into gaps'], 2, 'When the cuts are only 1 apart, the master pin is very thin and can slip into the gap between the plug and the housing. A key whose cuts differ a little also opens the lock more easily.', 19],
       ['What is the building key like?', ['The administrator’s password', 'A password shared by one department', 'A password that works only once'], 0, 'Like the administrator’s password, one key opens everything.', 21],
       ['Which is a difference between locks and computer systems?', ['Both locks and cards can stop just the lost one', 'A lock cannot stop just the one lost key', 'A lock keeps a record of who opened it and when'], 1, 'With locks, one lost key cannot be turned off by itself; the locks are rekeyed.', 22],
-      ['How should keys be handed out so that a loss does less harm?', ['Give the cleaners the building key too', 'Hand out only floor keys, to have fewer keys', 'Keys that open only the doors needed'], 2, 'A key that opens only the doors needed does less harm when it is lost.', 23],
-      ['Which state of a computer system is like “opens with an unintended key”?', ['Passwords are too short', 'Permissions spread too wide', 'Logs are missing'], 1, 'People who were not planned for being able to open it is like permissions spread too wide.', 21]
+      ['How should keys be handed out so that a loss does less harm?', ['Give the cleaners the building key too', 'Hand out only floor keys, to have fewer keys', 'Hand out keys that open only the doors needed'], 2, 'A key that opens only the doors needed does less harm when it is lost.', 23],
+      ['Which state of a computer system is like “opens with an unintended key”?', ['Passwords are too short', 'Permissions spread too wide', 'Logs are missing'], 1, 'When people nobody planned for can open the lock, it is like permissions spread too wide.', 21]
     ]
   };
   const quizGroups = {

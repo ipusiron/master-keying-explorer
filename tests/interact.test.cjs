@@ -88,7 +88,7 @@ test('Lifting by hand: which pictures, the slider for each pin, the keys, and th
   assert.match(app, /x: x - 16, y: 100, width: 32, height: 214, rx: 5, class: 'lift-ring'/);
   // Let go at a break and the pin stays; anywhere else the spring takes it down (at once with less motion).
   // Let go at the shear line: the upper parts stay; anywhere else the spring takes the pin down (at once with less motion).
-  assert.match(app, /if \(lined\) \{ LIFT\[id\]\.holds = LIFT\[id\]\.holds\.slice\(\); LIFT\[id\]\.holds\[i\] = from; LIFT\[id\]\.kept = heldSentence\(id, i, from\); \}/);
+  assert.match(app, /if \(lined\) \{ LIFT\[id\]\.holds = LIFT\[id\]\.holds\.slice\(\); LIFT\[id\]\.holds\[i\] = from; LIFT\[id\]\.kept = \{ pin: i, cut: from \}; \}/);
   assert.match(app, /if \(reduced\.matches\) \{ settle\(C\.REST_LIFT\); return; \}/);
   // Keys: the arrows hold, Enter or Space lets go, Home puts the pin back.
   assert.match(app, /if \(e\.key === 'Enter' \|\| e\.key === ' '\) \{ e\.preventDefault\(\); if \(LIFT\[id\] && holdsOf\(id\)\[i\] === null\) release\(id, i, true\); return; \}/);
@@ -153,12 +153,12 @@ test('The map: a bubble by a cell says the key, the doors, and the pins, and sta
   // Shown on pointing, focus, and a press; Esc and a press outside hide it.
   for (const ev of ['pointermove', 'focusin', 'focusout', 'pointerleave', 'pointerdown']) assert.match(app, new RegExp("grid\\.addEventListener\\('" + ev + "'"));
   // Only when the pointer rests, never while scrolling, and a press closes it.
-  assert.match(app, /rest = setTimeout\(\(\) => \{ if \(c\.matches\(':hover'\)\) showTip\(c\); \}, 450\)/);
-  assert.match(app, /window\.addEventListener\('scroll', \(\) => \{ clearTimeout\(rest\); hideTip\(\); \}, \{ passive: true \}\)/);
+  assert.match(app, /mapRest = setTimeout\(\(\) => \{ if \(c\.matches\(':hover'\)\) showTip\(c\); \}, 450\)/);
+  assert.match(app, /window\.addEventListener\('scroll', \(\) => \{ clearTimeout\(mapRest\); hideTip\(\); \}, \{ passive: true \}\)/);
   assert.match(app, /render\(\); hideTip\(\);\n/);
   assert.doesNotMatch(app, /grid\.addEventListener\('pointerover'/);
   assert.match(app, /document\.addEventListener\('keydown', e => \{ if \(e\.key === 'Escape'\) hideTip\(\); \}\)/);
-  assert.match(app, /document\.addEventListener\('pointerdown', e => \{ if \(!grid\.contains\(e\.target\)\) hideTip\(\); \}\)/);
+  assert.match(app, /document\.addEventListener\('pointerdown', e => \{ const map = \$\('key-map'\); if \(!map \|\| !map\.contains\(e\.target\)\) hideTip\(\); \}\)/);
   // Not read twice: the cell already has its name.
   assert.match(app, /svgEl\('map-tip', 'map-tip'\); tip\.setAttribute\('aria-hidden', 'true'\)/);
   // Placed by attributes in an SVG over the map: above the cell, or below near the top; never past the sides.

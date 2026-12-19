@@ -39,7 +39,7 @@ It runs in the browser only. Nothing you enter is sent anywhere.
 
 ![Step 3 of “Keys and doors”: 33115 opens 101 and 201](assets/en/screenshot5.png)
 
-*Step 3. 33115, a key nobody was given, still opens the doors of 101 and 201. It goes from the breaks of the pins in the lock to the cut heights that fit them.*
+*Step 3. 33115, a key nobody was given, still opens the doors of 101 and 201. It checks, step by step, from the breaks of the pins in the lock to the cut heights that fit them.*
 
 ![Step 4 of “Keys and doors”: the table of 243 keys](assets/en/screenshot6.png)
 
@@ -61,7 +61,7 @@ It runs in the browser only. Nothing you enter is sent anywhere.
 
 | Tab | What you can do and learn |
 |---|---|
-| Open with a key | Choose a key (building, floor, room, or someone else’s), press a door in the building picture, and the key goes into that lock. Doors the key opens swing open in the picture. The side and front views show which break lines up with the shear line, and whether a master pin stays in the plug or the housing. You can also try a key with cuts you choose |
+| Open with a key | Choose a key (building, floor, room, or someone else’s), press a door in the building picture, and the key goes into that lock. Doors the key opens swing open in the picture. The side and front views show which break lines up with the shear line, and whether a master pin ends up on the plug side or the housing side. You can also try a key with cuts you choose |
 | Keys and doors | Steps 1 to 4: how many doors each key opens; how many locks are rekeyed and keys made again when a key is lost (three keys compared); a key nobody was given that still opens doors; and a table of every key. There is also a table of every key and door |
 | Count the keys | Steps 1 to 5: key differs (3,125); with the manager’s key (1,024); without master pins that are too thin (32); floors and rooms; keys that open one lock (32 for a room, 243 for the entrance) |
 | Learn | 25 cards: a quick review of pin tumbler locks (a lock whose pins you can lift, and a link to Pin Tumbler Explorer), how it is built, keys and doors and losses, weak points and measures, information security, and where master keys are used |
@@ -103,7 +103,7 @@ On a narrow screen, the tabs show short names (Key, Doors, Count, Learn, Quiz), 
 Uses only this tool offers
 
 - Show how far one key reaches, in numbers: people learning building management or security see that the building key opens 7 doors, the floor 1 key 4, and the room 101 key 2, and explain that a handier key reaches further.
-- Compare the work after a loss: a guest’s key means 1 lock and 1 key, a cleaner’s key 3 locks and 4 keys, the manager’s key 6 locks and 9 keys. The bars show why master keys need careful control.
+- Compare the work after a loss: losing a guest’s key means 1 lock and 1 key, a cleaner’s key 3 locks and 4 keys, the manager’s key 6 locks and 9 keys. The bars show why master keys need careful control.
 - Show that unintended keys appear: 33115, never handed out, opens both 101 and 201, and 40 keys nobody was given open two or more rooms. An example of how adding a mechanism opens unexpected gaps.
 - Connect it with access in computer systems: the building key is like the administrator’s password, and unintended keys are like permissions spread too wide; the limits of the comparison (a lock cannot stop just one lost key) are included.
 - Count combinations: people learning math check 5×5×5×5×5 = 3,125, 4×4×4×4×4 = 1,024, 2×2×2×2×2 = 32, and 3×3×3×3×3 = 243, and how adding conditions changes the count.
@@ -200,6 +200,8 @@ master-keying-explorer/          # Project root
 │   ├── building.test.cjs        # Building picture, pin frame, tags, bars, and step texts
 │   ├── learn.test.cjs           # Cards, quiz answers against the model, and writing rules
 │   ├── interact.test.cjs        # Lifting pins by hand, the two views of step 4, the two-pin lock, and dark colors
+│   ├── state.test.cjs           # The whole page run in a stand-in browser: language, notes, falling pins, widths, dragging, the map
+│   ├── fake-dom.cjs             # The stand-in browser for state.test.cjs
 │   └── structure.test.cjs       # CSP, saved values, external links, and forbidden code
 ├── scripts/                     # Maintenance scripts
 │   └── capture-screenshots.py   # Local screenshots
