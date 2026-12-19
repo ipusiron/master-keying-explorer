@@ -118,3 +118,36 @@ test('Rebuilding the page (language, theme) adds no more page-wide listeners', (
   p.$('tab-doors').click();
   assert.equal(p.$('map-tip').getAttribute('data-show'), 'false');
 });
+
+test('A card link in parentheses keeps them on its line, in both languages', () => {
+  for (const [lang, open, close] of [['ja', '（', '）'], ['en', '(', ')']]) {
+    const p = load({ search: '?lang=' + lang });
+    const link = p.$('theory-01').querySelector('[data-card="03"]');
+    const wrap = link.parentNode;
+    assert.equal(wrap.getAttribute('class'), 'nowrap', lang);
+    assert.equal(wrap.textContent, open + link.textContent + close, lang);
+  }
+});
+
+test('English names in the pictures fit their room at narrow widths', () => {
+  // Bold Latin text is about 0.58 em a letter on average (the rule diagrams.js uses for tags).
+  const width = (text, size) => text.length * size * 0.58;
+  const p = load({ search: '?lang=en' });
+  // The two-pin pictures: pins 72 apart, so each line of a name stays under 72.
+  p.$('tab-count').click();
+  for (const id of ['three-figure', 'gap-figure']) {
+    for (const t of p.$(id).querySelectorAll('[data-part="pin-name"]')) {
+      assert.ok(width(t.textContent, Number(t.getAttribute('font-size'))) < 72, id + ': ' + t.textContent);
+    }
+  }
+  // The "Lock shown" tag: the box is wider than its words.
+  p.$('tab-key').click();
+  const building = p.$('building');
+  const picked = building.querySelector('[data-door="101"]');
+  const tag = picked.querySelectorAll('text').find(t => t.textContent === 'Lock shown');
+  const box = picked.querySelectorAll('rect').find(r => r.getAttribute('y') === String(Number(tag.getAttribute('y')) - 24));
+  assert.ok(Number(box.getAttribute('width')) > width('Lock shown', 24));
+  // The word "Entrance" stays inside the frame of the entrance (104 wide) and clear of the 101 frame.
+  const entrance = building.querySelector('[data-door="entrance"] [data-part="door-number"]');
+  assert.ok(width('Entrance', Number(entrance.getAttribute('font-size'))) <= 104);
+});

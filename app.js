@@ -249,7 +249,7 @@
         h('p', { class: 'guide' }, U('この建物には、鍵が9本あります（客' + C.KEYS.filter(k => k.kind === 'change').length + '本・清掃係' + C.KEYS.filter(k => k.kind === 'mk').length + '本・支配人' + C.KEYS.filter(k => k.kind === 'gmk').length + '本）。鍵によって、開けられる扉の数が違います。手順1から順に押してください。', 'This building has nine keys (' + C.KEYS.filter(k => k.kind === 'change').length + ' for guests, ' + C.KEYS.filter(k => k.kind === 'mk').length + ' for cleaners, ' + C.KEYS.filter(k => k.kind === 'gmk').length + ' for the manager). Each key opens a different number of doors. Press the steps in order from step 1.')),
         step(1, U('鍵を1本選ぶ', 'Choose one key'),
           h('p', null, U('だれの鍵かを選んでください。選んだ鍵で開く扉が、建物の図で開きます。', 'Choose whose key it is. The doors it opens swing open in the building picture.')),
-          h('div', { class: 'step1-keys' }, ['gmk', 'mk1', '101'].map(id => btn('step1-' + id, { '101': U('客の鍵|（101）', 'Guest’s key (101)'), mk1: U('清掃係の鍵|（1階）', 'Cleaner’s key (floor 1)'), gmk: U('支配人の鍵|（全館）', 'Manager’s key (building)') }[id], 'big-choice'))),
+          h('div', { class: 'step1-keys' }, ['gmk', 'mk1', '101'].map(id => btn('step1-' + id, { '101': U('客の鍵|（101）', 'Guest’s key (101)'), mk1: U('清掃係の鍵|（1階）', 'Cleaner’s key (floor\u00a01)'), gmk: U('支配人の鍵|（全館）', 'Manager’s key (building)') }[id], 'big-choice'))),
           h('div', { class: 'step-result-row' }, building('step1-building'), h('div', { id: 'step1-result', class: 'step-result', role: 'status' }))),
         step(2, U('鍵をなくしたときの|手間を比べる', 'Compare the work when a key is lost'),
           h('p', { class: 'step-aim' }, U('開けられる扉が多い鍵ほど、なくしたときに組み直す錠前と作り直す鍵が増えます。便利なマスターキーほど、なくすと困ります。', 'The more doors a key opens, the more locks must be rekeyed and the more keys must be made again when it is lost. The handier a master key is, the worse it is to lose it.')),
@@ -377,10 +377,11 @@
   // A {NN} in a paragraph links to card NN.
   function linked(text) {
     const out = [];
-    text.split(/(（\{\d\d\}）|\{\d\d\})/).forEach(part => {
-      const m = part.match(/^(（)?\{(\d\d)\}(）)?$/);
+    // A link in parentheses keeps them on its line: （{03}） in Japanese, ({03}) in English.
+    text.split(/(（\{\d\d\}）|\(\{\d\d\}\)|\{\d\d\})/).forEach(part => {
+      const m = part.match(/^([（(])?\{(\d\d)\}([）)])?$/);
       const link = m && h('a', { href: '#theory-' + m[2], class: 'card-link', 'data-card': m[2] }, U('カード' + m[2], 'card ' + m[2]));
-      if (m && m[1]) out.push(h('span', { class: 'nowrap' }, '（', link, '）'));
+      if (m && m[1]) out.push(h('span', { class: 'nowrap' }, m[1], link, m[3]));
       else if (m) out.push(link);
       else if (part) out.push(part);
     });
@@ -576,9 +577,9 @@
   const LIFT = {}, LAST = {};
   // The two-pin pictures name their pins under them, and the sentences use the same names.
   const PIN_NAMES = {
-    'three-figure': () => [{ lines: [U('101の', 'Lock 101'), U('1番', 'pin 1')], name: U('101の1番', 'Lock 101, pin 1') }, { lines: [U('その部屋の', 'Room lock'), U('1番', 'pin 1')], name: U('その部屋の1番', 'The room lock, pin 1') }],
+    'three-figure': () => [{ lines: state.lang === 'ja' ? ['101の', '1番'] : ['Lock', '101,', 'pin 1'], name: U('101の1番', 'Lock 101, pin 1') }, { lines: state.lang === 'ja' ? ['その部屋の', '1番'] : ['Room', 'lock,', 'pin 1'], name: U('その部屋の1番', 'The room lock, pin 1') }],
     'card-fig-04': () => [{ lines: [U('鍵山1', 'Cut 1')], name: U('鍵山1', 'Cut 1') }, { lines: [U('鍵山3', 'Cut 3')], name: U('鍵山3', 'Cut 3') }],
-    'gap-figure': () => [{ lines: [U('差2', 'Gap 2'), U('（1と3）', '(1 and 3)'), U('長さ2', 'length 2')], name: U('差2（1と3）のピン', 'The gap-2 pin (1 and 3)') }, { lines: [U('差1', 'Gap 1'), U('（2と3）', '(2 and 3)'), U('長さ1', 'length 1')], name: U('差1（2と3）のピン', 'The gap-1 pin (2 and 3)') }]
+    'gap-figure': () => [{ lines: [U('差2', 'Gap 2'), U('（1と3）', '(1, 3)'), U('長さ2', 'length 2')], name: U('差2（1と3）のピン', 'The gap-2 pin (1 and 3)') }, { lines: [U('差1', 'Gap 1'), U('（2と3）', '(2, 3)'), U('長さ1', 'length 1')], name: U('差1（2と3）のピン', 'The gap-1 pin (2 and 3)') }]
   };
   const pinLabel = (id, i) => PIN_NAMES[id] ? PIN_NAMES[id]()[i].name : U((i + 1) + '番', 'Pin ' + (i + 1));
   let lifting = null;
@@ -1406,7 +1407,7 @@
     if (!onMap) document.querySelector('.map-cell').tabIndex = 0;
     if (onMap) {
       const rooms = C.doorsOpenedBy(state.cuts).filter(l => l !== C.ENTRANCE);
-      setText('map-line', text + U('：', ': ') + (rooms.length ? U(listJa(rooms) + '・入口', listEn(rooms.concat('entrance'))) : U('入口だけ', 'entrance only')) + (onMap.key ? U('（' + keyName(onMap.key) + '）', ' (' + keyName(onMap.key) + ')') : ''));
+      setText('map-line', text + U('：', ': ') + (rooms.length ? U(listJa(rooms) + '・入口', listEn(rooms.concat('the entrance'))) : U('入口だけ', 'the entrance only')) + (onMap.key ? U('（' + keyName(onMap.key) + '）', ' (' + keyName(onMap.key) + ')') : ''));
     } else setText('map-line', U(text + 'はます目の表の外です（2か4を含む）。どの扉も開けません。', text + ' is not in the table of cells (it has a 2 or a 4). It opens no door.'));
   }
 

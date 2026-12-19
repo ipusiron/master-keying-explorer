@@ -197,10 +197,10 @@ test('Pins at rest, the two-pin pictures, all five lined up, and the table of st
   // The two-pin pictures: a lock of two pins of its own, names under the pins instead of numbers.
   assert.match(app, /const PAIR = \{ pinCount: 2, masterLengths: true \};/);
   assert.doesNotMatch(app, /PAIR_VIEW/);
-  assert.match(app, /lines: \[U\('101の', 'Lock 101'\), U\('1番', 'pin 1'\)\], name: U\('101の1番'/);
-  assert.match(app, /lines: \[U\('その部屋の', 'Room lock'\), U\('1番', 'pin 1'\)\], name: U\('その部屋の1番'/);
-  assert.match(app, /lines: \[U\('差2', 'Gap 2'\), U\('（1と3）', '\(1 and 3\)'\), U\('長さ2', 'length 2'\)\]/);
-  assert.match(app, /lines: \[U\('差1', 'Gap 1'\), U\('（2と3）', '\(2 and 3\)'\), U\('長さ1', 'length 1'\)\]/);
+  assert.match(app, /lines: state\.lang === 'ja' \? \['101の', '1番'\] : \['Lock', '101,', 'pin 1'\], name: U\('101の1番'/);
+  assert.match(app, /lines: state\.lang === 'ja' \? \['その部屋の', '1番'\] : \['Room', 'lock,', 'pin 1'\], name: U\('その部屋の1番'/);
+  assert.match(app, /lines: \[U\('差2', 'Gap 2'\), U\('（1と3）', '\(1, 3\)'\), U\('長さ2', 'length 2'\)\]/);
+  assert.match(app, /lines: \[U\('差1', 'Gap 1'\), U\('（2と3）', '\(2, 3\)'\), U\('長さ1', 'length 1'\)\]/);
   const svg = new Node('svg');
   D.renderSide(svg, { lang: 'ja', lock: '101', sets: [[1, 3], [3], [1, 3], [1, 3], [3, 5]], cuts: C.GMK, insertion: 0, angle: 0, selected: 2, crop: true, static: true, splitMarks: true, pinCount: 2, pinNames: [['101の', '1番'], ['その部屋の', '1番'], ['', ''], ['', ''], ['', '']] });
   assert.ok(!svg.all().some(n => n.attrs['data-part'] === 'pin-number'));
@@ -353,7 +353,7 @@ test('Smaller fixes: the card 02 window, card 03 names, row headings, marks for 
   assert.match(app, /その鍵山の高さを使っている鍵を作り直します。/);
   assert.match(app, /差を2以上にする決まり（理由は「鍵違いを数える」の手順3）/);
   // A card link in parentheses stays with them.
-  assert.match(app, /if \(m && m\[1\]\) out\.push\(h\('span', \{ class: 'nowrap' \}, '（', link, '）'\)\)/);
+  assert.match(app, /if \(m && m\[1\]\) out\.push\(h\('span', \{ class: 'nowrap' \}, m\[1\], link, m\[3\]\)\)/);
   // Bars in two columns on wide screens.
   assert.match(css, /#view4-bars-panel\{grid-template-columns:minmax\(0,1fr\) minmax\(0,1fr\);grid-template-areas:/);
   globalThis.MasterContent = undefined;
