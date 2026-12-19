@@ -229,6 +229,8 @@ master-keying-explorer/          # プロジェクトルート
 │   ├── building.test.cjs        # 建物の図、ピンの枠、札、比べの横棒、手順の文の検証
 │   ├── learn.test.cjs           # 座学のカード、確認問題と模型の数の一致、文の決まりの検証
 │   ├── interact.test.cjs        # ピンを手で動かす操作、手順4の見せ方と表、2本ピンの錠前、暗い表示の色の検証
+│   ├── state.test.cjs           # 画面全体を模擬ブラウザーで動かした検証（言語、注記、落ちるピン、画面幅、ドラッグ、ます目の表）
+│   ├── fake-dom.cjs             # state.test.cjs用の模擬ブラウザー
 │   └── structure.test.cjs       # CSP、保存する値、外部リンク、使わない書き方の検証
 ├── scripts/                     # 保守用スクリプト
 │   └── capture-screenshots.py   # ローカル版の画面撮影

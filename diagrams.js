@@ -379,7 +379,7 @@
     reset(svg, 500, 440,
       en ? 'Pin ' + (selected + 1) + ' seen from the front' : (selected + 1) + '番のピンを正面から見た図',
       pin.aligned
-        ? (en ? masterOut + ' master pin(s) stay above the shear line, in the housing; ' + masterIn + ' turn with the plug.' : 'マスターピンのうち' + masterOut + '個はシアラインより上（外筒の側）に残り、' + masterIn + '個は内筒と一緒に回ります。')
+        ? (en ? masterOut + (masterOut === 1 ? ' master pin stays' : ' master pins stay') + ' above the shear line, in the housing; ' + masterIn + (masterIn === 1 ? ' turns' : ' turn') + ' with the plug.' : 'マスターピンのうち' + masterOut + '個はシアラインより上（外筒の側）に残り、' + masterIn + '個は内筒と一緒に回ります。')
         : (en ? 'No break of this pin is at the shear line.' : 'このピンは、どの切れ目もシアラインにそろっていません。'));
     const tight = Boolean(state.tight);
     if (tight) svg.setAttribute('viewBox', '0 4 500 400');
@@ -553,7 +553,7 @@
     const rows = state.rows || [];
     const ROW = 122, MAX = 9, X0 = 100, LEN = 240, W = 420, PAD = 8;
     reset(svg, W, ROW * rows.length + 8, en ? 'Rekeying needed for each lost key' : '鍵をなくしたときの手間を3本で比べた図',
-      rows.map(function (r) { return en ? r.name + ': ' + r.locks + ' room locks, ' + r.keys + ' keys' : r.name + '：錠前' + r.locks + 'つ、鍵' + r.keys + '本'; }).join(en ? '. ' : '。'));
+      rows.map(function (r) { return en ? r.name + ': ' + r.locks + (r.locks === 1 ? ' room lock, ' : ' room locks, ') + r.keys + (r.keys === 1 ? ' key' : ' keys') : r.name + '：錠前' + r.locks + 'つ、鍵' + r.keys + '本'; }).join(en ? '. ' : '。'));
     rows.forEach(function (r, i) {
       const y = 20 + i * ROW;
       const g = el(svg, 'g', { opacity: r.current || !state.anyCurrent ? 1 : .42, 'data-row': i, 'data-current': String(Boolean(r.current)) });
