@@ -524,11 +524,12 @@
         if (wide) line(g, cx, dTop, cx, dBottom, { stroke: B.closedEdge, 'stroke-width': 2 });
         (wide ? [cx - 8, cx + 8] : [x0 + w - 9]).forEach(function (kx) { el(g, 'circle', { cx: kx, cy: dTop + DOOR_H / 2, r: 3.5, fill: B.closedEdge }); });
       }
-      text(g, cx, top + 40, name, { 'font-size': still ? 30 : 26, 'font-weight': 700, 'text-anchor': 'middle', fill: picked ? B.pick : B.text, 'data-part': 'door-number' });
+      // The English word for the entrance is long: a little smaller, so it stays inside its frame.
+      text(g, cx, top + 40, name, { 'font-size': en && wide ? (still ? 24 : 22) : still ? 30 : 26, 'font-weight': 700, 'text-anchor': 'middle', fill: picked ? B.pick : B.text, 'data-part': 'door-number' });
       if (picked) {
         el(g, 'rect', { x: cx - (wide ? 52 : 38), y: top + 12, width: wide ? 104 : 76, height: dBottom - top - 6, rx: 8, fill: 'none', stroke: B.pick, 'stroke-width': 6, 'data-part': 'door-picked' });
         const tag = en ? 'Lock shown' : '見ている錠前';
-        const tw = en ? 132 : 166;
+        const tw = en ? 156 : 166;
         el(g, 'rect', { x: cx - tw / 2, y: dBottom + 8, width: tw, height: 32, rx: 6, fill: B.pick });
         text(g, cx, dBottom + 32, tag, { 'font-size': 24, 'font-weight': 700, 'text-anchor': 'middle', fill: 'var(--bldg-tag-text, #ffffff)' });
       }
